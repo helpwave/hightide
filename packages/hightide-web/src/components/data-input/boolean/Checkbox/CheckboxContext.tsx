@@ -2,7 +2,12 @@ import { createContext, useContext } from 'react'
 import type { DOMInputContextValue } from '../../domInput'
 import type { CheckboxEvent, CheckboxState } from './CheckboxState'
 
-export type CheckboxContextValue = DOMInputContextValue<CheckboxState, CheckboxEvent>
+export type CheckboxSize = 'sm' | 'md' | 'lg' | null
+
+export type CheckboxContextValue = DOMInputContextValue<CheckboxState, CheckboxEvent> & {
+  size: CheckboxSize,
+  isIndeterminate: boolean,
+}
 
 export const CheckboxContext = createContext<CheckboxContextValue | null>(null)
 

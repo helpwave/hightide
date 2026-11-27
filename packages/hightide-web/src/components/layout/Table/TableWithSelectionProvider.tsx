@@ -35,7 +35,7 @@ export const TableWithSelectionProvider = <T,>({
               return (
                 <Checkbox
                   value={table?.getIsAllRowsSelected()}
-                  indeterminate={table?.getIsSomeRowsSelected()}
+                  isIndeterminate={table?.getIsSomeRowsSelected()}
                   onValueChange={value => {
                     table?.toggleAllRowsSelected(!!value)
                   }}

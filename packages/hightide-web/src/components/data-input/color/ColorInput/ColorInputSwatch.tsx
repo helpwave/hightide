@@ -1,12 +1,8 @@
 import { IconButton } from '../../../interaction/IconButton'
 import { useColorInputContext } from './ColorInputContext'
 
-export type ColorInputSwatchProps = {
-  popupId: string,
-}
-
-export function ColorInputSwatch({ popupId }: ColorInputSwatchProps) {
-  const { state, dispatch, config } = useColorInputContext()
+export function ColorInputSwatch() {
+  const { state, dispatch, config, popupId } = useColorInputContext()
   const locked = config.isDisabled || config.isReadOnly
 
   return (

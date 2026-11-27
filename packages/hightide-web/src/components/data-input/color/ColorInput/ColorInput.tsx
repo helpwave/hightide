@@ -1,14 +1,11 @@
-import type { ComponentRef, Ref, RefObject } from 'react'
-import { useId, useMemo, useRef } from 'react'
+import type { ComponentRef, Ref } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-
 import { ColorInputContext } from './ColorInputContext'
 import { ColorInputControl, type ColorInputControlProps } from './ColorInputControl'
 import { ColorInputDialog } from './ColorInputDialog'
 import { ColorInputField, type ColorInputFieldProps } from './ColorInputField'
 import { ColorInputLayout, type ColorInputLayoutProps } from './ColorInputLayout'
 import { ColorInputStateManager, type ColorInputStateManagerProps } from './ColorInputStateManager'
-
 import { ColorInputSwatch } from './ColorInputSwatch'
 
 export type ColorInputProps = Omit<ColorInputStateManagerProps, 'children'> & {
@@ -41,10 +38,6 @@ const ColorInputComponent = ({
   inputRef,
   inputProps,
 }: ColorInputProps) => {
-  const generatedId = useId()
-  const popupId = useMemo(() => `color-input-popup-${generatedId}`, [generatedId])
-  const anchorRef = useRef<HTMLDivElement>(null)
-
   return (
     <ColorInputStateManager
       value={value}
@@ -65,18 +58,15 @@ const ColorInputComponent = ({
       >
         <ColorInputControl
           {...controlProps}
-          ref={ReactUtils.assingRefsBuilder([anchorRef, controlRef])}
+          ref={controlRef}
         >
           <ColorInputField
             {...inputProps}
             ref={ReactUtils.assingRefsBuilder([inputRef])}
           />
-          <ColorInputSwatch popupId={popupId} />
+          <ColorInputSwatch />
         </ColorInputControl>
-        <ColorInputDialog
-          popupId={popupId}
-          anchor={anchorRef as RefObject<HTMLDivElement | null>}
-        />
+        <ColorInputDialog />
       </ColorInputLayout>
     </ColorInputStateManager>
   )

@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
 import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { CheckboxContext, type CheckboxContextValue } from './CheckboxContext'
+import { CheckboxContext, type CheckboxContextValue, type CheckboxSize } from './CheckboxContext'
 import { checkboxStateTransition, type CheckboxEvent, type CheckboxState } from './CheckboxState'
 
-export type CheckboxStateManagerProps = DOMInputStateManagerProps<CheckboxState, CheckboxEvent>
+export type CheckboxStateManagerProps = DOMInputStateManagerProps<CheckboxState, CheckboxEvent> & {
+  size?: CheckboxSize,
+  isIndeterminate?: boolean,
+}
 
 export function CheckboxStateManager({
   state,
@@ -18,6 +21,8 @@ export function CheckboxStateManager({
   isReadOnly = false,
   isRequired = false,
   id,
+  size = 'md',
+  isIndeterminate = false,
   children,
 }: CheckboxStateManagerProps) {
   const machine = useInputStateManager({
@@ -43,7 +48,9 @@ export function CheckboxStateManager({
     state: machine.state,
     dispatch: machine.dispatch,
     config,
-  }), [config, machine.dispatch, machine.state])
+    size,
+    isIndeterminate,
+  }), [config, isIndeterminate, machine.dispatch, machine.state, size])
 
   return (
     <CheckboxContext.Provider value={contextValue}>

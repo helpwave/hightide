@@ -1,12 +1,7 @@
-import type { CSSProperties, PointerEvent, RefObject } from 'react'
+import type { CSSProperties, PointerEvent } from 'react'
 import { PopUp } from '../../../layout/PopUp/PopUp'
 import { pointerRatio, saturatedHueHex } from './hexColor'
 import { useColorInputContext } from './ColorInputContext'
-
-export type ColorInputDialogProps = {
-  popupId: string,
-  anchor: RefObject<HTMLDivElement | null>,
-}
 
 function pickPlane(
   event: PointerEvent<HTMLDivElement>,
@@ -26,8 +21,8 @@ function pickSlider(event: PointerEvent<HTMLDivElement>, onPick: (unit: number) 
   onPick(pointerRatio(event.clientX, rect.left, rect.width))
 }
 
-export function ColorInputDialog({ popupId, anchor }: ColorInputDialogProps) {
-  const { state, dispatch, config } = useColorInputContext()
+export function ColorInputDialog() {
+  const { state, dispatch, config, popupId, anchorRef } = useColorInputContext()
   const hueColor = saturatedHueHex(state.hue)
   const opaque = state.value.slice(0, 7)
 
@@ -35,13 +30,13 @@ export function ColorInputDialog({ popupId, anchor }: ColorInputDialogProps) {
     <PopUp.Panel
       id={popupId}
       isOpen={state.isOpen}
-      anchor={anchor}
+      anchor={anchorRef}
       options={{
         verticalAlignment: 'afterEnd',
         horizontalAlignment: 'center',
         gap: 4,
       }}
-      outsideClickOptions={{ refs: [anchor] }}
+      outsideClickOptions={{ refs: [anchorRef] }}
       onClose={() => dispatch({ type: 'close' })}
       role="dialog"
       aria-label="Choose color"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
 import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
 import { ColorInputContext, type ColorInputContextValue } from './ColorInputContext'
@@ -26,6 +26,9 @@ export function ColorInputStateManager({
   isCapitalized = false,
   children,
 }: ColorInputStateManagerProps) {
+  const generatedId = useId()
+  const popupId = useMemo(() => `color-input-popup-${generatedId}`, [generatedId])
+  const anchorRef = useRef<HTMLDivElement>(null)
   const machine = useInputStateManager({
     state,
     value,
@@ -60,7 +63,9 @@ export function ColorInputStateManager({
     state: colorState,
     dispatch,
     config,
-  }), [colorState, config, dispatch])
+    popupId,
+    anchorRef,
+  }), [anchorRef, colorState, config, dispatch, popupId])
 
   return (
     <ColorInputContext.Provider value={contextValue}>

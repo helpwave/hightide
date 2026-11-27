@@ -4,6 +4,7 @@ import { SwitchStateManager, type SwitchStateManagerProps } from './SwitchStateM
 import { SwitchThumb, type SwitchThumbProps } from './SwitchThumb'
 import { SwitchTrack, type SwitchTrackProps } from './SwitchTrack'
 import { SwitchTrigger, type SwitchTriggerProps } from './SwitchTrigger'
+
 export type SwitchProps = Omit<SwitchStateManagerProps, 'children'>
   & {
     triggerRef?: Ref<ComponentRef<typeof SwitchTrigger>>,

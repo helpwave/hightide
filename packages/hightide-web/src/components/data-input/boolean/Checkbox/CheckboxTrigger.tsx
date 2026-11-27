@@ -5,22 +5,16 @@ import { ColoringUtils } from '../../../../utils/coloring'
 import { PropsUtil } from '../../../../utils/propsUtil'
 import { useCheckboxContext } from './CheckboxContext'
 
-export type CheckboxSize = 'sm' | 'md' | 'lg' | null
-
 export type CheckboxTriggerProps = HTMLAttributes<HTMLDivElement> & {
-  indeterminate?: boolean,
-  size?: CheckboxSize,
   isRounded?: boolean,
 }
 
 export const CheckboxTrigger = forwardRef<HTMLDivElement, CheckboxTriggerProps>(function CheckboxTrigger({
-  indeterminate = false,
-  size = 'md',
   isRounded = false,
   children,
   ...props
 }, forwardedRef) {
-  const { state, dispatch, config } = useCheckboxContext()
+  const { state, dispatch, config, size, isIndeterminate } = useCheckboxContext()
   // TODO checkboxes do not have a readonly state, consider removing it or adding a description for accessibility
   const { isInvalid, isDisabled, isReadOnly, isRequired } = config
   const isInteractive = !isDisabled && !isReadOnly
@@ -46,7 +40,7 @@ export const CheckboxTrigger = forwardRef<HTMLDivElement, CheckboxTriggerProps>(
           dispatch({ type: 'toggle' })
         }
       }}
-      data-checked={indeterminate ? 'indeterminate' : String(state.value)}
+      data-checked={isIndeterminate ? 'indeterminate' : String(state.value)}
       data-size={size ?? undefined}
       data-rounded={isRounded ? '' : undefined}
       {...PropsUtil.dataAttributes.interactionStates({
@@ -57,7 +51,7 @@ export const CheckboxTrigger = forwardRef<HTMLDivElement, CheckboxTriggerProps>(
       })}
       role="checkbox"
       tabIndex={isDisabled ? -1 : 0}
-      aria-checked={indeterminate ? 'mixed' : state.value}
+      aria-checked={isIndeterminate ? 'mixed' : state.value}
       {...PropsUtil.aria.interactionStates({
         invalid: isInvalid,
         disabled: isDisabled,

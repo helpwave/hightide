@@ -4,12 +4,9 @@ import type { HTMLAttributes } from 'react'
 import { forwardRef } from 'react'
 import type { IconSize } from '../../../visualization/Icon'
 import { Icon } from '../../../visualization/Icon'
-import { useCheckboxContext } from './CheckboxContext'
-import type { CheckboxSize } from './CheckboxTrigger'
+import { useCheckboxContext, type CheckboxSize } from './CheckboxContext'
 
 export type CheckboxIconProps = HTMLAttributes<HTMLSpanElement> & {
-  indeterminate?: boolean,
-  size?: CheckboxSize,
   alwaysShowCheckIcon?: boolean,
 }
 
@@ -21,14 +18,12 @@ const indicatorSizeFor = (size: CheckboxSize): IconSize => {
 }
 
 export const CheckboxIcon = forwardRef<HTMLSpanElement, CheckboxIconProps>(function CheckboxIcon({
-  indeterminate = false,
-  size = 'md',
   alwaysShowCheckIcon = false,
   ...props
 }, forwardedRef) {
-  const { state } = useCheckboxContext()
-  const showsIndeterminate = indeterminate
-  const showsCheck = !indeterminate && (alwaysShowCheckIcon || state.value)
+  const { state, size, isIndeterminate } = useCheckboxContext()
+  const showsIndeterminate = isIndeterminate
+  const showsCheck = !isIndeterminate && (alwaysShowCheckIcon || state.value)
 
   if (!showsIndeterminate && !showsCheck) {
     return null
