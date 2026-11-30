@@ -22,7 +22,7 @@ export function ColorInputStateManager({
   isReadOnly = false,
   isRequired = false,
   id,
-  hasAlpha = false,
+  hasAlpha,
   isCapitalized = false,
   children,
 }: ColorInputStateManagerProps) {
@@ -33,28 +33,30 @@ export function ColorInputStateManager({
     state,
     value,
     onValueChange,
-    initialState: () => colorInputStateFromHex(initialValue ?? value ?? defaultHex(true)),
+    initialState: () => {
+      const resolvedHasAlpha = hasAlpha ?? false
+      const resolvedValue = value ?? initialValue ?? defaultHex(resolvedHasAlpha)
+      return colorInputStateFromHex(resolvedValue, resolvedHasAlpha)
+    },
     transition: colorInputStateTransition,
     onStateChange,
     onStateEvent,
   })
 
-  const { dispatch, state: colorState } = machine
-  const prevHasAlphaRef = useRef<boolean | null>(null)
+
+  const { dispatch, state: colorState, store } = machine
 
   useEffect(() => {
-    const previous = prevHasAlphaRef.current
-    prevHasAlphaRef.current = hasAlpha
-    if (hasAlpha || previous === hasAlpha) return
-    dispatch({ type: 'resetAlpha' })
-  }, [dispatch, hasAlpha])
+    if (store.getSnapshot().hasAlpha === hasAlpha || hasAlpha === undefined) return
+    dispatch({ type: 'setHasAlpha', hasAlpha })
+  }, [dispatch, hasAlpha, store])
 
 
   useEffect(() => {
-    if ((isReadOnly || isDisabled) && colorState.isOpen) {
+    if ((isReadOnly || isDisabled) && store.getSnapshot().isOpen) {
       dispatch({ type: 'close' })
     }
-  }, [isDisabled, isReadOnly, dispatch, colorState.isOpen])
+  }, [isDisabled, isReadOnly, dispatch, store])
 
   const config = useMemo(() => ({
     isInvalid,
@@ -62,9 +64,8 @@ export function ColorInputStateManager({
     isReadOnly,
     isRequired,
     id,
-    hasAlpha,
     isCapitalized,
-  }), [isCapitalized, hasAlpha, isDisabled, isInvalid, isReadOnly, isRequired, id])
+  }), [isCapitalized, isDisabled, isInvalid, isReadOnly, isRequired, id])
 
   const contextValue = useMemo<ColorInputContextValue>(() => ({
     state: colorState,

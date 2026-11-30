@@ -4,7 +4,6 @@ import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
 import type { ColorInputEvent, ColorInputState } from './ColorInputState'
 
 export type ColorInputConfig = DOMInputConfig & {
-  hasAlpha: boolean,
   isCapitalized: boolean,
 }
 

@@ -10,7 +10,7 @@ export const ColorInputField = forwardRef<HTMLInputElement, ColorInputFieldProps
   forwardedRef
 ) {
   const { state, dispatch, config } = useColorInputContext()
-  const shown = config.hasAlpha ? state.text : state.text.slice(0, 7)
+  const shown = state.hasAlpha ? state.text : state.text.slice(0, 7)
 
   return (
     <input
@@ -21,7 +21,7 @@ export const ColorInputField = forwardRef<HTMLInputElement, ColorInputFieldProps
       autoCapitalize={config.isCapitalized ? 'characters' : 'off'}
       autoCorrect="off"
       spellCheck={false}
-      maxLength={config.hasAlpha ? 9 : 7}
+      maxLength={state.hasAlpha ? 9 : 7}
       value={shown}
       id={config.id ?? props.id}
       disabled={config.isDisabled}

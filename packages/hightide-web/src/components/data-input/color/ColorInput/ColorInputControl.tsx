@@ -20,7 +20,7 @@ export const ColorInputControl = forwardRef<HTMLDivElement, ColorInputControlPro
       {...props}
       ref={ReactUtils.assingRefsBuilder([anchorRef, forwardedRef])}
       data-value={PropsUtil.dataAttributes.bool(!!state.value)}
-      data-alpha={PropsUtil.dataAttributes.bool(config.hasAlpha)}
+      data-alpha={PropsUtil.dataAttributes.bool(state.hasAlpha)}
       {...PropsUtil.dataAttributes.interactionStates({
         disabled: config.isDisabled,
         readOnly: config.isReadOnly,

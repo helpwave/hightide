@@ -53,7 +53,7 @@ describe('color position', () => {
 
 describe('color input state', () => {
   test('commits a complete hex while typing and expands shorthand on commit', () => {
-    const initial = colorInputStateFromHex('#000000')
+    const initial = colorInputStateFromHex('#000000', true)
     const partial = colorInputStateTransition(initial, { type: 'textChange', text: 'ab' })
     expect(partial.value).toBe('#000000ff')
     expect(partial.text).toBe('#ab')
@@ -73,7 +73,7 @@ describe('color input state', () => {
   })
 
   test('expands shorthand onto an alpha value', () => {
-    const initial = colorInputStateFromHex('#000000ff')
+    const initial = colorInputStateFromHex('#000000ff', true)
     const fromOne = colorInputStateTransition({ ...initial, text: '#a' }, { type: 'blur' })
     expect(fromOne.value).toBe('#aaaaaaaa')
 
@@ -88,7 +88,7 @@ describe('color input state', () => {
   })
 
   test('maps the square to white on the left, dark on the bottom, and saturated on the top right', () => {
-    const initial = colorInputStateFromHex('#112233')
+    const initial = colorInputStateFromHex('#112233', true)
     const left = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 0, valueLevel: 1 })
     const bottom = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 1, valueLevel: 0 })
     const topRight = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 1, valueLevel: 1 })
@@ -100,7 +100,7 @@ describe('color input state', () => {
   })
 
   test('resets alpha to fully opaque', () => {
-    const initial = colorInputStateFromHex('#11223380')
+    const initial = colorInputStateFromHex('#11223380', true)
     const reset = colorInputStateTransition(initial, { type: 'resetAlpha' })
     expect(reset.value).toBe('#112233ff')
     expect(reset.alphaLevel).toBe(1)
@@ -108,7 +108,7 @@ describe('color input state', () => {
   })
 
   test('stores the hue edge instead of jumping back to the start', () => {
-    const initial = colorInputStateFromHex('#000000')
+    const initial = colorInputStateFromHex('#000000', true)
     const picked = colorInputStateTransition(initial, { type: 'pickHue', hue: 1 })
     expect(picked.hue).toBe(1)
     expect(picked.hue).not.toBe(0)

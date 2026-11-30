@@ -18,7 +18,7 @@ export function ColorInputSwatch() {
         disabled={locked}
         onClick={() => dispatch({ type: state.isOpen ? 'close' : 'open' })}
       >
-        <span className="color-input-swatch" data-alpha={config.hasAlpha ? '' : undefined}>
+        <span className="color-input-swatch" data-alpha={state.hasAlpha ? '' : undefined}>
           <span className="color-input-swatch-fill" style={{ backgroundColor: state.value }} />
         </span>
       </IconButton>

@@ -22,7 +22,7 @@ function pickSlider(event: PointerEvent<HTMLDivElement>, onPick: (unit: number) 
 }
 
 export function ColorInputDialog() {
-  const { state, dispatch, config, popupId, anchorRef } = useColorInputContext()
+  const { state, dispatch, popupId, anchorRef } = useColorInputContext()
   const hueColor = saturatedHueHex(state.hue)
   const opaque = state.value.slice(0, 7)
 
@@ -75,7 +75,7 @@ export function ColorInputDialog() {
       >
         <span className="color-input-marker" style={{ left: `${state.hue * 100}%` }} />
       </div>
-      {config.hasAlpha && (
+      {state.hasAlpha && (
         <div
           className="color-input-slider color-input-alpha"
           style={{ '--color-input-opaque': opaque } as CSSProperties}
