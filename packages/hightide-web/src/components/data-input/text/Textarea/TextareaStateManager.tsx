@@ -23,9 +23,8 @@ export function TextareaStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '' },
+    initialState: { value: initialValue ?? value ?? '' },
     transition: textareaStateTransition,
     onStateChange,
     onStateEvent,

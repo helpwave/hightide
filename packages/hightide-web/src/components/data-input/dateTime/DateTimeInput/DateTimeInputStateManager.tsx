@@ -48,13 +48,15 @@ export function DateTimeInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => ({
-      value: seeded ?? null,
-      dialogValue: seeded ?? null,
-      isOpen: false,
-    }),
+    initialState: () => {
+      const resolved = initialValue ?? value ?? null
+      return {
+        value: resolved,
+        dialogValue: resolved,
+        isOpen: false,
+      }
+    },
     transition: dateTimeInputStateTransition,
     onStateChange,
     onStateEvent,

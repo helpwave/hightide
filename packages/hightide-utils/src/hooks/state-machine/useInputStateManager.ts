@@ -3,22 +3,19 @@ import type { StateStoreBindings } from './useStateStoreBindings'
 import { useStateManager } from './useStateManager'
 
 function resolveInputInitialState<TState extends InputState>(
-  initialState: TState | ((value: TState['value'] | undefined) => TState),
-  value: TState['value'] | undefined,
-  initialValue: TState['value'] | undefined
+  initialState: TState | (() => TState),
+  value: TState['value'] | undefined
 ): TState {
-  const seeded = value !== undefined ? value : initialValue
-  const base = typeof initialState === 'function' ? initialState(seeded) : initialState
-  if (seeded === undefined) {
+  const base = typeof initialState === 'function' ? initialState() : initialState
+  if(value === undefined) {
     return base
   }
-  return { ...base, value: seeded }
+  return { ...base, value }
 }
 
 export function useInputStateManager<TState extends InputState, E extends InputStateEvent>({
   state,
   value,
-  initialValue,
   onValueChange,
   onStateChange,
   onStateEvent,
@@ -34,7 +31,7 @@ export function useInputStateManager<TState extends InputState, E extends InputS
 
   return useStateManager<TState, E>({
     state,
-    initialState: () => resolveInputInitialState(initialState, value, initialValue),
+    initialState: () => resolveInputInitialState(initialState, value),
     transition,
     onStateChange,
     onStateEvent,

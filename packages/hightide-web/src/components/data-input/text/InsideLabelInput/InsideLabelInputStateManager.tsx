@@ -30,9 +30,8 @@ export function InsideLabelInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '', isFocused: false },
+    initialState: { value: initialValue ?? value ?? '', isFocused: false },
     transition: insideLabelInputStateTransition,
     onStateChange,
     onStateEvent,

@@ -34,9 +34,8 @@ export function NumberInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: 0 },
+    initialState: { value: initialValue ?? value ?? 0 },
     transition: numberInputStateTransition,
     onStateChange,
     onStateEvent,

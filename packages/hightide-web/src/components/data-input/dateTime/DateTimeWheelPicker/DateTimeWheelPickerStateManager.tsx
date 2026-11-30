@@ -52,9 +52,8 @@ export function DateTimeWheelPickerStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => ({ value: seeded ?? new Date() }),
+    initialState: { value: initialValue ?? value ?? new Date() },
     transition: dateTimeWheelPickerStateTransition,
     onStateChange,
     onStateEvent,

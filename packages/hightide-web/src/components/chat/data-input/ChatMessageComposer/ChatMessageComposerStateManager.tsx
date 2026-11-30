@@ -33,9 +33,8 @@ export function ChatMessageComposerStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '' },
+    initialState: { value: initialValue ?? value ?? '' },
     transition: chatMessageComposerStateTransition,
     onStateChange,
     onStateEvent,

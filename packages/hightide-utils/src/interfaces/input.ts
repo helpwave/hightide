@@ -28,8 +28,8 @@ export type InputStateManagerProps<TState extends InputState, E extends InputSta
   }
 
 export type InputStateManagerHookProps<TState extends InputState, E extends InputStateEvent> =
-  Omit<InputStateManagerProps<TState, E>, 'children'> & {
+  Omit<InputStateManagerProps<TState, E>, 'children' | 'initialValue'> & {
     transition: (state: TState, event: E) => TState,
-    initialState: TState | ((value: TState['value'] | undefined) => TState),
+    initialState: TState | (() => TState),
     bindings?: StateStoreBindings<TState, E>,
   }

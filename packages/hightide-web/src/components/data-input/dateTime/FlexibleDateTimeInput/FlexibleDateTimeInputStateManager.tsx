@@ -49,12 +49,11 @@ export function FlexibleDateTimeInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => ({
-      value: seeded ?? null,
+    initialState: {
+      value: initialValue ?? value ?? null,
       mode: initialMode,
-    }),
+    },
     transition: flexibleDateTimeInputStateTransition,
     onStateChange,
     onStateEvent,

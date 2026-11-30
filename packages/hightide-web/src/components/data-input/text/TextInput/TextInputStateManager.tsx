@@ -23,9 +23,8 @@ export function TextInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '' },
+    initialState: { value: initialValue ?? value ?? '' },
     transition: textInputStateTransition,
     onStateChange,
     onStateEvent,

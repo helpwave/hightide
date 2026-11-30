@@ -77,9 +77,8 @@ export function DateTimePickerStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => ({ value: seeded ?? new Date() }),
+    initialState: { value: initialValue ?? value ?? new Date() },
     transition: dateTimePickerStateTransition,
     onStateChange,
     onStateEvent,

@@ -53,9 +53,8 @@ export function WheelPickerStateManager<T>({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => ({ value: seeded ?? null }),
+    initialState: { value: initialValue ?? value ?? null },
     transition: wheelPickerStateTransition,
     onStateChange,
     onStateEvent: handleStateEvent,

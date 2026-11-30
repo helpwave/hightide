@@ -4,7 +4,7 @@ import type { PropertyField } from './PropertyBase'
 import { PropertyBase } from './PropertyBase'
 import { PropsUtil } from '../../utils/propsUtil'
 import { Select } from '../data-input/selection/Select/Select'
-import type { SelectEvent } from '../data-input/selection/Select/SelectStateManager'
+import type { SelectEvent } from '../data-input/selection/Select/SelectState'
 import type { SelectionOptionInput } from '../data-input/selection/option'
 
 export interface SingleSelectPropertyProps extends PropertyField<string, SelectEvent<string>> {

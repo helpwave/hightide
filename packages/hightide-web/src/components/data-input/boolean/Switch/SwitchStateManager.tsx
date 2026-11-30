@@ -23,9 +23,8 @@ export function SwitchStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: false },
+    initialState: { value: initialValue ?? value ?? false },
     transition: switchStateTransition,
     onStateChange,
     onStateEvent,

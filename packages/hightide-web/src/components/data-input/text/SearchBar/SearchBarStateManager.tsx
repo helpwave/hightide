@@ -26,9 +26,8 @@ export function SearchBarStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '' },
+    initialState: { value: initialValue ?? value ?? '' },
     transition: searchBarStateTransition,
     onStateChange,
     onStateEvent,

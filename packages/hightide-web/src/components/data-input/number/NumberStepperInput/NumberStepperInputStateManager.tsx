@@ -51,9 +51,8 @@ export function NumberStepperInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: 0 },
+    initialState: { value: initialValue ?? value ?? 0 },
     transition: numberStepperInputStateTransition,
     onStateChange,
     onStateEvent,

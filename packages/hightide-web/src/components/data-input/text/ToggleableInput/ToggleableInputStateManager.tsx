@@ -30,9 +30,8 @@ export function ToggleableInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: '', isEditing: initialEditingState !== 'display' },
+    initialState: { value: initialValue ?? value ?? '', isEditing: initialEditingState !== 'display' },
     transition: toggleableInputStateTransition,
     onStateChange,
     onStateEvent,

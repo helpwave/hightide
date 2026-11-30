@@ -32,22 +32,29 @@ export function ColorInputStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => colorInputStateFromHex(seeded ?? defaultHex(true)),
+    initialState: () => colorInputStateFromHex(initialValue ?? value ?? defaultHex(true)),
     transition: colorInputStateTransition,
     onStateChange,
     onStateEvent,
   })
 
   const { dispatch, state: colorState } = machine
-  const hasAlphaRef = useRef<boolean | null>(null)
+  const prevHasAlphaRef = useRef<boolean | null>(null)
+
   useEffect(() => {
-    const previous = hasAlphaRef.current
-    hasAlphaRef.current = hasAlpha
+    const previous = prevHasAlphaRef.current
+    prevHasAlphaRef.current = hasAlpha
     if (hasAlpha || previous === hasAlpha) return
     dispatch({ type: 'resetAlpha' })
   }, [dispatch, hasAlpha])
+
+
+  useEffect(() => {
+    if ((isReadOnly || isDisabled) && colorState.isOpen) {
+      dispatch({ type: 'close' })
+    }
+  }, [isDisabled, isReadOnly, dispatch, colorState.isOpen])
 
   const config = useMemo(() => ({
     isInvalid,

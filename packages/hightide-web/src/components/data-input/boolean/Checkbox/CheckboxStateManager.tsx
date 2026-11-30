@@ -28,9 +28,8 @@ export function CheckboxStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: { value: false },
+    initialState: { value: initialValue ?? value ?? false },
     transition: checkboxStateTransition,
     onStateChange,
     onStateEvent,

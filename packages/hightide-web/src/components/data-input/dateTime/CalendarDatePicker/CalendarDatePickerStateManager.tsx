@@ -51,10 +51,9 @@ export function CalendarDatePickerStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => {
-      const resolved = seeded ?? new Date()
+    initialState: () => {
+      const resolved = initialValue ?? value ?? new Date()
       return {
         value: resolved,
         displayedMonth: new Date(resolved.getFullYear(), resolved.getMonth(), 1),

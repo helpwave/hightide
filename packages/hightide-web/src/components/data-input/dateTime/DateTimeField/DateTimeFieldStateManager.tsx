@@ -38,10 +38,9 @@ export function DateTimeFieldStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded) => {
-      const resolved = seeded ?? null
+    initialState: () => {
+      const resolved = initialValue ?? value ?? null
       const layout = buildSegmentLayout({ locale, mode, precision, is24HourFormat })
       return {
         value: resolved,

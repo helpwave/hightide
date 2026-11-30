@@ -33,9 +33,19 @@ export const FilterBasePopUp = forwardRef<HTMLDivElement, FilterPopUpBaseProps>(
   ...props
 }: FilterPopUpBaseProps, ref) {
   const translation = useHightideTranslation()
+
+  if(allowedOperators.length === 0) {
+    console.error(`FilterBasePopUp: allowedOperators is empty. This will result in the filter being removed.`)
+  }
+
   const operators = useMemo(() => {
-    if (!operatorOverrides || operatorOverrides.length === 0) return allowedOperators
-    return allowedOperators.filter(op => operatorOverrides.includes(op))
+    if (!operatorOverrides) return allowedOperators
+    const filteredOperators = allowedOperators.filter(op => operatorOverrides.includes(op))
+    if (filteredOperators.length === 0) {
+      console.error(`FilterBasePopUp: No allowed operators are present in the operatorOverrides. Using allowedOperators instead.`)
+      return allowedOperators
+    }
+    return filteredOperators
   }, [allowedOperators, operatorOverrides])
 
   useEffect(() => {

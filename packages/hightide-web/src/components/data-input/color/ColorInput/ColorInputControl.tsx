@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { forwardRef, useEffect } from 'react'
+import { forwardRef } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { PropsUtil } from '../../../../utils/propsUtil'
 import { useColorInputContext } from './ColorInputContext'
@@ -13,13 +13,7 @@ export const ColorInputControl = forwardRef<HTMLDivElement, ColorInputControlPro
   props,
   forwardedRef
 ) {
-  const { state, dispatch, config, anchorRef } = useColorInputContext()
-
-  useEffect(() => {
-    if ((config.isReadOnly || config.isDisabled) && state.isOpen) {
-      dispatch({ type: 'close' })
-    }
-  }, [config.isDisabled, config.isReadOnly, dispatch, state.isOpen])
+  const { state, config, anchorRef } = useColorInputContext()
 
   return (
     <div

@@ -85,13 +85,15 @@ export function DateTimePickerDialogStateManager({
   const machine = useInputStateManager({
     state,
     value,
-    initialValue,
     onValueChange,
-    initialState: (seeded: Date | null | undefined): DateTimePickerDialogState => ({
-      value: seeded ?? null,
-      pickerValue: seeded ?? new Date(),
-      step: 'date',
-    }),
+    initialState: (): DateTimePickerDialogState => {
+      const resolved = initialValue ?? value ?? null
+      return {
+        value: resolved,
+        pickerValue: resolved ?? new Date(),
+        step: 'date',
+      }
+    },
     transition: dateTimePickerDialogStateTransition,
     onStateChange,
     onStateEvent,
