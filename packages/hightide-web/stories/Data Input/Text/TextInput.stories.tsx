@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { useState } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { TextInput, type TextInputState } from '../../../src/components/data-input/text/TextInput'
 
 const meta = {
@@ -11,10 +10,9 @@ const meta = {
     isInvalid: false,
     isReadOnly: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onStateChange: action('onStateEvent'),
     inputProps: {
       placeholder: 'Placeholder',
-      onChange: action('onChange'),
     },
   },
 } satisfies Meta<typeof TextInput>
@@ -47,20 +45,15 @@ export const controlledValue: Story = {
 
 export const controlledState: Story = {
   render: function ControlledState(args) {
-    const [state, setState] = useState<TextInputState>({ value: 'State value' })
-    const controlled = useControllableStateStore({
-      state,
-      onStateChange: (next) => {
-        action('onStateChange')(next)
-        setState(next)
-      },
-    })
+    const [state, setState] = useState<TextInputState>({ value: 'State value', interactionMode: 'editable' })
 
     return (
       <TextInput.StateManager
-        state={controlled.store}
-        onStateChange={controlled.onStateChange}
-        onStateEvent={args.onStateEvent}
+        state={state}
+        onStateChange={(updater) => {
+          args.onStateChange?.(updater)
+          setState(updater)
+        }}
         isInvalid={args.isInvalid}
         isDisabled={args.isDisabled}
         isReadOnly={args.isReadOnly}

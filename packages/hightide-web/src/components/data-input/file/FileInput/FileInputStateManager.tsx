@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  useControlledState,
+  useControllableState,
   useStableEvent
 } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputValueProps } from '../../domInput'
@@ -45,13 +45,13 @@ export function FileInputStateManager({
   isRequired = false,
   id,
 }: FileInputStateManagerProps) {
-  const [files, setFiles] = useControlledState<readonly FileInputItem[]>({
+  const [files, setFiles] = useControllableState<readonly FileInputItem[]>({
     value,
     onValueChange,
-    defaultValue: initialValue ?? [],
+    initialValue: initialValue ?? [],
   })
-  const [isOpen, setIsOpenState] = useControlledState<boolean>({
-    defaultValue: resolveFileInputMaxFiles(maxFiles) === 1 ? false : initialIsOpen,
+  const [isOpen, setIsOpenState] = useControllableState<boolean>({
+    initialValue: resolveFileInputMaxFiles(maxFiles) === 1 ? false : initialIsOpen,
   })
   const [isDragging, setIsDragging] = useState(false)
   const [isDragOver, setIsDragOver] = useState(false)

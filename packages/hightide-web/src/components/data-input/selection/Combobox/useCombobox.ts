@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useListNavigation } from '@helpwave/hightide-utils/hooks'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useSearch } from '@helpwave/hightide-utils/hooks'
 
 export interface UseComboboxOption {
@@ -46,10 +46,10 @@ export function useCombobox({
   allowNewValue = false,
   newValueOptionId,
 }: UseComboboxOptions): UseComboboxReturn {
-  const [searchQuery, setSearchQuery] = useControlledState({
+  const [searchQuery, setSearchQuery] = useControllableState({
     value: controlledSearchQuery,
     onValueChange: onSearchQueryChange,
-    defaultValue: initialSearchQuery,
+    initialValue: initialSearchQuery,
   })
 
   const { searchResult: visibleOptions } = useSearch({

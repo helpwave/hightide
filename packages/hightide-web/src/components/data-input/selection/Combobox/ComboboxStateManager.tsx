@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useControlledState, useStableEvent } from '@helpwave/hightide-utils/hooks'
+import { useControllableState, useStableEvent } from '@helpwave/hightide-utils/hooks'
 
 import type { DOMInputValueProps } from '../../domInput'
 import { ComboboxContext } from './ComboboxContext'
@@ -72,12 +72,12 @@ export function ComboboxStateManager<T = string>({
   const onStateEventStable = useStableEvent(onStateEvent)
   const onItemClickStable = useStableEvent(onItemClick)
   const onNewValueAddedStable = useStableEvent(onNewValueAdded)
-  const [selectedValue, setSelectedValue] = useControlledState<T | null>({
+  const [selectedValue, setSelectedValue] = useControllableState<T | null>({
     value,
     onValueChange: (next) => {
       onValueChangeStable(next)
     },
-    defaultValue: initialValue ?? null,
+    initialValue: initialValue ?? null,
   })
 
   const setIsOpen = useCallback((open: boolean) => {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useCallback, useId, useMemo, useState } from 'react'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 import { ExpandableContextProvider } from './ExpandableContext'
 import type { ExpandableContextIdsState } from './ExpandableContext'
@@ -28,10 +28,10 @@ export function ExpandableRoot({
     header: `expandable-${generatedId}-header`,
     content: `expandable-${generatedId}-content`,
   })
-  const [isExpanded, setIsExpanded] = useControlledState({
+  const [isExpanded, setIsExpanded] = useControllableState({
     value: controlledExpanded,
     onValueChange: onExpandedChange,
-    defaultValue: isInitialExpanded,
+    initialValue: isInitialExpanded,
   })
 
   const toggle = useCallback(() => {

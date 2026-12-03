@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useControlledState } from '../useControlledState'
+import { useControllableState } from '../useControllableState'
 import type { TreeItem, TreeNode } from './types'
 import { TreeUtilities } from './treeUtilities'
 
@@ -33,10 +33,10 @@ export function useTreeFocusNavigation({
 }: TreeFocusNavigationOptions): TreeFocusNavigationReturn {
   const index = useMemo(() => TreeUtilities.buildTreeIndex(nodes), [nodes])
 
-  const [focusedId, setFocusedId] = useControlledState<string | null>({
+  const [focusedId, setFocusedId] = useControllableState<string | null>({
     value: controlledFocusedId,
     onValueChange: onFocusedIdChange,
-    defaultValue: initialFocusedId ?? null,
+    initialValue: initialFocusedId ?? null,
   })
 
   const resolvedFocusedId = useMemo(() => {

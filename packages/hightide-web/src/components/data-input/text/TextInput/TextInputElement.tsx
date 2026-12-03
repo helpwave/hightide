@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import type { InputHTMLAttributes } from 'react'
 import { forwardRef } from 'react'
 import { PropsUtil } from '../../../../utils/propsUtil'
-import { useTextInputContext } from './TextInputContext'
+import { useTextInputController } from './TextInputContext'
 import type { DataAttributes } from '../../../../utils'
 
 const Element = 'input'
@@ -13,29 +13,33 @@ export const TextInputElement = forwardRef<HTMLInputElement, TextInputElementPro
   props,
   forwardedRef
 ) {
-  const { state, dispatch, config } = useTextInputContext()
-  const { isInvalid, isDisabled, isReadOnly, isRequired } = config
+  const { state, actions, events, config, constraints } = useTextInputController()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
+  const { isInvalid, isRequired } = config
 
   return (
     <Element
       {...props}
       value={state.value}
       ref={forwardedRef}
-      id={config.id ?? props.id}
+      id={config.inputId ?? props.id}
       disabled={isDisabled}
       readOnly={isReadOnly}
       required={isRequired}
-      onFocus={event => {
-        props.onFocus?.(event)
-        dispatch({ type: 'focus' })
-      }}
       onBlur={event => {
         props.onBlur?.(event)
-        dispatch({ type: 'blur' })
+        events.interactionEnd()
       }}
       onChange={event => {
         props.onChange?.(event)
-        dispatch({ type: 'change', value: event.target.value })
+        if(constraints.interactionMode === 'editable')
+          actions.changeValue(event.target.value)
+      }}
+      onPaste={(event) => {
+        props.onPaste?.(event)
+        if(constraints.interactionMode === 'editable')
+          events.interactionEnd()
       }}
       className={clsx('text-input input-element', props.className)}
       data-value={PropsUtil.dataAttributes.bool(!!state.value)}

@@ -3,7 +3,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import { range } from '@helpwave/hightide-utils/utils'
 import { Button } from '../Button'
 import clsx from 'clsx'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 export type StepperState = {
   currentStep: number,
@@ -43,10 +43,10 @@ export const StepperBar = ({
 }: StepperBarProps) => {
   const translation = useHightideTranslation()
   const dots = range(numberOfSteps + 1) // +1 for last finish step
-  const [state, setState] = useControlledState({
+  const [state, setState] = useControllableState({
     value: controlledState,
     onValueChange: onStateChange,
-    defaultValue: initialState,
+    initialValue: initialState,
   })
   const { currentStep, seenSteps } = state
 

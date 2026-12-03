@@ -1,13 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputContextValue } from '../../domInput'
-import type { TextInputEvent, TextInputState } from './TextInputState'
+import type { TextInputController } from './TextInputController'
 
-export type TextInputContextValue = DOMInputContextValue<TextInputState, TextInputEvent>
+export const TextInputContext = createContext<TextInputController | null>(null)
 
-export const TextInputContext = createContext<TextInputContextValue | null>(null)
-
-export function useTextInputContext(): TextInputContextValue {
+export function useTextInputController(): TextInputController {
   const context = useContext(TextInputContext)
-  if (!context) throw new Error('useTextInputContext must be used inside a TextInput.StateManager')
+  if (!context) throw new Error('useTextInputController must be used inside a Provider of TextInputContext')
   return context
 }

@@ -1,48 +1,108 @@
-import { useMemo } from 'react'
-import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { TextInputContext, type TextInputContextValue } from './TextInputContext'
-import { textInputStateTransition, type TextInputEvent, type TextInputState } from './TextInputState'
+import type { ReactNode } from 'react'
+import { useId, useMemo } from 'react'
+import { TextInputContext } from './TextInputContext'
+import type { TextInputController } from './TextInputController'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
+import type { TextInputConstraints, TextInputState } from './TextInputState'
+import { textInputStateTransition } from './TextInputState'
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 
-export type TextInputStateManagerProps = DOMInputStateManagerProps<TextInputState, TextInputEvent>
+export interface InputState<T> {
+  value: T,
+}
+
+export interface InputConstraints {
+  interactionMode: InputInteractionMode,
+}
+
+export interface InputStateManagerProps<S extends InputState<unknown>, C extends InputConstraints> {
+  state?: S,
+  onStateChange?: (updater: (state: S, constraints: C) => S) => void,
+  value?: S['value'],
+  initialValue?: S['value'],
+  onValueChange?: (value: S['value']) => void,
+  onInteractionEnd?: () => void,
+  interactionMode?: InputInteractionMode,
+  isInvalid?: boolean,
+  isRequired?: boolean,
+  children?: ReactNode,
+}
+
+export interface DOMInputStateManagerProps<
+  T extends InputState<unknown>,
+  C extends InputConstraints
+> extends InputStateManagerProps<T, C> {
+  id?: string,
+}
+
+export type TextInputStateManagerProps = DOMInputStateManagerProps<TextInputState, TextInputConstraints>
 
 export function TextInputStateManager({
-  state,
-  value,
+  state: controlledState,
+  onStateChange,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   children,
 }: TextInputStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
-    onValueChange,
-    initialState: { value: initialValue ?? value ?? '' },
-    transition: textInputStateTransition,
-    onStateChange,
-    onStateEvent,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onStateChangeStable = useStableEvent(onStateChange)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue,
+    onValueChange
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
+  const state = useMemo<TextInputController['state']>(() => {
+    if(controlledState !== undefined) return controlledState
+    return {
+      value: value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<TextInputContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<TextInputController['constraints']>(() => ({
+    interactionMode
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+
+  const config = useMemo<TextInputController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+  }), [generatedId, id, isInvalid, isRequired])
+
+  const actions = useMemo<TextInputController['actions']>(() => ({
+    changeValue: (value) => {
+      const nextValue = textInputStateTransition(
+        stateRef.current,
+        constraintsRef.current,
+        { type: 'changeValue', value }
+      )
+      setValue(nextValue.value)
+      onStateChangeStable((state, constraints) => textInputStateTransition(state, constraints, { type: 'changeValue', value }))
+    },
+  }), [constraintsRef, onStateChangeStable, setValue, stateRef])
+
+  const events = useMemo(() => ({
+    interactionEnd: onInteractionEndStable
+  }), [onInteractionEndStable])
+
+  const contextValue = useMemo<TextInputController>(() => ({
+    state,
+    actions,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [actions, config, constraints, events, state])
 
   return (
     <TextInputContext.Provider value={contextValue}>

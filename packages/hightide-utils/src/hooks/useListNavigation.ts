@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useControlledState } from './useControlledState'
+import { useControllableState } from './useControllableState'
 
 export interface ListNavigationReturn {
   highlightedId: string | null,
@@ -23,10 +23,10 @@ export function useListNavigation({
   onValueChange,
   initialValue,
 }: ListNavigationOptions): ListNavigationReturn {
-  const [highlightedId, setHighlightedId] = useControlledState<string | null>({
+  const [highlightedId, setHighlightedId] = useControllableState<string | null>({
     value,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const resolvedHighlightId = useMemo(() => {

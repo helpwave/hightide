@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useControlledState } from './useControlledState'
+import { useControllableState } from './useControllableState'
 import { useStableEvent } from './useStableEvent'
 
 export interface KeyValueStore<TSchema extends Record<string, unknown>> {
@@ -55,9 +55,9 @@ export function useSimpleStoreSyncedValue<T>({
     }
   }, [decode, key, store])
 
-  const [storedValue, setStoredValue] = useControlledState<T | null>({
+  const [storedValue, setStoredValue] = useControllableState<T | null>({
     value: controlledValue,
-    defaultValue: initialValue ?? null,
+    initialValue: initialValue ?? null,
     onValueChange: onChange,
   })
 

@@ -1,18 +1,19 @@
-export type TextInputState = {
-  value: string,
-}
+import type { TextInputController } from './TextInputController'
+
+export type TextInputState = TextInputController['state']
+export type TextInputConstraints = TextInputController['constraints']
 
 export type TextInputEvent =
-  | { type: 'change', value: string }
-  | { type: 'focus' }
-  | { type: 'blur' }
+  | { type: 'changeValue', value: string }
 
-export const textInputStateTransition = (state: TextInputState, event: TextInputEvent): TextInputState => {
+export const textInputStateTransition = (state: TextInputState, constraints: TextInputConstraints, event: TextInputEvent): TextInputState => {
+  if(constraints.interactionMode !== 'editable')
+    return state
+
   switch (event.type) {
-  case 'change':
-    return { value: event.value }
-  case 'focus':
-  case 'blur':
+  case 'changeValue':
+    return { ...state, value: event.value }
+  default:
     return state
   }
 }

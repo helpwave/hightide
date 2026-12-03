@@ -33,3 +33,29 @@ export type InputStateManagerHookProps<TState extends InputState, E extends Inpu
     initialState: TState | (() => TState),
     bindings?: StateStoreBindings<TState, E>,
   }
+
+export type InputInteractionMode = 'editable' | 'readonly' | 'disabled'
+
+export interface InputController<T> {
+  // The semantic state of the component
+  state: {
+    value: T,
+  },
+  // The constraints for transition allowances and result shape
+  constraints: {
+    interactionMode: InputInteractionMode,
+  },
+  // The state transition inducers
+  actions: {
+    changeValue: (value: T) => void,
+  },
+  // The events that do not produce state transitions
+  events: {
+    interactionEnd: () => void,
+  },
+  // Configuration parameters for visualization or accessibility features
+  config: {
+    isRequired: boolean,
+    isInvalid: boolean,
+  },
+}

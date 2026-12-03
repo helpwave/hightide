@@ -1,10 +1,10 @@
 import type React from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { resolveSetState } from '../utils/setStateUtils'
 import { useStableEvent } from './useStableEvent'
 import { useLogOnce } from './useLogOnce'
+import { isFunction } from '../utils'
 
-export interface ControlledStateProps<T> {
+export interface ControllableStateProps<T> {
   /**
    * The controlled value of the state.
    *
@@ -17,47 +17,51 @@ export interface ControlledStateProps<T> {
   value?: T,
   /** The callback whenever a setter changes the value */
   onValueChange?: (value: T) => void,
-  /** The default value to use if the component is uncontrolled */
-  defaultValue?: T,
+  /** The initial value to use if the component is uncontrolled */
+  initialValue?: T,
   /** Forces the component to be controlled even if value is undefined */
   isControlled?: boolean,
 }
 
-export const useControlledState = <T>({
+export const useControllableState = <T>({
   value: controlledValue,
   onValueChange,
-  defaultValue,
+  initialValue: defaultValue,
   isControlled: isEnforcingControlled
-}: ControlledStateProps<T>) : [T, React.Dispatch<React.SetStateAction<T>>, boolean] => {
-  const [internalValue, setInternalValue] = useState(() => defaultValue)
+}: ControllableStateProps<T>) : [T, React.Dispatch<React.SetStateAction<T>>, boolean] => {
+  const [internalValue, setInternalValue] = useState<T>(() => defaultValue as T)
+  const prevInternalValueRef = useRef<T>(defaultValue as T)
+
   const [isControlled] = useState(isEnforcingControlled || controlledValue !== undefined)
 
   const onValueChangeStable = useStableEvent(onValueChange)
 
   useLogOnce(
-    'useControlledState: Attempted to change from controlled to uncontrolled or vice versa.'
+    'useControllableState: Attempted to change from controlled to uncontrolled or vice versa.'
     + 'For a controlled state: isControlled === true OR value !== undefined'
     + 'For an uncontrolled state: isControlled === false OR value === undefined',
     isControlled !== (isEnforcingControlled || controlledValue !== undefined),
     { type: 'error' }
   )
 
-  const lastValue = useRef(isControlled ? controlledValue : internalValue)
-
   useEffect(() => {
-    lastValue.current = isControlled ? controlledValue : internalValue
-  }, [isControlled, controlledValue, internalValue])
-
-  const setState: React.Dispatch<React.SetStateAction<T>> = useCallback((action) => {
-    const resolved = resolveSetState(action, lastValue.current)
-    if(!isControlled)  {
-      lastValue.current = resolved
-      setInternalValue(resolved)
+    if (prevInternalValueRef.current !== internalValue) {
+      onValueChangeStable(internalValue)
+      prevInternalValueRef.current = internalValue
     }
-    onValueChangeStable(resolved)
-  }, [onValueChangeStable, isControlled])
+  }, [internalValue, onValueChangeStable])
 
-  const value = isControlled ? controlledValue : internalValue
+  const value = (isControlled ? controlledValue : internalValue) as T
+  const setState: React.Dispatch<React.SetStateAction<T>> = useCallback((updater) => {
+    if (isControlled) {
+      const nextValue = isFunction(updater) ? updater(controlledValue as T) : updater
+      if (controlledValue !== nextValue) {
+        onValueChangeStable(nextValue)
+      }
+    } else {
+      setInternalValue(updater)
+    }
+  }, [isControlled, controlledValue, onValueChangeStable])
 
   return [value, setState, isControlled]
 }

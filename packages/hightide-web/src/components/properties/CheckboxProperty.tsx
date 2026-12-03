@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { Icon } from '../visualization/Icon'
 import { PropertyBase, type PropertyField } from './PropertyBase'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
@@ -25,12 +25,12 @@ export const CheckboxProperty = ({
   ...baseProps
 }: CheckboxPropertyProps) => {
   const translation = useHightideTranslation()
-  const [checked, setChecked] = useControlledState<boolean | undefined>({
+  const [checked, setChecked] = useControllableState<boolean | undefined>({
     value,
     onValueChange: (next) => {
       if (next !== undefined) onValueChange?.(next)
     },
-    defaultValue: initialValue,
+    initialValue: initialValue,
     isControlled: value !== undefined || initialValue === undefined,
   })
   const locked = !!isReadOnly || !!isDisabled
