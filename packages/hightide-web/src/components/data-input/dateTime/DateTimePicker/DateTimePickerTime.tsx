@@ -1,6 +1,4 @@
 import type { ComponentRef, Ref } from 'react'
-import { useMemo } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { TimeWheelPicker, type TimeWheelPickerLayoutProps } from '../TimeWheelPicker'
 import { useDateTimePickerContext } from './DateTimePickerContext'
@@ -14,26 +12,22 @@ export function DateTimePickerTime({
   layoutRef,
   layoutProps,
 }: DateTimePickerTimeProps) {
-  const { state, dispatch, config } = useDateTimePickerContext()
-  const timeState = useMemo(() => ({ value: state.value }), [state.value])
-  const time = useControllableStateStore({
-    state: timeState,
-    onStateChange: (next) => dispatch({ type: 'setValue', value: next.value }),
-  })
+  const { state, events, config, constraints } = useDateTimePickerContext()
 
   return (
     <TimeWheelPicker.StateManager
-      state={time.store}
-      onStateChange={time.onStateChange}
+      value={state.value}
+      onValueChange={(next: Date) => {
+        events.setValue(next)
+      }}
+      interactionMode={constraints.interactionMode}
       isInvalid={config.isInvalid}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
       isRequired={config.isRequired}
-      is24HourFormat={config.is24HourFormat}
+      is24HourFormat={constraints.is24HourFormat}
       minuteIncrement={config.minuteIncrement}
       secondIncrement={config.secondIncrement}
       millisecondIncrement={config.millisecondIncrement}
-      precision={config.precision}
+      timePrecision={constraints.timePrecision}
     >
       <TimeWheelPicker.Layout
         {...layoutProps}

@@ -19,6 +19,6 @@ export const insideLabelInput: Story = {
       </span>
     ),
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }

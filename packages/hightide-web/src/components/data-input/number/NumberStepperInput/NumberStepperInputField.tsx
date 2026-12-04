@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { NumberInput, type NumberInputInputProps, type NumberInputProps } from '../NumberInput'
 import { useNumberStepperInputContext } from './NumberStepperInputContext'
 
-export type NumberStepperInputFieldProps = Omit<NumberInputProps, 'value' | 'onValueChange' | 'onStateEvent' | 'inputRef' | 'inputProps'> & {
+export type NumberStepperInputFieldProps = Omit<NumberInputProps, 'value' | 'onValueChange' | 'onInteractionEnd' | 'inputRef' | 'inputProps'> & {
   inputRef?: Ref<ComponentRef<typeof NumberInput.Input>>,
   inputProps?: NumberInputInputProps,
 }
@@ -13,22 +13,19 @@ export function NumberStepperInputField({
   inputProps,
   ...props
 }: NumberStepperInputFieldProps) {
-  const { state, dispatch, config, startScroll, stopScroll } = useNumberStepperInputContext()
+  const { state, events, config, constraints } = useNumberStepperInputContext()
 
   return (
     <NumberInput
       {...props}
       value={state.value}
       isInvalid={config.isInvalid}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
+      interactionMode={constraints.interactionMode}
       isRequired={config.isRequired}
-      id={config.id}
-      onValueChange={(next) => dispatch({ type: 'change', value: next })}
-      onStateEvent={(event) => {
-        if (event.type === 'commit') {
-          dispatch({ type: 'commit', value: event.value })
-        }
+      id={config.inputId}
+      onValueChange={(next) => events.changeValue(next)}
+      onInteractionEnd={() => {
+        events.interactionEnd()
       }}
       inputRef={inputRef}
       inputProps={{
@@ -37,22 +34,22 @@ export function NumberStepperInputField({
           inputProps?.onKeyDown?.(event)
           if (event.key === 'ArrowUp') {
             event.preventDefault()
-            startScroll('keyboard', 1)
+            events.startScroll('keyboard', 1)
           }
           if (event.key === 'ArrowDown') {
             event.preventDefault()
-            startScroll('keyboard', -1)
+            events.startScroll('keyboard', -1)
           }
         },
         onKeyUp: (event) => {
           inputProps?.onKeyUp?.(event)
           if (event.key === 'ArrowUp') {
             event.preventDefault()
-            stopScroll('keyboard', 1)
+            events.stopScroll('keyboard', 1)
           }
           if (event.key === 'ArrowDown') {
             event.preventDefault()
-            stopScroll('keyboard', -1)
+            events.stopScroll('keyboard', -1)
           }
         },
         className: clsx('number-stepper-input-field', inputProps?.className),

@@ -4,7 +4,7 @@ import type React from 'react'
 import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
 import { forwardRef, useEffect, useRef } from 'react'
 import type { SelectOptionData } from './SelectContext'
-import { useSelectContext } from './SelectContext'
+import { useSelectController } from './SelectContext'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { ExpansionIcon } from '../../../visualization/ExpansionIcon'
 import { IconButton } from '../../../interaction/IconButton'
@@ -40,9 +40,8 @@ const SelectTriggerImpl = forwardRef<
   ref: ForwardedRef<HTMLButtonElement>
 ) {
   const translation = useHightideTranslation()
-  const context = useSelectContext<T>()
-  const { layout } = context
-  const { registerTrigger } = layout
+  const { state, events, config, constraints } = useSelectController<T>()
+  const { registerTrigger } = config
 
   const anchorRef = useRef<HTMLDivElement | null>(null)
 
@@ -51,13 +50,14 @@ const SelectTriggerImpl = forwardRef<
     return () => unregister()
   }, [registerTrigger])
 
-  const disabled = !!disabledOverride || !!context.isDisabled
-  const readOnly = !!context.isReadOnly
-  const invalid = context.isInvalid
-  const hasValue = context.selectedId !== null
-  const hasInteractions = !readOnly && !disabled
-  const showClear = context.config.hasClearIcon && hasValue && hasInteractions
-  const selectedOption = context.selectedId ? (context.idToOptionMap[context.selectedId] ?? null) : null
+  const disabled = !!disabledOverride || constraints.interactionMode === 'disabled'
+  const readOnly = constraints.interactionMode === 'readonly'
+  const invalid = config.isInvalid
+  const hasValue = state.resolvedSelectedId !== null
+  const canOpen = !disabled
+  const canEdit = constraints.interactionMode === 'editable' && !disabledOverride
+  const showClear = config.hasClearIcon && hasValue && canEdit
+  const selectedOption = state.resolvedSelectedId ? (config.optionById[state.resolvedSelectedId] ?? null) : null
 
   return (
     <div
@@ -68,28 +68,28 @@ const SelectTriggerImpl = forwardRef<
         {...props}
         ref={ref}
         type="button"
-        id={context.config.ids.trigger}
+        id={config.ids.trigger}
         disabled={disabled}
         onClick={(event) => {
-          if (!hasInteractions) return
+          if (!canOpen) return
           props.onClick?.(event)
-          context.toggleIsOpen()
+          events.toggleIsOpen()
         }}
         onKeyDown={(event) => {
           props.onKeyDown?.(event)
-          if (!hasInteractions) return
+          if (!canOpen) return
           switch (event.key) {
           case 'Enter':
           case ' ':
-            context.toggleIsOpen()
+            events.toggleIsOpen()
             event.preventDefault()
             break
           case 'ArrowDown':
-            context.setIsOpen(true, 'first')
+            events.setIsOpen(true, 'first')
             event.preventDefault()
             break
           case 'ArrowUp':
-            context.setIsOpen(true, 'last')
+            events.setIsOpen(true, 'last')
             event.preventDefault()
             break
           }
@@ -114,13 +114,13 @@ const SelectTriggerImpl = forwardRef<
         aria-disabled={disabled}
         aria-readonly={readOnly}
         aria-haspopup="dialog"
-        aria-expanded={context.isOpen}
-        aria-controls={context.isOpen ? context.config.ids.content : undefined}
+        aria-expanded={state.isOpen}
+        aria-controls={state.isOpen ? config.ids.content : undefined}
       >
         {hasValue
           ? selectedDisplay?.(selectedOption) ?? selectedOption?.visual?.content ?? selectedOption?.label
           : placeholder ?? translation('clickToSelect')}
-        {!hideExpansionIcon && <ExpansionIcon isExpanded={context.isOpen} size="md" />}
+        {!hideExpansionIcon && <ExpansionIcon isExpanded={state.isOpen} size="md" />}
       </button>
       {showClear && (
         <IconButton
@@ -135,7 +135,7 @@ const SelectTriggerImpl = forwardRef<
           }}
           onClick={(event) => {
             event.stopPropagation()
-            context.clear()
+            events.clear()
           }}
         />
       )}

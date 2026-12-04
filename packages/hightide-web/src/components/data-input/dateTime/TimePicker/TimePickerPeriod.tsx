@@ -10,8 +10,8 @@ export const TimePickerPeriod = forwardRef<HTMLDivElement, TimePickerPeriodProps
   props,
   forwardedRef
 ) {
-  const { state, config } = useTimePickerContext()
-  if (config.is24HourFormat) {
+  const { state, events, constraints } = useTimePickerContext()
+  if (constraints.is24HourFormat) {
     return null
   }
   const isPM = state.value.getHours() > 11
@@ -22,8 +22,8 @@ export const TimePickerPeriod = forwardRef<HTMLDivElement, TimePickerPeriodProps
       ref={forwardedRef}
       className={clsx('time-picker-value-column', props.className)}
     >
-      <TimePickerTrigger event={{ type: 'setPeriod', period: 'am' }} isSelected={!isPM} label="AM" />
-      <TimePickerTrigger event={{ type: 'setPeriod', period: 'pm' }} isSelected={isPM} label="PM" />
+      <TimePickerTrigger onSelect={() => events.setPeriod('am')} isSelected={!isPM} label="AM" />
+      <TimePickerTrigger onSelect={() => events.setPeriod('pm')} isSelected={isPM} label="PM" />
     </div>
   )
 })

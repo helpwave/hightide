@@ -4,6 +4,7 @@ import { SwitchStateManager, type SwitchStateManagerProps } from './SwitchStateM
 import { SwitchThumb, type SwitchThumbProps } from './SwitchThumb'
 import { SwitchTrack, type SwitchTrackProps } from './SwitchTrack'
 import { SwitchTrigger, type SwitchTriggerProps } from './SwitchTrigger'
+import { useSwitchContext } from './SwitchContext'
 
 export type SwitchProps = Omit<SwitchStateManagerProps, 'children'>
   & {
@@ -49,4 +50,5 @@ export const Switch = Object.assign(SwitchComponent, {
   Trigger: SwitchTrigger,
   Track: SwitchTrack,
   Thumb: SwitchThumb,
+  useContext: useSwitchContext
 })

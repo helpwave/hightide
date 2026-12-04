@@ -28,24 +28,22 @@ export const multiSelectChipDisplay: Story = {
   args: {
     initialValue: ['Apple', 'Cherry'],
     options: fruitOptions,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
-  render: (args: typeof MultiSelect.arguments) => (
+  render: (args) => (
     <MultiSelect.StateManager
       options={fruitOptions}
       initialValue={args.initialValue}
-      isDisabled={args.isDisabled}
+      interactionMode={args.interactionMode}
       isInvalid={args.isInvalid}
       searchableThreshold={args.searchableThreshold}
-      isReadOnly={args.isReadOnly}
       isRequired={args.isRequired}
       onValueChange={args.onValueChange}
-      onStateEvent={args.onStateEvent}
+      onInteractionEnd={args.onInteractionEnd}
     >
       <MultiSelect.ChipDisplayTrigger />
       <MultiSelect.PopUp>

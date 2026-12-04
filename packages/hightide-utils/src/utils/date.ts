@@ -4,7 +4,8 @@ import type { DurationJSON } from './duration'
 const DateTimeFormat = ['date', 'time', 'dateTime'] as const
 export type DateTimeFormat = typeof DateTimeFormat[number]
 
-export type DateTimePrecision = 'minute' | 'second' | 'millisecond'
+export type DayPrecision = 'year' | 'month' | 'day'
+export type TimePrecision = 'hour' | 'minute' | 'second' | 'millisecond'
 
 const timesInSeconds = {
   second: 1,
@@ -355,7 +356,7 @@ const formatRelative = (date: Date, locale: string) => {
   return rtf.format(Math.round(diffInSeconds / timesInSeconds.yearImprecise), 'year')
 }
 
-const toInputString = (date: Date, format: DateTimeFormat, precision: DateTimePrecision = 'minute', isLocalTime: boolean = true) => {
+const toInputString = (date: Date, format: DateTimeFormat, timePrecision: TimePrecision = 'minute', isLocalTime: boolean = true) => {
   const pad = (n: number, l = 2) => String(n).padStart(l, '0')
 
   const parts = isLocalTime
@@ -380,13 +381,17 @@ const toInputString = (date: Date, format: DateTimeFormat, precision: DateTimePr
 
   const dateStr = `${pad(parts.y, 4)}-${pad(parts.m)}-${pad(parts.d)}`
 
-  let timeStr = `${pad(parts.h)}:${pad(parts.min)}`
+  let timeStr = pad(parts.h)
 
-  if (precision === 'second' || precision === 'millisecond') {
+  if (timePrecision !== 'hour') {
+    timeStr += `:${pad(parts.min)}`
+  }
+
+  if (timePrecision === 'second' || timePrecision === 'millisecond') {
     timeStr += `:${pad(parts.s)}`
   }
 
-  if (precision === 'millisecond') {
+  if (timePrecision === 'millisecond') {
     timeStr += `.${pad(parts.ms, 3)}`
   }
 
@@ -422,6 +427,50 @@ function normalizeDatetime(dateTime: Date): Date {
   return normalized
 }
 
+export type SegmentedDateTimeValue = {
+  day?: number,
+  month?: number,
+  year?: number,
+  hour?: number,
+  minute?: number,
+  isPM?: boolean,
+}
+
+const hourOnClock = (hour: number | undefined, isPM: boolean | undefined): number => {
+  if (hour === undefined) return 0
+  if (isPM === undefined) return hour
+  const normalized = hour % 12
+  return isPM ? normalized + 12 : normalized
+}
+
+const toSegmentedDateTimeValue = (date: Date, isLocalTime: boolean = true): SegmentedDateTimeValue => {
+  const day = isLocalTime ? date.getDate() : date.getUTCDate()
+  const month = (isLocalTime ? date.getMonth() : date.getUTCMonth()) + 1
+  const year = isLocalTime ? date.getFullYear() : date.getUTCFullYear()
+  const hour = isLocalTime ? date.getHours() : date.getUTCHours()
+  const minute = isLocalTime ? date.getMinutes() : date.getUTCMinutes()
+  return {
+    day,
+    month,
+    year,
+    hour,
+    minute,
+    isPM: hour >= 12,
+  }
+}
+
+const fromSegmentedDateTimeValue = (value: SegmentedDateTimeValue, isLocalTime: boolean = true): Date | null => {
+  if (value.year === undefined || value.month === undefined || value.day === undefined) return null
+  const monthIndex = value.month - 1
+  const day = Math.min(value.day, daysInMonth(value.year, monthIndex))
+  const hour = hourOnClock(value.hour, value.isPM)
+  const minute = value.minute ?? 0
+  if (isLocalTime) {
+    return new Date(value.year, monthIndex, day, hour, minute, 0, 0)
+  }
+  return new Date(Date.UTC(value.year, monthIndex, day, hour, minute, 0, 0))
+}
+
 export const DateUtils = {
   monthsList,
   weekDayList,
@@ -449,4 +498,6 @@ export const DateUtils = {
   tryParseDate,
   toOnlyDate: normalizeToDateOnly,
   toDateTimeOnly: normalizeDatetime,
+  toSegmentedDateTimeValue,
+  fromSegmentedDateTimeValue,
 }

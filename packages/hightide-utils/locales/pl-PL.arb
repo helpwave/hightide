@@ -271,6 +271,8 @@
   "entriesPerPage": "Wpisów na stronę",
   "equals": "Równe",
   "filter": "Filtr",
+  "filterWillNotBeSaved": "Ten filtr nie zostanie zapisany",
+  "swapDates": "Zamień daty",
   "filterNonWhitespace": "Bez białych znaków",
   "greaterThan": "Większe niż",
   "greaterThanOrEqual": "Większe lub równe",

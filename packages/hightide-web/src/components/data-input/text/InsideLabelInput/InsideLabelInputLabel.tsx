@@ -10,14 +10,14 @@ export const InsideLabelInputLabel = forwardRef<HTMLLabelElement, InsideLabelInp
   children,
   ...props
 }, forwardedRef) {
-  const { state, labelId } = useInsideLabelInputContext()
+  const { state, config } = useInsideLabelInputContext()
   const isRaised = state.isFocused || !!state.value
 
   return (
     <label
       {...props}
       ref={forwardedRef}
-      id={labelId}
+      id={config.labelId}
       aria-hidden={true}
       data-display={isRaised ? 'small' : 'full'}
       className={clsx(

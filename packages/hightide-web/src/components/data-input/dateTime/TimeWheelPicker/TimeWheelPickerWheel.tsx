@@ -12,10 +12,11 @@ export type TimeWheelPickerWheelProps = {
 }
 
 export function TimeWheelPickerWheel({ unit }: TimeWheelPickerWheelProps) {
-  const { state, dispatch, config } = useTimeWheelPickerContext()
-  const hasSeconds = config.precision === 'second' || config.precision === 'millisecond'
-  const hasMilliseconds = config.precision === 'millisecond'
-  if ((unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
+  const { state, events, config, constraints } = useTimeWheelPickerContext()
+  const hasMinutes = constraints.timePrecision !== 'hour'
+  const hasSeconds = constraints.timePrecision === 'second' || constraints.timePrecision === 'millisecond'
+  const hasMilliseconds = constraints.timePrecision === 'millisecond'
+  if ((unit === 'minute' && !hasMinutes) || (unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
     return null
   }
   const values = unit === 'hour'
@@ -26,43 +27,54 @@ export function TimeWheelPickerWheel({ unit }: TimeWheelPickerWheelProps) {
         ? config.seconds
         : config.milliseconds
   const selected = unit === 'hour'
-    ? toTimeWheelHour(state.value, config.is24HourFormat)
+    ? toTimeWheelHour(state.value, constraints.is24HourFormat)
     : unit === 'minute'
       ? closestMatch(values, (left, right) => Math.abs(left - state.value.getMinutes()) < Math.abs(right - state.value.getMinutes()))
       : unit === 'second'
         ? closestMatch(values, (left, right) => Math.abs(left - state.value.getSeconds()) < Math.abs(right - state.value.getSeconds()))
         : closestMatch(values, (left, right) => Math.abs(left - state.value.getMilliseconds()) < Math.abs(right - state.value.getMilliseconds()))
-  const isLocked = config.isDisabled || config.isReadOnly
+  const isLocked = constraints.interactionMode !== 'editable'
 
   return (
     <WheelPicker
       value={selected}
       isLooping={config.isLooping}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
-      onValueChange={(next) => {
+      interactionMode={constraints.interactionMode}
+      onValueChange={(next: number | null) => {
         if (isLocked || next === null) {
           return
         }
-        dispatch(unit === 'hour'
-          ? { type: 'setHour', hour: next }
-          : unit === 'minute'
-            ? { type: 'setMinute', minute: next }
-            : unit === 'second'
-              ? { type: 'setSecond', second: next }
-              : { type: 'setMillisecond', millisecond: next })
+        if (unit === 'hour') {
+          events.setHour(next)
+          return
+        }
+        if (unit === 'minute') {
+          events.setMinute(next)
+          return
+        }
+        if (unit === 'second') {
+          events.setSecond(next)
+          return
+        }
+        events.setMillisecond(next)
       }}
       onLoop={({ direction }) => {
         if (isLocked) {
           return
         }
-        dispatch(unit === 'hour'
-          ? { type: 'loopHour', direction }
-          : unit === 'minute'
-            ? { type: 'loopMinute', direction }
-            : unit === 'second'
-              ? { type: 'loopSecond', direction }
-              : { type: 'loopMillisecond', direction })
+        if (unit === 'hour') {
+          events.loopHour(direction)
+          return
+        }
+        if (unit === 'minute') {
+          events.loopMinute(direction)
+          return
+        }
+        if (unit === 'second') {
+          events.loopSecond(direction)
+          return
+        }
+        events.loopMillisecond(direction)
       }}
       options={values.map((option) => ({
         value: option,

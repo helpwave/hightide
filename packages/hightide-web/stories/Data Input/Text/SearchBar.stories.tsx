@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 export const searchBar: Story = {
   args: {
     initialValue: '',
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
     inputProps: { placeholder: 'Placeholder' },
     onSearch: action('onSearch'),

@@ -1,18 +1,22 @@
-export type NumberStepperInputState = {
-  value: number,
-}
+import type { NumberStepperInputController } from './NumberStepperInputController'
+
+export type NumberStepperInputState = NumberStepperInputController['state']
+export type NumberStepperInputConstraints = NumberStepperInputController['constraints']
 
 export type NumberStepperInputEvent =
-  | { type: 'change', value: number }
-  | { type: 'commit', value: number }
+  | { type: 'changeValue', value: number }
 
-export function numberStepperInputStateTransition(
+export const numberStepperInputStateTransition = (
   state: NumberStepperInputState,
+  constraints: NumberStepperInputConstraints,
   event: NumberStepperInputEvent
-): NumberStepperInputState {
+): NumberStepperInputState => {
+  if (constraints.interactionMode !== 'editable') return state
+
   switch (event.type) {
-  case 'change':
-  case 'commit':
+  case 'changeValue':
     return { ...state, value: event.value }
+  default:
+    return state
   }
 }

@@ -15,7 +15,7 @@ export const checkboxProperty: Story = {
     name: 'Property',
     isRequired: false,
     value: undefined,
-    isReadOnly: false,
+    interactionMode: 'editable',
     onValueChange: action('onValueChange'),
     onEditComplete: action('onEditComplete'),
     onRemove: action('onRemove'),

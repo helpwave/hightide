@@ -1,7 +1,7 @@
-import type { DateTimeFormat, DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import type { DateTimeFormat, DayPrecision, SegmentedDateTimeValue, TimePrecision } from '@helpwave/hightide-utils/utils'
 import { DateUtils } from '@helpwave/hightide-utils/utils'
 
-export const editableSegmentTypes = [
+export const dateTimeSegmentTypes = [
   'day',
   'month',
   'year',
@@ -12,7 +12,8 @@ export const editableSegmentTypes = [
   'dayPeriod',
 ] as const
 
-export type EditableSegmentType = typeof editableSegmentTypes[number]
+export type DateTimeSegmentType = typeof dateTimeSegmentTypes[number]
+export type EditableSegmentType = DateTimeSegmentType
 
 export type DateTimeSegment =
   | { kind: 'literal', text: string }
@@ -38,7 +39,8 @@ export type SegmentBounds = {
 export type SegmentLayoutOptions = {
   locale: string,
   mode: DateTimeFormat,
-  precision: DateTimePrecision,
+  dayPrecision: DayPrecision,
+  timePrecision: TimePrecision,
   is24HourFormat: boolean,
 }
 
@@ -118,27 +120,32 @@ const segmentsFromParts = (parts: Intl.DateTimeFormatPart[]): DateTimeSegment[] 
   })
 }
 
-const buildDateSegments = (locale: string): DateTimeSegment[] => {
-  const parts = new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).formatToParts(referenceDate)
+const buildDateSegments = (locale: string, dayPrecision: DayPrecision): DateTimeSegment[] => {
+  const options: Intl.DateTimeFormatOptions = { year: 'numeric' }
+  if (dayPrecision !== 'year') {
+    options.month = '2-digit'
+  }
+  if (dayPrecision === 'day') {
+    options.day = '2-digit'
+  }
+  const parts = new Intl.DateTimeFormat(locale, options).formatToParts(referenceDate)
   return segmentsFromParts(parts)
 }
 
-const buildTimeSegments = (locale: string, precision: DateTimePrecision, is24HourFormat: boolean): DateTimeSegment[] => {
+const buildTimeSegments = (locale: string, timePrecision: TimePrecision, is24HourFormat: boolean): DateTimeSegment[] => {
   const options: Intl.DateTimeFormatOptions = {
     hour: '2-digit',
-    minute: '2-digit',
     hourCycle: is24HourFormat ? 'h23' : 'h12',
   }
-  if (precision === 'second' || precision === 'millisecond') {
+  if (timePrecision !== 'hour') {
+    options.minute = '2-digit'
+  }
+  if (timePrecision === 'second' || timePrecision === 'millisecond') {
     options.second = '2-digit'
   }
   const parts = new Intl.DateTimeFormat(locale, options).formatToParts(referenceDate)
   const segments = segmentsFromParts(parts)
-  if (precision !== 'millisecond') {
+  if (timePrecision !== 'millisecond') {
     return segments
   }
   return segments.flatMap((segment): DateTimeSegment[] => {
@@ -149,17 +156,17 @@ const buildTimeSegments = (locale: string, precision: DateTimePrecision, is24Hou
   })
 }
 
-export const buildSegmentLayout = ({ locale, mode, precision, is24HourFormat }: SegmentLayoutOptions): DateTimeSegment[] => {
+export const buildSegmentLayout = ({ locale, mode, dayPrecision, timePrecision, is24HourFormat }: SegmentLayoutOptions): DateTimeSegment[] => {
   switch (mode) {
   case 'date':
-    return buildDateSegments(locale)
+    return buildDateSegments(locale, dayPrecision)
   case 'time':
-    return buildTimeSegments(locale, precision, is24HourFormat)
+    return buildTimeSegments(locale, timePrecision, is24HourFormat)
   case 'dateTime':
     return [
-      ...buildDateSegments(locale),
+      ...buildDateSegments(locale, dayPrecision),
       { kind: 'literal', text: ' - ' },
-      ...buildTimeSegments(locale, precision, is24HourFormat),
+      ...buildTimeSegments(locale, timePrecision, is24HourFormat),
     ]
   }
 }
@@ -207,6 +214,58 @@ export const decomposeDate = (date: Date, layout: DateTimeSegment[], is24HourFor
     values[type] = readSegment(date, type, is24HourFormat)
   }
   return values
+}
+
+const hour24Of = (hour: number | undefined, isPM: boolean | undefined): number | undefined => {
+  if (hour === undefined) return undefined
+  if (isPM === undefined) return hour
+  return (hour % 12) + (isPM ? 12 : 0)
+}
+
+export const segmentValuesFromSegmented = (
+  value: SegmentedDateTimeValue,
+  is24HourFormat: boolean,
+  previous: SegmentValues = {}
+): SegmentValues => {
+  const values: SegmentValues = {}
+  if (previous.second !== undefined) values.second = previous.second
+  if (previous.millisecond !== undefined) values.millisecond = previous.millisecond
+  if (value.day !== undefined) values.day = value.day
+  if (value.month !== undefined) values.month = value.month
+  if (value.year !== undefined) values.year = value.year
+  if (value.minute !== undefined) values.minute = value.minute
+  const hour = hour24Of(value.hour, value.isPM)
+  if (hour !== undefined) {
+    if (is24HourFormat) {
+      values.hour = hour
+    } else {
+      values.hour = hour % 12 || 12
+      values.dayPeriod = hour >= 12 ? dayPeriodPm : dayPeriodAm
+    }
+  } else if (!is24HourFormat && value.isPM !== undefined) {
+    values.dayPeriod = value.isPM ? dayPeriodPm : dayPeriodAm
+  }
+  return values
+}
+
+export const segmentedFromSegmentValues = (values: SegmentValues, is24HourFormat: boolean): SegmentedDateTimeValue => {
+  const segmented: SegmentedDateTimeValue = {}
+  if (values.day !== undefined) segmented.day = values.day
+  if (values.month !== undefined) segmented.month = values.month
+  if (values.year !== undefined) segmented.year = values.year
+  if (values.minute !== undefined) segmented.minute = values.minute
+  if (values.hour === undefined && values.dayPeriod === undefined) return segmented
+  if (is24HourFormat) {
+    if (values.hour !== undefined) {
+      segmented.hour = values.hour
+      segmented.isPM = values.hour >= 12
+    }
+    return segmented
+  }
+  const hour = values.hour === undefined ? 0 : (values.hour % 12) + (values.dayPeriod === dayPeriodPm ? 12 : 0)
+  segmented.hour = hour
+  segmented.isPM = values.dayPeriod === dayPeriodPm
+  return segmented
 }
 
 export const composeDate = (
@@ -275,9 +334,25 @@ export const typeDigit = (
   const advance = text.length >= digitLength[type] || numeric * 10 > max
 
   return {
-    state: { values, buffer: advance ? null : { type, text } },
+    state: { values, buffer: { type, text } },
     advance,
   }
+}
+
+export const isSegmentInputFinished = (
+  edit: SegmentEditState,
+  type: DateTimeSegmentType,
+  is24HourFormat: boolean
+): boolean => {
+  if (type === 'dayPeriod') {
+    return edit.values.dayPeriod !== undefined
+  }
+  const buffered = edit.buffer?.type === type ? edit.buffer.text : null
+  const value = buffered === null ? edit.values[type] : Number(buffered)
+  if (value === undefined || Number.isNaN(value)) return false
+  const { max } = segmentBounds(type, edit.values, is24HourFormat)
+  const text = buffered ?? String(value)
+  return text.length >= digitLength[type] || value * 10 > max
 }
 
 export const stepSegment = (

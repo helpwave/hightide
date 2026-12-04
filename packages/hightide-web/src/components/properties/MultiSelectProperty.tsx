@@ -3,10 +3,9 @@ import { Icon } from '../visualization/Icon'
 import { PropertyBase, type PropertyField } from './PropertyBase'
 import { PropsUtil } from '../../utils/propsUtil'
 import { MultiSelect } from '../data-input/selection/MultiSelect/MultiSelect'
-import type { MultiSelectEvent } from '../data-input/selection/MultiSelect/MultiSelectStateManager'
 import type { SelectionOptionInput } from '../data-input/selection/option'
 
-export interface MultiSelectPropertyProps extends PropertyField<string[], MultiSelectEvent<string>> {
+export interface MultiSelectPropertyProps extends PropertyField<string[]> {
   options: ReadonlyArray<SelectionOptionInput<string>>,
 }
 
@@ -15,15 +14,16 @@ export const MultiSelectProperty = ({
   value,
   initialValue,
   onValueChange,
-  onStateEvent,
+  onInteractionEnd,
   onEditComplete,
-  isReadOnly,
-  isDisabled,
+  interactionMode,
   isInvalid,
   isRequired,
   id,
   ...props
 }: MultiSelectPropertyProps) => {
+  const isDisabled = interactionMode === 'disabled'
+  const isReadOnly = interactionMode === 'readonly'
   const hasValue = value !== undefined && value.length > 0
 
   return (
@@ -46,14 +46,13 @@ export const MultiSelectProperty = ({
             value={value}
             initialValue={initialValue}
             onValueChange={(val) => {
-              const arr = val as string[]
+              const arr = [...val]
               onValueChange?.(arr)
               onEditComplete?.(arr)
             }}
-            onStateEvent={onStateEvent}
+            onInteractionEnd={onInteractionEnd}
             isInvalid={invalid}
-            isDisabled={isDisabled}
-            isReadOnly={isReadOnly}
+            interactionMode={interactionMode}
             isRequired={isRequired}
             id={id}
           >

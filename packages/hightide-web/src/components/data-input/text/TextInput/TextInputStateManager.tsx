@@ -1,45 +1,16 @@
-import type { ReactNode } from 'react'
 import { useId, useMemo } from 'react'
 import { TextInputContext } from './TextInputContext'
 import type { TextInputController } from './TextInputController'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
-import type { TextInputConstraints, TextInputState } from './TextInputState'
+import type { TextInputEvent, TextInputState } from './TextInputState'
 import { textInputStateTransition } from './TextInputState'
-import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
+import type { DOMInputStateManagerProps } from '../../domInput'
 
-export interface InputState<T> {
-  value: T,
-}
-
-export interface InputConstraints {
-  interactionMode: InputInteractionMode,
-}
-
-export interface InputStateManagerProps<S extends InputState<unknown>, C extends InputConstraints> {
-  state?: S,
-  onStateChange?: (updater: (state: S, constraints: C) => S) => void,
-  value?: S['value'],
-  initialValue?: S['value'],
-  onValueChange?: (value: S['value']) => void,
-  onInteractionEnd?: () => void,
-  interactionMode?: InputInteractionMode,
-  isInvalid?: boolean,
-  isRequired?: boolean,
-  children?: ReactNode,
-}
-
-export interface DOMInputStateManagerProps<
-  T extends InputState<unknown>,
-  C extends InputConstraints
-> extends InputStateManagerProps<T, C> {
-  id?: string,
-}
-
-export type TextInputStateManagerProps = DOMInputStateManagerProps<TextInputState, TextInputConstraints>
+export type TextInputStateManagerProps = DOMInputStateManagerProps<TextInputState, TextInputEvent>
 
 export function TextInputStateManager({
   state: controlledState,
-  onStateChange,
+  onEvent,
   value: controlledValue,
   initialValue,
   onValueChange,
@@ -52,7 +23,7 @@ export function TextInputStateManager({
 }: TextInputStateManagerProps) {
   const generatedId = useId()
   const onInteractionEndStable = useStableEvent(onInteractionEnd)
-  const onStateChangeStable = useStableEvent(onStateChange)
+  const onEventStable = useStableEvent(onEvent)
 
   const [value, setValue] = useControllableState({
     value: controlledValue,
@@ -73,14 +44,13 @@ export function TextInputStateManager({
   }), [interactionMode])
   const constraintsRef = useUpdatingValueRef(constraints)
 
-
   const config = useMemo<TextInputController['config']>(() => ({
     inputId: id ?? generatedId,
     isInvalid,
     isRequired,
   }), [generatedId, id, isInvalid, isRequired])
 
-  const actions = useMemo<TextInputController['actions']>(() => ({
+  const events = useMemo(() => ({
     changeValue: (value) => {
       const nextValue = textInputStateTransition(
         stateRef.current,
@@ -88,21 +58,17 @@ export function TextInputStateManager({
         { type: 'changeValue', value }
       )
       setValue(nextValue.value)
-      onStateChangeStable((state, constraints) => textInputStateTransition(state, constraints, { type: 'changeValue', value }))
+      onEventStable({ type: 'changeValue', value })
     },
-  }), [constraintsRef, onStateChangeStable, setValue, stateRef])
-
-  const events = useMemo(() => ({
-    interactionEnd: onInteractionEndStable
-  }), [onInteractionEndStable])
+    interactionEnd: onInteractionEndStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
 
   const contextValue = useMemo<TextInputController>(() => ({
     state,
-    actions,
     config,
     constraints,
     events,
-  }), [actions, config, constraints, events, state])
+  }), [config, constraints, events, state])
 
   return (
     <TextInputContext.Provider value={contextValue}>

@@ -9,7 +9,7 @@ import { ColoringUtils } from '../../../../utils/coloring'
 import { Visibility } from '../../../layout/Visibility'
 import type { SelectionListElementProps } from '../option'
 import { useSelectionListKeyDown } from '../useSelectionListKeyDown'
-import { useMultiSelectContext } from './MultiSelectContext'
+import { useMultiSelectController } from './MultiSelectContext'
 
 export type MultiSelectListElementProps<T> = SelectionListElementProps<T>
 
@@ -25,10 +25,10 @@ function DefaultMultiSelectListElement<T>({
   isHighlighted,
   isVisible,
 }: MultiSelectListElementProps<T>) {
-  const context = useMultiSelectContext<T>()
+  const { events, config } = useMultiSelectController<T>()
   const disabled = Boolean(option.disabled)
-  const iconAppearance = context.config.iconAppearance
-  const domId = context.config.ids.listbox + '-' + option.id
+  const iconAppearance = config.iconAppearance
+  const domId = config.ids.listbox + '-' + option.id
 
   return (
     <li
@@ -55,7 +55,7 @@ function DefaultMultiSelectListElement<T>({
         event.preventDefault()
       }}
       onClick={() => {
-        if (!disabled) context.toggleSelection(option.id)
+        if (!disabled) events.toggle(option.id)
       }}
     >
       {iconAppearance === 'left' && (
@@ -92,28 +92,28 @@ const MultiSelectListImpl = forwardRef<HTMLUListElement, MultiSelectListProps<un
 }: MultiSelectListProps<T>, ref: ForwardedRef<HTMLUListElement>) {
   const translation = useHightideTranslation()
   const innerRef = useRef<HTMLUListElement>(null)
-  const context = useMultiSelectContext<T>()
-  const showSearch = context.search.hasSearch
+  const { state, events, config, constraints } = useMultiSelectController<T>()
+  const showSearch = config.hasSearch
   const listboxAriaLabel = showSearch ? translation('searchResults') : undefined
   const keyHandler = useSelectionListKeyDown({
     isSearchVisible: showSearch,
-    highlightedId: context.highlightedId,
-    highlightNext: context.highlightNext,
-    highlightPrevious: context.highlightPrevious,
-    highlightFirst: context.highlightFirst,
-    highlightLast: context.highlightLast,
-    onConfirm: context.toggleSelection,
-    onTypeahead: context.handleTypeaheadKey,
+    highlightedId: state.highlightedId,
+    highlightNext: events.highlightNext,
+    highlightPrevious: events.highlightPrevious,
+    highlightFirst: events.highlightFirst,
+    highlightLast: events.highlightLast,
+    onConfirm: events.toggle,
+    onTypeahead: events.typeahead,
     confirmOnSpace: true,
   })
   const Row = listElement ?? DefaultMultiSelectListElement
-  const visibleIds = new Set(context.visibleOptionIds)
+  const visibleIds = new Set(state.visibleOptions.map((option) => option.id))
 
   return (
     <ul
       {...props}
       ref={ReactUtils.assingRefsBuilder([innerRef, ref])}
-      id={context.config.ids.listbox}
+      id={config.ids.listbox}
       onKeyDown={showSearch ? props.onKeyDown : (event) => {
         props.onKeyDown?.(event)
         keyHandler(event)
@@ -125,18 +125,18 @@ const MultiSelectListImpl = forwardRef<HTMLUListElement, MultiSelectListProps<un
       tabIndex={showSearch ? undefined : 0}
       className={clsx('multi-select-list p-1.5 overflow-auto', props.className)}
     >
-      {context.options.map((option) => {
+      {constraints.options.map((option) => {
         const isVisible = visibleIds.has(option.id)
         if (!isVisible) return null
-        const optionRef = context.optionRefs[option.id]
+        const optionRef = config.optionRefs[option.id]
         if (!optionRef) return null
         return (
           <Row
             key={option.id}
             option={option}
             optionRef={optionRef}
-            isSelected={context.selectedIds.includes(option.id)}
-            isHighlighted={context.highlightedId === option.id}
+            isSelected={state.selectedIds.includes(option.id)}
+            isHighlighted={state.highlightedId === option.id}
             isVisible={isVisible}
           />
         )
@@ -149,9 +149,9 @@ const MultiSelectListImpl = forwardRef<HTMLUListElement, MultiSelectListProps<un
           aria-disabled={true}
           aria-live="polite"
           aria-atomic={true}
-          className={clsx('multi-select-list-status', { 'sr-only': context.visibleOptionIds.length > 0 }, statusProps?.className)}
+          className={clsx('multi-select-list-status', { 'sr-only': state.visibleOptions.length > 0 }, statusProps?.className)}
         >
-          {translation('nResultsFound', { count: context.visibleOptionIds.length })}
+          {translation('nResultsFound', { count: state.visibleOptions.length })}
         </li>
       </Visibility>
     </ul>

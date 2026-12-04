@@ -11,9 +11,9 @@ import {
   type SegmentEditState
 } from '../../src/components/data-input/dateTime/dateTimeSegments'
 
-const dateLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'date', precision: 'minute', is24HourFormat: true })
-const dateTimeLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'dateTime', precision: 'minute', is24HourFormat: true })
-const twelveHourTimeLayout = buildSegmentLayout({ locale: 'en-US', mode: 'time', precision: 'minute', is24HourFormat: false })
+const dateLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'date', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: true })
+const dateTimeLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'dateTime', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: true })
+const twelveHourTimeLayout = buildSegmentLayout({ locale: 'en-US', mode: 'time', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: false })
 
 const empty: SegmentEditState = { values: {}, buffer: null }
 

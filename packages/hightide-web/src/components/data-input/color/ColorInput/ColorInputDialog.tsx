@@ -22,22 +22,22 @@ function pickSlider(event: PointerEvent<HTMLDivElement>, onPick: (unit: number) 
 }
 
 export function ColorInputDialog() {
-  const { state, dispatch, popupId, anchorRef } = useColorInputContext()
+  const { state, events, config, constraints } = useColorInputContext()
   const hueColor = saturatedHueHex(state.hue)
   const opaque = state.value.slice(0, 7)
 
   return (
     <PopUp.Panel
-      id={popupId}
+      id={config.popupId}
       isOpen={state.isOpen}
-      anchor={anchorRef}
+      anchor={config.anchorRef}
       options={{
         verticalAlignment: 'afterEnd',
         horizontalAlignment: 'center',
         gap: 4,
       }}
-      outsideClickOptions={{ refs: [anchorRef] }}
-      onClose={() => dispatch({ type: 'close' })}
+      outsideClickOptions={{ refs: [config.anchorRef] }}
+      onClose={() => events.close()}
       role="dialog"
       aria-label="Choose color"
       className="color-input-dialog"
@@ -48,12 +48,12 @@ export function ColorInputDialog() {
           backgroundImage: `linear-gradient(to top, #000000, transparent), linear-gradient(to right, #ffffff, ${hueColor})`,
         }}
         onPointerDown={(event) => pickPlane(event, (saturation, valueLevel) => {
-          dispatch({ type: 'pickSaturation', saturation, valueLevel })
+          events.pickSaturation(saturation, valueLevel)
         })}
         onPointerMove={(event) => {
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
           pickPlane(event, (saturation, valueLevel) => {
-            dispatch({ type: 'pickSaturation', saturation, valueLevel })
+            events.pickSaturation(saturation, valueLevel)
           })
         }}
       >
@@ -67,22 +67,22 @@ export function ColorInputDialog() {
       </div>
       <div
         className="color-input-slider color-input-hue"
-        onPointerDown={(event) => pickSlider(event, (hue) => dispatch({ type: 'pickHue', hue }))}
+        onPointerDown={(event) => pickSlider(event, (hue) => events.pickHue(hue))}
         onPointerMove={(event) => {
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-          pickSlider(event, (hue) => dispatch({ type: 'pickHue', hue }))
+          pickSlider(event, (hue) => events.pickHue(hue))
         }}
       >
         <span className="color-input-marker" style={{ left: `${state.hue * 100}%` }} />
       </div>
-      {state.hasAlpha && (
+      {constraints.hasAlpha && (
         <div
           className="color-input-slider color-input-alpha"
           style={{ '--color-input-opaque': opaque } as CSSProperties}
-          onPointerDown={(event) => pickSlider(event, (alphaLevel) => dispatch({ type: 'pickAlpha', alphaLevel }))}
+          onPointerDown={(event) => pickSlider(event, (alphaLevel) => events.pickAlpha(alphaLevel))}
           onPointerMove={(event) => {
             if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-            pickSlider(event, (alphaLevel) => dispatch({ type: 'pickAlpha', alphaLevel }))
+            pickSlider(event, (alphaLevel) => events.pickAlpha(alphaLevel))
           }}
         >
           <span className="color-input-marker" style={{ left: `${state.alphaLevel * 100}%` }} />

@@ -39,7 +39,7 @@ export const TableWithSelectionProvider = <T,>({
                   onValueChange={value => {
                     table?.toggleAllRowsSelected(!!value)
                   }}
-                  isDisabled={(table?.getRowCount() ?? 0) < 1}
+                  interactionMode={(table?.getRowCount() ?? 0) < 1 ? 'disabled' : 'editable'}
                 />
               )
             }}
@@ -49,7 +49,7 @@ export const TableWithSelectionProvider = <T,>({
       cell: ({ row }) => {
         return (
           <Checkbox
-            isDisabled={!row.getCanSelect()}
+            interactionMode={row.getCanSelect() ? 'editable' : 'disabled'}
             value={row.getIsSelected()}
             onValueChange={row.getToggleSelectedHandler()}
           />
@@ -77,7 +77,7 @@ export const TableWithSelectionProvider = <T,>({
       placeholderColumnExcludeIds={placeholderColumnExcludeIds}
       fillerRowCell={useCallback((columnId: string, table: Table<T>) => {
         if (columnId === selectionRowId) {
-          return (<Checkbox value={false} isDisabled={true} />)
+          return (<Checkbox value={false} interactionMode="disabled" />)
         }
         return fillerRowCell?.(columnId, table) ?? (<FillerCell />)
       }, [fillerRowCell, selectionRowId])}

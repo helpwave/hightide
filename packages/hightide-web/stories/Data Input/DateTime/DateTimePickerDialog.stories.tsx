@@ -21,13 +21,14 @@ export const dateTimePickerDialog: Story = {
     weekStart: 'monday',
     markToday: true,
     is24HourFormat: true,
-    precision: 'minute',
+    timePrecision: 'minute',
     minuteIncrement: '5min',
     secondIncrement: '1s',
     millisecondIncrement: '100ms',
     onValueChange: action('onValueChange'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
-  render: ({ initialValue, onValueChange, onStateEvent, ...args }) => {
+  render: ({ initialValue, onValueChange, ...args }) => {
     const [value, setValue] = useState<Date | null>(initialValue ?? null)
 
     useEffect(() => {
@@ -46,12 +47,6 @@ export const dateTimePickerDialog: Story = {
           onValueChange={(next) => {
             onValueChange?.(next)
             setValue(next)
-          }}
-          onStateEvent={(event) => {
-            onStateEvent?.(event)
-            if (event.type === 'commit') {
-              setValue(event.value)
-            }
           }}
         />
       </div>

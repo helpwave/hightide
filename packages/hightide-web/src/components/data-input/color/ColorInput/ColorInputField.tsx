@@ -9,8 +9,10 @@ export const ColorInputField = forwardRef<HTMLInputElement, ColorInputFieldProps
   props,
   forwardedRef
 ) {
-  const { state, dispatch, config } = useColorInputContext()
-  const shown = state.hasAlpha ? state.text : state.text.slice(0, 7)
+  const { state, events, config, constraints } = useColorInputContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
+  const shown = constraints.hasAlpha ? state.text : state.text.slice(0, 7)
 
   return (
     <input
@@ -21,29 +23,30 @@ export const ColorInputField = forwardRef<HTMLInputElement, ColorInputFieldProps
       autoCapitalize={config.isCapitalized ? 'characters' : 'off'}
       autoCorrect="off"
       spellCheck={false}
-      maxLength={state.hasAlpha ? 9 : 7}
+      maxLength={constraints.hasAlpha ? 9 : 7}
       value={shown}
-      id={config.id ?? props.id}
-      disabled={config.isDisabled}
-      readOnly={config.isReadOnly}
+      id={config.inputId ?? props.id}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
       required={config.isRequired}
       onFocus={(event) => {
         props.onFocus?.(event)
-        dispatch({ type: 'focus' })
+        events.focus()
       }}
       onBlur={(event) => {
         props.onBlur?.(event)
-        dispatch({ type: 'blur' })
+        events.blur()
+        events.interactionEnd()
       }}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
         if (event.key !== 'Enter' || event.defaultPrevented) return
         event.preventDefault()
-        dispatch({ type: 'commitText' })
+        events.blur()
       }}
       onChange={(event) => {
         props.onChange?.(event)
-        dispatch({ type: 'textChange', text: event.target.value })
+        events.changeText(event.target.value)
       }}
       className={clsx('color-input-field', config.isCapitalized ? 'uppercase' : 'lowercase', props.className)}
     />

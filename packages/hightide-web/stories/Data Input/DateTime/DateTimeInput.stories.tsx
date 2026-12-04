@@ -24,11 +24,10 @@ type Story = StoryObj<typeof meta>;
 export const dateTimeInput: Story = {
   args: {
     mode: 'date',
-    isDisabled: false,
-    isReadOnly: false,
+    interactionMode: 'editable',
     isInvalid: false,
     isRequired: false,
-    precision: 'minute',
+    timePrecision: 'minute',
     minuteIncrement: '5min',
     secondIncrement: '1s',
     millisecondIncrement: '100ms',
@@ -37,7 +36,7 @@ export const dateTimeInput: Story = {
     initialValue: null,
     value: undefined,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: ({ is24HourFormat, timeZone, ...args }) => {
     const [value, setValue] = useState<Date | null>(args.initialValue ?? null)
@@ -69,10 +68,6 @@ export const dateTimeInput: Story = {
             onValueChange={(next) => {
               args.onValueChange?.(next)
               setValue(next)
-            }}
-            onStateEvent={(event) => {
-              args.onStateEvent?.(event)
-              if (event.type === 'commit') setValue(event.value)
             }}
           />
           <div className="flex-col-1 text-sm text-description">

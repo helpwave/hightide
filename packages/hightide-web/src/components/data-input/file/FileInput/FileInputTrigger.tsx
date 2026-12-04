@@ -6,8 +6,8 @@ import { FileText, Pencil, Plus } from 'lucide-react'
 import { Icon } from '../../../visualization/Icon'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { useFileInputContext } from './FileInputContext'
-import { splitVisibleFileInputItems } from './fileInputItem'
+import { useFileInputController } from './FileInputContext'
+import { resolveFileInputMaxFiles, splitVisibleFileInputItems } from './fileInputItem'
 
 export interface FileInputTriggerProps extends ComponentPropsWithoutRef<'div'> {
   placeholder?: ReactNode,
@@ -29,32 +29,31 @@ const FileInputTriggerImpl = forwardRef<HTMLDivElement, FileInputTriggerProps>(f
   ref: ForwardedRef<HTMLDivElement>
 ) {
   const translation = useHightideTranslation()
-  const context = useFileInputContext()
-  const disabled = !!context.isDisabled
-  const readOnly = !!context.isReadOnly
-  const invalid = context.isInvalid
-  const hasFiles = context.files.length > 0
-  const { visible, hiddenCount } = splitVisibleFileInputItems(context.files, maxVisualFiles)
-  const hasInteractions = !readOnly && !disabled
+  const { state, events, config, constraints } = useFileInputController()
+  const disabled = constraints.interactionMode === 'disabled'
+  const readOnly = constraints.interactionMode === 'readonly'
+  const invalid = config.isInvalid
+  const hasFiles = state.value.length > 0
+  const { visible, hiddenCount } = splitVisibleFileInputItems(state.value, maxVisualFiles)
+  const canOpen = !disabled
+  const maxFileCount = resolveFileInputMaxFiles(constraints.maxFiles)
   const resolvedPlaceholder = placeholder ?? translation('noFilesSelected')
-
-  // todo consider converting to a button
 
   return (
     <div
       {...props}
       ref={ReactUtils.assingRefsBuilder([ref])}
-      id={context.id ?? props.id}
+      id={config.inputId ?? props.id}
       onClick={(event) => {
-        if (!hasInteractions) return
+        if (!canOpen) return
         props.onClick?.(event)
-        context.toggleIsOpen()
+        events.toggleIsOpen()
       }}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
-        if (!hasInteractions) return
+        if (!canOpen) return
         if (event.key === 'Enter' || event.key === ' ') {
-          context.toggleIsOpen()
+          events.toggleIsOpen()
           event.preventDefault()
         }
       }}
@@ -68,8 +67,8 @@ const FileInputTriggerImpl = forwardRef<HTMLDivElement, FileInputTriggerProps>(f
       aria-invalid={invalid}
       aria-disabled={disabled}
       aria-readonly={readOnly}
-      aria-haspopup={(context.maxFiles ?? 1) > 1 ? 'dialog' : undefined}
-      aria-expanded={(context.maxFiles ?? 1) > 1 ? context.isOpen : undefined}>
+      aria-haspopup={maxFileCount > 1 ? 'dialog' : undefined}
+      aria-expanded={maxFileCount > 1 ? state.isOpen : undefined}>
       <div className="file-input-files">
         {hasFiles ? (
           <>

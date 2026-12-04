@@ -14,7 +14,7 @@ export const TextareaWithHeadline = ({
   id,
   headline,
   headlineProps,
-  isDisabled = false,
+  interactionMode = 'editable',
   inputProps,
   containerClassName,
   ...props
@@ -27,8 +27,8 @@ export const TextareaWithHeadline = ({
       className={clsx(
         'group flex-col-3 border-2 rounded-lg',
         {
-          'bg-input-background text-input-text hover:border-primary focus-within:border-primary': !isDisabled,
-          'border-disabled-border bg-disabled-background cursor-not-allowed': isDisabled,
+          'bg-input-background text-input-text hover:border-primary focus-within:border-primary': interactionMode !== 'disabled',
+          'border-disabled-border bg-disabled-background cursor-not-allowed': interactionMode === 'disabled',
         },
         containerClassName
       )}
@@ -40,7 +40,7 @@ export const TextareaWithHeadline = ({
       )}
       <Textarea
         {...props}
-        isDisabled={isDisabled}
+        interactionMode={interactionMode}
         inputProps={{
           ...inputProps,
           id: usedId,

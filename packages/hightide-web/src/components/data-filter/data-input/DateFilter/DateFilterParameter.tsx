@@ -1,98 +1,90 @@
-import { useState } from 'react'
+import { ArrowDownUp } from 'lucide-react'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { Visibility } from '../../../layout/Visibility'
 import { DateTimeInput } from '../../../data-input/dateTime/DateTimeInput'
+import { IconButton } from '../../../interaction/IconButton'
 import { operatorNeedsParameter } from '../../filter-operator'
+import { isDateRangeInverted } from '../../filter-functions'
 import { useDateFilterContext } from './DateFilterContext'
 
 export function DateFilterParameter() {
   const translation = useHightideTranslation()
-  const context = useDateFilterContext()
-  const { operator, parameter } = context.state.value
-  const [temporaryMinDateValue, setTemporaryMinDateValue] = useState<Date | null>(null)
-  const [temporaryMaxDateValue, setTemporaryMaxDateValue] = useState<Date | null>(null)
+  const { state, events, config, constraints } = useDateFilterContext()
+  const { operator, parameter } = state.value
   const needsRangeInput = operator === 'between' || operator === 'notBetween'
   const needsParameterInput = operatorNeedsParameter(operator)
+  const isRangeInverted = isDateRangeInverted(parameter)
+  const canEdit = constraints.interactionMode === 'editable'
 
-  const emit = (next: typeof parameter) => {
-    context.dispatch({
-      type: 'change',
-      value: { operator, parameter: next },
-    })
+  const commit = (next: typeof parameter) => {
+    if (!canEdit) return
+    events.changeValue({ operator, parameter: next })
   }
 
   return (
     <>
       <Visibility isVisible={needsRangeInput}>
         <div
-          id={context.config.id}
+          id={config.inputId}
           className="flex-col-1"
         >
           <label className="typography-label-md">{translation('startDate')}</label>
           <DateTimeInput
-            controlProps={{ className: 'min-w-64' }}
-            isDisabled={context.config.isDisabled}
-            isReadOnly={context.config.isReadOnly}
-            isInvalid={context.config.isInvalid}
-            value={temporaryMinDateValue ?? parameter.dateMin ?? null}
-            onValueChange={setTemporaryMinDateValue}
-            onStateEvent={(event) => {
-              if (event.type !== 'commit') return
-              const dateValue = event.value
-              if (dateValue && parameter.dateMax && dateValue > parameter.dateMax) {
-                if (!parameter.dateMin) {
-                  emit({ ...parameter, dateMin: parameter.dateMax, dateMax: dateValue })
-                } else {
-                  const diff = parameter.dateMax.getTime() - parameter.dateMin.getTime()
-                  emit({ ...parameter, dateMin: dateValue, dateMax: new Date(dateValue.getTime() + diff) })
-                }
-              } else {
-                emit({ ...parameter, dateMin: dateValue ?? undefined })
-              }
-              setTemporaryMinDateValue(null)
+            containerProps={{ className: 'min-w-64' }}
+            mode="date"
+            interactionMode={constraints.interactionMode}
+            isInvalid={config.isInvalid || isRangeInverted}
+            value={parameter.dateMin ?? null}
+            onValueChange={(dateValue: Date | null) => {
+              commit({ ...parameter, dateMin: dateValue ?? undefined })
             }}
             allowRemove={true}
             outsideClickCloses={false}
           />
+          <div className="flex-row-0 justify-center">
+            <IconButton
+              tooltip={translation('swapDates')}
+              onClick={() => commit({
+                ...parameter,
+                dateMin: parameter.dateMax,
+                dateMax: parameter.dateMin,
+              })}
+              color="neutral"
+              variant="foreground"
+              size="sm"
+              icon={ArrowDownUp}
+              disabled={!canEdit}
+            />
+          </div>
           <label className="typography-label-md">{translation('endDate')}</label>
           <DateTimeInput
-            controlProps={{ className: 'min-w-64' }}
-            isDisabled={context.config.isDisabled}
-            isReadOnly={context.config.isReadOnly}
-            isInvalid={context.config.isInvalid}
-            value={temporaryMaxDateValue ?? parameter.dateMax ?? null}
-            onValueChange={setTemporaryMaxDateValue}
-            onStateEvent={(event) => {
-              if (event.type !== 'commit') return
-              const dateValue = event.value
-              if (dateValue && parameter.dateMin && dateValue < parameter.dateMin) {
-                if (!parameter.dateMax) {
-                  emit({ ...parameter, dateMin: dateValue, dateMax: parameter.dateMin })
-                } else {
-                  const diff = parameter.dateMax.getTime() - parameter.dateMin.getTime()
-                  emit({ ...parameter, dateMin: new Date(dateValue.getTime() - diff), dateMax: dateValue })
-                }
-              } else {
-                emit({ ...parameter, dateMax: dateValue ?? undefined })
-              }
-              setTemporaryMaxDateValue(null)
+            containerProps={{ className: 'min-w-64' }}
+            mode="date"
+            interactionMode={constraints.interactionMode}
+            isInvalid={config.isInvalid || isRangeInverted}
+            value={parameter.dateMax ?? null}
+            onValueChange={(dateValue: Date | null) => {
+              commit({ ...parameter, dateMax: dateValue ?? undefined })
             }}
             allowRemove={true}
             outsideClickCloses={false}
           />
+          <Visibility isVisible={isRangeInverted}>
+            <span className="typography-label-md text-negative">{translation('filterWillNotBeSaved')}</span>
+          </Visibility>
         </div>
       </Visibility>
       <Visibility isVisible={!needsRangeInput && needsParameterInput}>
-        <label htmlFor={context.config.id} className="typography-label-md">{translation('date')}</label>
+        <label htmlFor={config.inputId} className="typography-label-md">{translation('date')}</label>
         <DateTimeInput
-          id={context.config.id}
-          controlProps={{ className: 'min-w-64' }}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          containerProps={{ className: 'min-w-64' }}
+          mode="date"
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={parameter.dateValue ?? null}
-          onValueChange={compareDate => emit({ ...parameter, dateValue: compareDate ?? undefined })}
+          onValueChange={(compareDate: Date | null) => commit({ ...parameter, dateValue: compareDate ?? undefined })}
           allowRemove={true}
           outsideClickCloses={false}
         />

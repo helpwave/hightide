@@ -1,7 +1,6 @@
 import type { ComponentRef, Ref } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
-import { defaultWheelLoopingBehaviour } from '../TimeWheelPicker/TimeWheelPickerState'
 import { DateWheelPickerContext } from './DateWheelPickerContext'
 import { DateWheelPickerDayWheel } from './DateWheelPickerDayWheel'
 import { DateWheelPickerLayout, type DateWheelPickerLayoutProps } from './DateWheelPickerLayout'
@@ -19,39 +18,13 @@ export type DateWheelPickerProps = Omit<DateWheelPickerStateManagerProps, 'child
 }
 
 const DateWheelPickerComponent = ({
-  value,
-  initialValue = new Date(),
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  start,
-  end,
-  isLooping = true,
-  loopingBehaviour = defaultWheelLoopingBehaviour,
   layoutRef,
   layoutProps,
+  ...props
 }: DateWheelPickerProps) => {
 
   return (
-    <DateWheelPickerStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      start={start}
-      end={end}
-      isLooping={isLooping}
-      loopingBehaviour={loopingBehaviour}
-    >
+    <DateWheelPickerStateManager {...props}>
       <DateWheelPickerLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}

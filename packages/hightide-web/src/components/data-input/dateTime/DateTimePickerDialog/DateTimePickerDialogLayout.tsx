@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'react'
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { DateTimePickerDialogChromeContext, useDateTimePickerDialogContext } from './DateTimePickerDialogContext'
+import { useStableEvent } from '@helpwave/hightide-utils/hooks'
 
 export type DateTimePickerDialogLayoutProps = HTMLAttributes<HTMLDivElement>
 
@@ -10,12 +11,13 @@ export const DateTimePickerDialogLayout = forwardRef<HTMLDivElement, DateTimePic
   { children, ...props },
   forwardedRef
 ) {
-  const { state, dispatch, config } = useDateTimePickerDialogContext()
+  const { state, events, config } = useDateTimePickerDialogContext()
   const [isCompact, setIsCompact] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const pairRef = useRef<HTMLDivElement>(null)
   const compactRef = useRef(false)
   const neededWidthRef = useRef(0)
+  const setStepRef = useStableEvent(events.setStep)
 
   useLayoutEffect(() => {
     if (config.mode !== 'dateTime') {
@@ -45,7 +47,7 @@ export const DateTimePickerDialogLayout = forwardRef<HTMLDivElement, DateTimePic
       compactRef.current = isNextCompact
       setIsCompact(isNextCompact)
       if (isNextCompact) {
-        dispatch({ type: 'setStep', step: 'date' })
+        setStepRef('date')
       }
     }
 
@@ -56,7 +58,7 @@ export const DateTimePickerDialogLayout = forwardRef<HTMLDivElement, DateTimePic
     })
     observer.observe(root)
     return () => observer.disconnect()
-  }, [config.mode, dispatch, isCompact])
+  }, [config.mode, isCompact, setStepRef])
 
   const isSplit = config.mode === 'dateTime' && isCompact
 

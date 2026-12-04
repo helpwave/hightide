@@ -1,11 +1,12 @@
 import { useRef, type FocusEvent, type ReactNode, type Ref, type RefObject } from 'react'
 import { useDebouncer, useDelay, useStableEvent, useThrottle } from '@helpwave/hightide-utils/hooks'
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 import type { FormFieldAriaAttributes, FormFieldIds } from '../FormField/FormFieldContext'
 import type { FormFieldInputProps } from '../FormField/FormFieldInput'
 import { FormField } from '../FormField/FormField'
 import type { FormValue } from '../Form/FormContext'
 
-export type WiredKeys = 'value' | 'initialValue' | 'onValueChange' | 'onStateEvent' | 'isInvalid' | 'isDisabled' | 'isReadOnly' | 'isRequired' | 'id'
+export type WiredKeys = 'value' | 'initialValue' | 'onValueChange' | 'onInteractionEnd' | 'isInvalid' | 'interactionMode' | 'isRequired' | 'id'
 
 export type StringKey<T> = Extract<keyof T, string>
 
@@ -35,14 +36,19 @@ export const ariaProps = (field: FormFieldInputProps<unknown>): FormFieldAriaAtt
   'aria-required': field['aria-required'],
 })
 
-export const bindState = <T,>(field: FormFieldInputProps<T>) => ({
-  id: field.id,
-  value: field.value,
-  isInvalid: field.isInvalid,
-  isDisabled: field.isDisabled,
-  isReadOnly: field.isReadOnly,
-  isRequired: field.isRequired,
-})
+export const bindState = <T,>(field: FormFieldInputProps<T>): {
+  id: FormFieldInputProps<T>['id'],
+  value: FormFieldInputProps<T>['value'],
+  isInvalid: boolean,
+  interactionMode: InputInteractionMode,
+  isRequired: boolean,
+} => ({
+    id: field.id,
+    value: field.value,
+    isInvalid: field.isInvalid,
+    interactionMode: field.isDisabled ? 'disabled' : field.isReadOnly ? 'readonly' : 'editable',
+    isRequired: field.isRequired,
+  })
 
 export const mergeBlur = <TProps extends object>(props: TProps | undefined, onInteracted: () => void): TProps => {
   const current = props as (TProps & BlurHandler) | undefined

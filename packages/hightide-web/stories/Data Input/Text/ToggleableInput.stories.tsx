@@ -13,6 +13,6 @@ export const togglableInput: Story = {
   args: {
     initialValue: 'Text',
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }

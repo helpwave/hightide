@@ -23,10 +23,13 @@ export function ToggleableInputField({
   inputProps,
   editOptions,
 }: ToggleableInputFieldProps) {
-  const { state, dispatch, config } = useToggleableInputContext()
+  const { state, events, config, constraints } = useToggleableInputContext()
   const edit = useEditCompletable({
     value: state.value,
-    onEditComplete: (text) => dispatch({ type: 'commit', value: text }),
+    onEditComplete: (text) => {
+      events.changeValue(text)
+      events.stopEditing()
+    },
     delay: editOptions?.delay,
     isTimerEnabled: editOptions?.isCompletingAfterDelay ?? false,
   })
@@ -42,17 +45,17 @@ export function ToggleableInputField({
   return (
     <TextInput
       value={state.value}
-      isInvalid={config.isInvalid}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
-      isRequired={config.isRequired}
-      id={config.id}
       onValueChange={(text) => {
-        dispatch({ type: 'change', value: text })
+        events.changeValue(text)
         if (editOptions?.isCompletingAfterDelay) {
           edit.setTimer()
         }
       }}
+      onInteractionEnd={events.interactionEnd}
+      interactionMode={constraints.interactionMode}
+      isInvalid={config.isInvalid}
+      isRequired={config.isRequired}
+      id={config.inputId}
       inputRef={ReactUtils.assingRefsBuilder([focusRef, inputRef])}
       inputProps={{
         ...inputProps,
@@ -64,7 +67,7 @@ export function ToggleableInputField({
         },
         onFocus: (event) => {
           inputProps?.onFocus?.(event)
-          dispatch({ type: 'startEditing' })
+          events.startEditing()
           event.target.select()
         },
         onBlur: (event) => {

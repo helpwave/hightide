@@ -7,16 +7,21 @@ import { useSingleTagFilterContext } from './SingleTagFilterContext'
 
 export function SingleTagFilterParameter() {
   const translation = useHightideTranslation()
-  const context = useSingleTagFilterContext()
-  const { operator, parameter } = context.state.value
+  const { state, events, config, constraints } = useSingleTagFilterContext()
+  const { operator, parameter } = state.value
   const selectedTagsMulti = (Array.isArray(parameter.uuidValues) ? parameter.uuidValues : []) as string[]
   const selectedTagSingle = parameter.uuidValue != null ? String(parameter.uuidValue) : undefined
   const needsParameterInput = operatorNeedsParameter(operator)
   const needsMultiSelect = operator === 'contains' || operator === 'notContains'
-  const availableTags = context.config.tags
+  const availableTags = config.tags
 
   if (availableTags.length === 0) {
     return null
+  }
+
+  const changeValue = (next: typeof parameter) => {
+    if (constraints.interactionMode !== 'editable') return
+    events.changeValue({ operator, parameter: next })
   }
 
   return (
@@ -24,20 +29,13 @@ export function SingleTagFilterParameter() {
       <span className="typography-label-lg font-semibold">{translation('parameter')}</span>
       <Visibility isVisible={needsParameterInput && needsMultiSelect}>
         <MultiSelect
-          id={context.config.id}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={selectedTagsMulti}
-          onValueChange={(selected) => {
-            context.dispatch({
-              type: 'change',
-              value: {
-                operator,
-                parameter: { ...parameter, uuidValues: selected.length > 0 ? selected : undefined },
-              },
-            })
+          onValueChange={(selected: readonly string[]) => {
+            changeValue({ ...parameter, uuidValues: selected.length > 0 ? [...selected] : undefined })
           }}
           triggerProps={{ className: 'min-w-64' }}
           options={availableTags.map(({ tag, label }) => ({
@@ -48,21 +46,14 @@ export function SingleTagFilterParameter() {
       </Visibility>
       <Visibility isVisible={needsParameterInput && !needsMultiSelect}>
         <Select
-          id={context.config.id}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={selectedTagSingle}
-          onValueChange={(selectedTag) => {
+          onValueChange={(selectedTag: string | null) => {
             if (selectedTag == null) return
-            context.dispatch({
-              type: 'change',
-              value: {
-                operator,
-                parameter: { ...parameter, uuidValue: selectedTag },
-              },
-            })
+            changeValue({ ...parameter, uuidValue: selectedTag })
           }}
           triggerProps={{ className: 'min-w-64' }}
           options={availableTags.map(({ tag, label }) => ({

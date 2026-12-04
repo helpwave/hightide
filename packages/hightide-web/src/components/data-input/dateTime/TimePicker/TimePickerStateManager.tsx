@@ -1,11 +1,10 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
-import { range } from '@helpwave/hightide-utils/utils'
+import { range, type TimePrecision } from '@helpwave/hightide-utils/utils'
 import { useDateTimeFormat } from '../../../../global-contexts/localization/forward-exports'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { dateInputConfig } from '../useDateStateMachine'
-import { TimePickerContext, type TimePickerContextConfig } from './TimePickerContext'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
+import { TimePickerContext } from './TimePickerContext'
+import type { TimePickerController } from './TimePickerController'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
@@ -52,59 +51,102 @@ const millisecondStep: Record<TimePickerMillisecondIncrement, number> = {
 
 export type TimePickerStateManagerProps = DOMInputStateManagerProps<TimePickerState, TimePickerEvent> & {
   is24HourFormat?: boolean,
-  precision?: DateTimePrecision,
+  timePrecision?: TimePrecision,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
 }
 
 export function TimePickerStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
+  onInteractionEnd,
+  interactionMode = 'editable',
+  isInvalid = false,
+  isRequired = false,
   id,
   is24HourFormat: is24HourFormatOverride,
-  precision = defaultTimePickerPrecision,
+  timePrecision = defaultTimePickerPrecision,
   minuteIncrement = defaultTimePickerMinuteIncrement,
   secondIncrement = defaultTimePickerSecondIncrement,
   millisecondIncrement = defaultTimePickerMillisecondIncrement,
   children,
 }: TimePickerStateManagerProps) {
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
   const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
   const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
-  const transition = useMemo(() => {
-    return (current: TimePickerState, event: TimePickerEvent) => timePickerStateTransition(current, event, { is24HourFormat })
-  }, [is24HourFormat])
-  const config = useMemo<TimePickerContextConfig>(() => ({
-    ...dateInputConfig({ isInvalid, isDisabled, isReadOnly, isRequired, id }),
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? new Date(),
+    onValueChange,
+  })
+
+  const state = useMemo<TimePickerController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<TimePickerController['constraints']>(() => ({
+    interactionMode,
     is24HourFormat,
-    precision,
+    timePrecision,
+  }), [interactionMode, is24HourFormat, timePrecision])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<TimePickerController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
     hours: is24HourFormat ? range(24) : range(12),
     minutes: stepped(60, minuteStep[minuteIncrement]),
     seconds: stepped(60, secondStep[secondIncrement]),
     milliseconds: stepped(1000, millisecondStep[millisecondIncrement]),
-  }), [is24HourFormat, isDisabled, isInvalid, isReadOnly, isRequired, millisecondIncrement, minuteIncrement, precision, secondIncrement, id])
-  const machine = useInputStateManager({
+  }), [generatedId, id, is24HourFormat, isInvalid, isRequired, millisecondIncrement, minuteIncrement, secondIncrement])
+
+  const events = useMemo<TimePickerController['events']>(() => {
+    const run = (event: TimePickerEvent) => {
+      const nextState = timePickerStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next: Date) => {
+        run({ type: 'changeValue', value: next })
+      },
+      setHours: (hour: number) => {
+        run({ type: 'setHours', hour })
+      },
+      setMinutes: (minute: number) => {
+        run({ type: 'setMinutes', minute })
+      },
+      setSeconds: (second: number) => {
+        run({ type: 'setSeconds', second })
+      },
+      setMilliseconds: (millisecond: number) => {
+        run({ type: 'setMilliseconds', millisecond })
+      },
+      setPeriod: (period: 'am' | 'pm') => {
+        run({ type: 'setPeriod', period })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<TimePickerController>(() => ({
     state,
-    value,
-    onValueChange,
-    initialState: { value: initialValue ?? value ?? new Date() },
-    transition,
-    onStateChange,
-    onStateEvent,
-  })
-  const contextValue = useMemo(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <TimePickerContext.Provider value={contextValue}>

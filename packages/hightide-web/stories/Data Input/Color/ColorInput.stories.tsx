@@ -3,17 +3,17 @@ import { action } from 'storybook/actions'
 import { useState } from 'react'
 import { ColorInput } from '../../../src/components/data-input/color/ColorInput'
 import type { HexColor } from '../../../src/components/data-input/color/ColorInput'
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 
 const meta = {
   component: ColorInput,
   args: {
     hasAlpha: false,
     isCapitalized: false,
-    isDisabled: false,
+    interactionMode: 'editable' as InputInteractionMode,
     isInvalid: false,
-    isReadOnly: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     inputProps: {
       placeholder: '#000000',
     },

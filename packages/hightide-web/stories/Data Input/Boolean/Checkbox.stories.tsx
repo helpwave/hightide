@@ -1,21 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { useId, useState } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
-import { Checkbox, type CheckboxState, useCheckboxContext } from '../../../src/components/data-input/boolean/Checkbox'
+import { Checkbox, type CheckboxState } from '../../../src/components/data-input/boolean/Checkbox'
 import { PropsUtil } from '../../../src/utils/propsUtil'
+import { checkboxStateTransition, type CheckboxConstraints } from '../../../src/components/data-input/boolean/Checkbox/CheckboxState'
 
 const meta = {
   component: Checkbox,
   args: {
     isIndeterminate: false,
-    isDisabled: false,
     isInvalid: false,
     isRounded: false,
     size: 'md',
     alwaysShowCheckIcon: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 } satisfies Meta<typeof Checkbox>
 
@@ -54,13 +53,13 @@ function CheckboxLabel({
   isRounded?: boolean,
   alwaysShowCheckIcon?: boolean,
 }) {
-  const { state, dispatch, config, size, isIndeterminate } = useCheckboxContext()
+  const { state, config, constraints, events } = Checkbox.useContext()
   const labelId = useId()
-  const isInteractive = !config.isDisabled && !config.isReadOnly
-  const checked = isIndeterminate ? 'indeterminate' : String(state.value)
+  const isInteractive = constraints.interactionMode === 'editable'
+  const checked = config.isIndeterminate ? 'indeterminate' : String(state.value)
   const toggle = () => {
     if (isInteractive) {
-      dispatch({ type: 'toggle' })
+      events.toggle()
     }
   }
 
@@ -68,11 +67,9 @@ function CheckboxLabel({
     <div
       className="labelled-checkbox-container"
       data-checked={checked}
-      data-size={size ?? undefined}
+      data-size={config.size ?? undefined}
       {...PropsUtil.dataAttributes.interactionStates({
         invalid: config.isInvalid,
-        disabled: config.isDisabled,
-        readOnly: config.isReadOnly,
         required: config.isRequired,
       })}
       onClick={toggle}
@@ -114,10 +111,7 @@ export const labelled: Story = {
         value={args.value}
         initialValue={args.initialValue}
         onValueChange={args.onValueChange}
-        onStateEvent={args.onStateEvent}
         isInvalid={args.isInvalid}
-        isDisabled={args.isDisabled}
-        isReadOnly={args.isReadOnly}
         isRequired={args.isRequired}
         size={args.size}
         isIndeterminate={args.isIndeterminate}
@@ -134,23 +128,14 @@ export const labelled: Story = {
 
 export const controlledState: Story = {
   render: function ControlledState(args) {
+    const checkboxConstraints: CheckboxConstraints = { interactionMode: args.interactionMode ?? 'editable' }
     const [state, setState] = useState<CheckboxState>({ value: false })
-    const controlled = useControllableStateStore({
-      state,
-      onStateChange: (next) => {
-        action('onStateChange')(next)
-        setState(next)
-      },
-    })
 
     return (
       <Checkbox.StateManager
-        state={controlled.store}
-        onStateChange={controlled.onStateChange}
-        onStateEvent={args.onStateEvent}
+        state={state}
+        onEvent={(event) => setState((state) => checkboxStateTransition(state, checkboxConstraints, event))}
         isInvalid={args.isInvalid}
-        isDisabled={args.isDisabled}
-        isReadOnly={args.isReadOnly}
         isRequired={args.isRequired}
         size={args.size}
         isIndeterminate={args.isIndeterminate}

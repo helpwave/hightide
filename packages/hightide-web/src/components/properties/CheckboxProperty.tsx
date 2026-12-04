@@ -4,9 +4,8 @@ import { Icon } from '../visualization/Icon'
 import { PropertyBase, type PropertyField } from './PropertyBase'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { Button } from '../interaction/Button'
-import type { CheckboxEvent } from '../data-input/boolean/Checkbox'
 
-export type CheckboxPropertyProps = PropertyField<boolean, CheckboxEvent>
+export type CheckboxPropertyProps = PropertyField<boolean>
 
 /**
  * An Input component for a boolean values
@@ -15,16 +14,17 @@ export const CheckboxProperty = ({
   value,
   initialValue,
   onValueChange,
-  onStateEvent,
+  onInteractionEnd,
   onEditComplete,
-  isReadOnly,
-  isDisabled,
+  interactionMode,
   isInvalid,
   isRequired,
   id,
   ...baseProps
 }: CheckboxPropertyProps) => {
   const translation = useHightideTranslation()
+  const isDisabled = interactionMode === 'disabled'
+  const isReadOnly = interactionMode === 'readonly'
   const [checked, setChecked] = useControllableState<boolean | undefined>({
     value,
     onValueChange: (next) => {
@@ -33,13 +33,13 @@ export const CheckboxProperty = ({
     initialValue: initialValue,
     isControlled: value !== undefined || initialValue === undefined,
   })
-  const locked = !!isReadOnly || !!isDisabled
+  const locked = isReadOnly || isDisabled
 
   const choose = (next: boolean) => {
     if (locked) return
     setChecked(next)
-    onStateEvent?.({ type: 'toggle' })
     onEditComplete?.(next)
+    onInteractionEnd?.()
   }
 
   return (

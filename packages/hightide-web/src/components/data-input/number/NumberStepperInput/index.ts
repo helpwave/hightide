@@ -3,5 +3,5 @@ export type { NumberStepperInputStateManagerProps } from './NumberStepperInputSt
 export type { NumberStepperInputLayoutProps } from './NumberStepperInputLayout'
 export type { NumberStepperInputFieldProps } from './NumberStepperInputField'
 export type { NumberStepperInputStepButtonProps } from './NumberStepperInputStepButton'
-export type { NumberStepperInputContextValue, NumberStepperInputScrollInputMethod } from './NumberStepperInputContext'
+export type { NumberStepperInputController, NumberStepperInputScrollInputMethod } from './NumberStepperInputController'
 export type { NumberStepperInputEvent, NumberStepperInputState } from './NumberStepperInputState'

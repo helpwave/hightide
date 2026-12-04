@@ -1,52 +1,80 @@
-import { useMemo } from 'react'
-import { BooleanFilterContext, type BooleanFilterContextValue } from './BooleanFilterContext'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { FilterOperatorBoolean } from '../../filter-operator'
-import { useFilterState, type FilterStateManagerProps } from '../filter-value'
+import {
+  filterStateTransition,
+  type FilterConstraints,
+  type FilterEvent,
+  type FilterInputValue,
+  type FilterStateManagerProps
+} from '../filter-value'
+import { BooleanFilterContext, type BooleanFilterController } from './BooleanFilterContext'
 
 export type BooleanFilterStateManagerProps = FilterStateManagerProps<FilterOperatorBoolean>
 
+const defaultValue: FilterInputValue<FilterOperatorBoolean> = {
+  operator: 'isTrue',
+  parameter: {},
+}
+
 export function BooleanFilterStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   operatorOverrides,
   children,
 }: BooleanFilterStateManagerProps) {
-  const machine = useFilterState({
-    state,
-    value,
-    initialValue,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState<FilterInputValue<FilterOperatorBoolean>>({
+    value: controlledValue,
+    initialValue: initialValue ?? defaultValue,
     onValueChange,
-    onStateChange,
-    onStateEvent,
-    defaultValue: {
-      operator: 'isTrue',
-      parameter: {},
-    },
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-    operatorOverrides,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id, operatorOverrides])
+  const state = useMemo<BooleanFilterController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return { value }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<BooleanFilterContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<FilterConstraints>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<BooleanFilterController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    operatorOverrides,
+  }), [generatedId, id, isInvalid, isRequired, operatorOverrides])
+
+  const events = useMemo<BooleanFilterController['events']>(() => ({
+    changeValue: (nextValue: FilterInputValue<FilterOperatorBoolean>) => {
+      const event: FilterEvent<FilterOperatorBoolean> = { type: 'changeValue', value: nextValue }
+      const nextState = filterStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    },
+    interactionEnd: onInteractionEndStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<BooleanFilterController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <BooleanFilterContext.Provider value={contextValue}>

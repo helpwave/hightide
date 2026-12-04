@@ -1,32 +1,40 @@
 import type { ComponentRef, Ref } from 'react'
 import { DateUtils } from '@helpwave/hightide-utils/utils'
-import { DateTimeField, type DateTimeFieldProps } from '../DateTimeField'
+import { DateTimeSegmentInput, type DateTimeSegmentInputProps } from '../DateTimeSegmentInput'
 import { useDateTimeInputContext } from './DateTimeInputContext'
 
-export type DateTimeInputFieldProps = Omit<DateTimeFieldProps, 'value' | 'onValueChange' | 'onStateEvent' | 'mode' | 'precision' | 'is24HourFormat'> & {
-  fieldRef?: Ref<ComponentRef<typeof DateTimeField.Layout>>,
+export type DateTimeInputFieldProps = Omit<DateTimeSegmentInputProps, 'value' | 'onValueChange' | 'onInteractionEnd' | 'interactionMode' | 'mode' | 'dayPrecision' | 'timePrecision' | 'is24HourFormat' | 'editValue' | 'onEditValueChange'> & {
+  fieldRef?: Ref<ComponentRef<typeof DateTimeSegmentInput.Layout>>,
 }
 
 export function DateTimeInputField({ fieldRef, ...props }: DateTimeInputFieldProps) {
-  const { state, dispatch, config, mode, precision, timeZone, is24HourFormat } = useDateTimeInputContext()
+  const { state, events, config, constraints } = useDateTimeInputContext()
+  const zonedValue = DateUtils.toZonedDate(state.value, config.timeZone)
 
   return (
-    <DateTimeField
+    <DateTimeSegmentInput
       {...props}
       layoutRef={fieldRef}
-      value={DateUtils.toZonedDate(state.value, timeZone)}
-      mode={mode}
-      precision={precision}
-      is24HourFormat={is24HourFormat}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
+      value={zonedValue}
+      editValue={state.editValue}
+      onEditValueChange={(next) => events.changeEdit(next)}
+      mode={state.mode}
+      dayPrecision={constraints.dayPrecision}
+      timePrecision={constraints.timePrecision}
+      is24HourFormat={config.is24HourFormat}
+      interactionMode={constraints.interactionMode}
       isInvalid={config.isInvalid}
       isRequired={config.isRequired}
-      id={config.id}
-      onValueChange={(next) => dispatch({ type: 'change', value: DateUtils.fromZonedDate(next, timeZone) })}
-      onStateEvent={(event) => {
-        if (event.type === 'commit') {
-          dispatch({ type: 'commit', value: DateUtils.fromZonedDate(event.value, timeZone) })
+      id={config.inputId}
+      onValueChange={(next: Date | null) => {
+        const absolute = DateUtils.fromZonedDate(next, config.timeZone)
+        if ((absolute?.getTime() ?? null) === (state.value?.getTime() ?? null)) return
+        events.changeValue(absolute)
+      }}
+      onInteractionEnd={() => {
+        events.close()
+        if (constraints.interactionMode === 'editable') {
+          events.interactionEnd()
         }
       }}
     />

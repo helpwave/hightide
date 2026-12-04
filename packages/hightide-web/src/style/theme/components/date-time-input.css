@@ -6,14 +6,11 @@
 
   .date-time-input {
     @apply flex-row-2 items-center justify-between w-full px-3 h-element-md rounded-md;
+    padding-inline-end: calc(var(--spacing) * 3 + var(--actions-width, 0px));
 
     &:focus-within {
       box-shadow: var(--focus-box-shadow);
       border-color: var(--focus-border-color);
-    }
-
-    &[data-has-actions] {
-      padding-inline-end: calc(var(--spacing) * (3 + var(--action-count, 0) * 9))
     }
 
     &:not([data-value]) .date-time-input-clear {
@@ -21,7 +18,7 @@
     }
   }
 
-  .date-time-field {
+  .date-time-segment-input {
     @apply flex-row-0 items-center min-w-0 grow overflow-hidden;
   }
 

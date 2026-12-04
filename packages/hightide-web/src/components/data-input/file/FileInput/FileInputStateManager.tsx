@@ -1,101 +1,196 @@
 import type { ReactNode } from 'react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  useControllableState,
-  useStableEvent
-} from '@helpwave/hightide-utils/hooks'
-import type { DOMInputValueProps } from '../../domInput'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
+import type { DOMInputStateManagerProps } from '../../domInput'
 import { SafeGlobals } from '../../../../utils/safeGlobals'
-import { FileInputContext, type FileInputContextType, type FileInputPickFiles } from './FileInputContext'
+import { FileInputContext } from './FileInputContext'
+import type { FileInputController, FileInputPickFiles } from './FileInputController'
 import {
-  isFileDataTransfer,
-  mergeFileInputItems,
-  resolveFileInputMaxFiles,
-  type FileInputItem
-} from './fileInputItem'
+  fileInputStateTransition,
+  sameFileInputItems,
+  type FileInputEvent,
+  type FileInputState
+} from './FileInputState'
+import { isFileDataTransfer, resolveFileInputMaxFiles, type FileInputItem } from './fileInputItem'
 
-export type FileInputEvent = { type: 'commit', value: readonly FileInputItem[] }
+export type { FileInputPickFiles } from './FileInputController'
 
-export interface FileInputStateManagerProps extends Omit<DOMInputValueProps<readonly FileInputItem[], FileInputEvent>, 'value'> {
-  value?: readonly FileInputItem[],
+export type FileInputStateManagerProps = DOMInputStateManagerProps<FileInputState, FileInputEvent> & {
+  isOpen?: boolean,
   initialIsOpen?: boolean,
-  onClose?: () => void,
   onIsOpenChange?: (isOpen: boolean) => void,
-  accept?: string[],
+  isDragging?: boolean,
+  initialIsDragging?: boolean,
+  onIsDraggingChange?: (isDragging: boolean) => void,
+  isDragOver?: boolean,
+  initialIsDragOver?: boolean,
+  onIsDragOverChange?: (isDragOver: boolean) => void,
+  onClose?: () => void,
+  accept?: readonly string[],
   maxFiles?: number,
   pickFiles?: FileInputPickFiles,
-  children: ReactNode,
+  children?: ReactNode,
 }
 
 export function FileInputStateManager({
-  children,
-  value,
-  onValueChange,
-  onStateEvent,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
+  onValueChange,
+  onInteractionEnd,
+  interactionMode = 'editable',
+  isInvalid = false,
+  isRequired = false,
+  id,
+  children,
+  isOpen: controlledIsOpen,
   initialIsOpen = false,
-  onClose,
   onIsOpenChange,
+  isDragging: controlledIsDragging,
+  initialIsDragging = false,
+  onIsDraggingChange,
+  isDragOver: controlledIsDragOver,
+  initialIsDragOver = false,
+  onIsDragOverChange,
+  onClose,
   accept,
   maxFiles,
   pickFiles,
-  isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
-  isRequired = false,
-  id,
 }: FileInputStateManagerProps) {
-  const [files, setFiles] = useControllableState<readonly FileInputItem[]>({
-    value,
-    onValueChange,
-    initialValue: initialValue ?? [],
-  })
-  const [isOpen, setIsOpenState] = useControllableState<boolean>({
-    initialValue: resolveFileInputMaxFiles(maxFiles) === 1 ? false : initialIsOpen,
-  })
-  const [isDragging, setIsDragging] = useState(false)
-  const [isDragOver, setIsDragOver] = useState(false)
+  const singleFile = resolveFileInputMaxFiles(maxFiles) === 1
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onCloseStable = useStableEvent(onClose)
+  const onEventStable = useStableEvent(onEvent)
+  const pickFilesRef = useUpdatingValueRef(pickFiles)
   const [nativePickerRequest, setNativePickerRequest] = useState(0)
 
-  const onStateEventStable = useStableEvent(onStateEvent)
-  const onCloseStable = useStableEvent(onClose)
-  const onIsOpenChangeStable = useStableEvent(onIsOpenChange)
-  const pickFilesStable = useStableEvent(pickFiles)
+  const [value, setValue] = useControllableState<readonly FileInputItem[]>({
+    value: controlledValue,
+    initialValue: initialValue ?? [],
+    onValueChange,
+  })
+  const [isOpen, setIsOpen] = useControllableState({
+    value: controlledIsOpen,
+    initialValue: singleFile ? false : initialIsOpen,
+    onValueChange: onIsOpenChange,
+  })
+  const [isDragging, setIsDragging] = useControllableState({
+    value: controlledIsDragging,
+    initialValue: initialIsDragging,
+    onValueChange: onIsDraggingChange,
+  })
+  const [isDragOver, setIsDragOver] = useControllableState({
+    value: controlledIsDragOver,
+    initialValue: initialIsDragOver,
+    onValueChange: onIsDragOverChange,
+  })
 
-  const commitFiles = useCallback((next: readonly FileInputItem[]) => {
-    setFiles(next)
-    onStateEventStable?.({ type: 'commit', value: next })
-  }, [onStateEventStable, setFiles])
-
-  const setIsOpen = useCallback((open: boolean) => {
-    setIsOpenState(open)
-    onIsOpenChangeStable(open)
-    if (!open) {
-      setIsDragging(false)
-      setIsDragOver(false)
-      onCloseStable()
+  const state = useMemo<FileInputController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    if (!singleFile) {
+      return { value, isOpen, isDragging, isDragOver }
     }
-  }, [onCloseStable, onIsOpenChangeStable, setIsOpenState])
-
-  const addFiles = useCallback((incoming: readonly FileInputItem[]) => {
-    if (incoming.length === 0) {
-      return
+    return {
+      value,
+      isOpen: false,
+      isDragging: false,
+      isDragOver: false,
     }
-    commitFiles(mergeFileInputItems(files ?? [], incoming, maxFiles))
-  }, [commitFiles, files, maxFiles])
+  }, [controlledState, isDragOver, isDragging, isOpen, singleFile, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const removeFile = useCallback((id: string) => {
-    commitFiles((files ?? []).filter((file) => file.id !== id))
-  }, [commitFiles, files])
+  const constraints = useMemo<FileInputController['constraints']>(() => ({
+    interactionMode,
+    accept: accept ?? [],
+    maxFiles,
+  }), [accept, interactionMode, maxFiles])
+  const constraintsRef = useUpdatingValueRef(constraints)
 
-  const maxFileCount = resolveFileInputMaxFiles(maxFiles)
-  const isSingleFile = maxFileCount === 1
-  const canAddFiles = (files ?? []).length < maxFileCount
+  const actionsRef = useRef<FileInputController['events'] | null>(null)
+
+  const events = useMemo<FileInputController['events']>(() => {
+    const apply = (event: FileInputEvent): FileInputState => {
+      const current = stateRef.current
+      const next = fileInputStateTransition(current, constraintsRef.current, event)
+      if (next === current) return current
+      setValue((currentValue) => sameFileInputItems(currentValue, next.value) ? currentValue : next.value)
+      setIsOpen(next.isOpen)
+      setIsDragging(next.isDragging)
+      setIsDragOver(next.isDragOver)
+      onEventStable(event)
+      return next
+    }
+
+    const requestAddFiles = () => {
+      if (constraintsRef.current.interactionMode !== 'editable') return
+      const maxFileCount = resolveFileInputMaxFiles(constraintsRef.current.maxFiles)
+      if (maxFileCount !== 1 && stateRef.current.value.length >= maxFileCount) return
+      const picker = pickFilesRef.current
+      if (picker) {
+        void picker().then((picked) => {
+          if (picked == null) return
+          apply({ type: 'addFiles', files: picked })
+        })
+        return
+      }
+      setNativePickerRequest((currentRequest) => currentRequest + 1)
+    }
+
+    return {
+      changeValue: (nextValue) => {
+        apply({ type: 'changeValue', value: nextValue })
+      },
+      addFiles: (files) => {
+        apply({ type: 'addFiles', files })
+      },
+      removeFile: (fileId) => {
+        apply({ type: 'removeFile', id: fileId })
+      },
+      setIsOpen: (open) => {
+        if (constraintsRef.current.interactionMode === 'disabled') return
+        apply({ type: 'setOpen', isOpen: open })
+        if (!open) onCloseStable()
+      },
+      toggleIsOpen: () => {
+        if (constraintsRef.current.interactionMode === 'disabled') return
+        if (resolveFileInputMaxFiles(constraintsRef.current.maxFiles) === 1) {
+          requestAddFiles()
+          return
+        }
+        const current = stateRef.current
+        const next = apply({ type: 'toggleOpen' })
+        if (current.isOpen && !next.isOpen) onCloseStable()
+      },
+      setIsDragging: (dragging) => {
+        apply({ type: 'setDragging', isDragging: dragging })
+      },
+      setIsDragOver: (dragOver) => {
+        apply({ type: 'setDragOver', isDragOver: dragOver })
+      },
+      requestAddFiles,
+      interactionEnd: onInteractionEndStable,
+      close: onCloseStable,
+    }
+  }, [
+    constraintsRef,
+    onCloseStable,
+    onEventStable,
+    pickFilesRef,
+    setIsDragOver,
+    setIsDragging,
+    setIsOpen,
+    setValue,
+    stateRef,
+    onInteractionEndStable,
+  ])
+
+  const canAddFiles = state.value.length < resolveFileInputMaxFiles(constraints.maxFiles)
 
   useEffect(() => {
-    if (!isOpen || isDisabled || isReadOnly || !canAddFiles) {
-      setIsDragging(false)
-      setIsDragOver(false)
+    if (!state.isOpen || constraints.interactionMode !== 'editable' || !canAddFiles) {
+      actionsRef.current?.setIsDragging(false)
+      actionsRef.current?.setIsDragOver(false)
       return
     }
 
@@ -107,35 +202,29 @@ export function FileInputStateManager({
     let dragDepth = 0
 
     const onDragEnter = (event: DragEvent) => {
-      if (!isFileDataTransfer(event.dataTransfer)) {
-        return
-      }
+      if (!isFileDataTransfer(event.dataTransfer)) return
       dragDepth += 1
-      setIsDragging(true)
+      actionsRef.current?.setIsDragging(true)
     }
 
     const onDragOver = (event: DragEvent) => {
-      if (!isFileDataTransfer(event.dataTransfer)) {
-        return
-      }
+      if (!isFileDataTransfer(event.dataTransfer)) return
       event.preventDefault()
     }
 
     const onDragLeave = (event: DragEvent) => {
-      if (!isFileDataTransfer(event.dataTransfer)) {
-        return
-      }
+      if (!isFileDataTransfer(event.dataTransfer)) return
       dragDepth = Math.max(0, dragDepth - 1)
       if (dragDepth === 0) {
-        setIsDragging(false)
-        setIsDragOver(false)
+        actionsRef.current?.setIsDragging(false)
+        actionsRef.current?.setIsDragOver(false)
       }
     }
 
     const onDrop = () => {
       dragDepth = 0
-      setIsDragging(false)
-      setIsDragOver(false)
+      actionsRef.current?.setIsDragging(false)
+      actionsRef.current?.setIsDragOver(false)
     }
 
     win.addEventListener('dragenter', onDragEnter)
@@ -149,82 +238,23 @@ export function FileInputStateManager({
       win.removeEventListener('dragleave', onDragLeave)
       win.removeEventListener('drop', onDrop)
     }
-  }, [canAddFiles, isDisabled, isOpen, isReadOnly])
+  }, [canAddFiles, constraints.interactionMode, state.isOpen])
 
-  const requestNativePicker = useCallback(() => {
-    setNativePickerRequest((current) => current + 1)
-  }, [])
-
-  const requestAddFiles = useCallback(() => {
-    if (isDisabled || isReadOnly) {
-      return
-    }
-    if (!isSingleFile && !canAddFiles) {
-      return
-    }
-    const customPicker = pickFilesStable()
-    if (customPicker) {
-      void customPicker.then((picked) => {
-        if (picked == null) {
-          return
-        }
-        addFiles(picked)
-      })
-      return
-    }
-    requestNativePicker()
-  }, [addFiles, canAddFiles, isDisabled, isSingleFile, pickFilesStable, isReadOnly, requestNativePicker])
-
-  const toggleIsOpen = useCallback(() => {
-    if (isSingleFile) {
-      requestAddFiles()
-      return
-    }
-    setIsOpen(!isOpen)
-  }, [isOpen, isSingleFile, requestAddFiles, setIsOpen])
-
-  const contextValue = useMemo((): FileInputContextType => ({
+  const config = useMemo<FileInputController['config']>(() => ({
+    inputId: id,
     isInvalid,
-    isDisabled,
-    isReadOnly,
     isRequired,
-    id,
-    files: files ?? [],
-    isOpen: isSingleFile ? false : isOpen,
-    isDragging,
-    isDragOver,
-    accept,
-    maxFiles,
-    canAddFiles,
     nativePickerRequest,
-    setIsOpen,
-    toggleIsOpen,
-    setIsDragging,
-    setIsDragOver,
-    addFiles,
-    removeFile,
-    requestAddFiles,
-  }), [
-    accept,
-    addFiles,
-    canAddFiles,
-    isDisabled,
-    files,
-    isInvalid,
-    isDragging,
-    isDragOver,
-    isOpen,
-    isSingleFile,
-    maxFiles,
-    nativePickerRequest,
-    isReadOnly,
-    removeFile,
-    requestAddFiles,
-    isRequired,
-    setIsOpen,
-    toggleIsOpen,
-    id,
-  ])
+  }), [id, isInvalid, isRequired, nativePickerRequest])
+
+  actionsRef.current = events
+
+  const contextValue = useMemo<FileInputController>(() => ({
+    state,
+    config,
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <FileInputContext.Provider value={contextValue}>

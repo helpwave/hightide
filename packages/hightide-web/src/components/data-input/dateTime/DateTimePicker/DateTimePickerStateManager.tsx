@@ -1,16 +1,16 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import type { DateTimeFormat, DateTimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import { useDateTimeFormat, useLocalization } from '../../../../global-contexts/localization/forward-exports'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { dateInputConfig } from '../useDateStateMachine'
 import type { CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from '../TimePicker'
-import { DateTimePickerContext, type DateTimePickerContextConfig } from './DateTimePickerContext'
+import { DateTimePickerContext } from './DateTimePickerContext'
+import type { DateTimePickerController } from './DateTimePickerController'
 import {
   dateTimePickerStateTransition,
   type DateTimePickerEvent,
@@ -27,21 +27,21 @@ export type DateTimePickerStateManagerProps = DOMInputStateManagerProps<DateTime
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
   initialDisplay?: CalendarDisplayMode,
 }
 
 export function DateTimePickerStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
+  onInteractionEnd,
+  interactionMode = 'editable',
+  isInvalid = false,
+  isRequired = false,
   id,
   mode = 'dateTime',
   start,
@@ -52,42 +52,79 @@ export function DateTimePickerStateManager({
   minuteIncrement,
   secondIncrement,
   millisecondIncrement,
-  precision,
+  dayPrecision = 'day',
+  timePrecision = 'minute',
   initialDisplay,
   children,
 }: DateTimePickerStateManagerProps) {
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
   const { locale } = useLocalization()
   const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
   const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
-  const config = useMemo<DateTimePickerContextConfig>(() => ({
-    ...dateInputConfig({ isInvalid, isDisabled, isReadOnly, isRequired, id }),
-    mode,
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? new Date(),
+    onValueChange,
+  })
+
+  const state = useMemo<DateTimePickerController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<DateTimePickerController['constraints']>(() => ({
+    interactionMode,
+    is24HourFormat,
     start,
     end,
+    dayPrecision,
+    timePrecision,
+  }), [dayPrecision, end, interactionMode, is24HourFormat, start, timePrecision])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<DateTimePickerController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    mode,
     weekStart,
     markToday,
-    is24HourFormat,
     minuteIncrement,
     secondIncrement,
     millisecondIncrement,
-    precision,
     initialDisplay,
     locale,
-  }), [end, initialDisplay, is24HourFormat, isDisabled, isInvalid, isReadOnly, isRequired, locale, markToday, millisecondIncrement, minuteIncrement, mode, precision, secondIncrement, start, weekStart, id])
-  const machine = useInputStateManager({
+  }), [generatedId, id, initialDisplay, isInvalid, isRequired, locale, markToday, millisecondIncrement, minuteIncrement, mode, secondIncrement, weekStart])
+
+  const events = useMemo<DateTimePickerController['events']>(() => {
+    const run = (event: DateTimePickerEvent) => {
+      const nextState = dateTimePickerStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next: Date) => {
+        run({ type: 'changeValue', value: next })
+      },
+      setValue: (next: Date) => {
+        run({ type: 'setValue', value: next })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<DateTimePickerController>(() => ({
     state,
-    value,
-    onValueChange,
-    initialState: { value: initialValue ?? value ?? new Date() },
-    transition: dateTimePickerStateTransition,
-    onStateChange,
-    onStateEvent,
-  })
-  const contextValue = useMemo(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <DateTimePickerContext.Provider value={contextValue}>

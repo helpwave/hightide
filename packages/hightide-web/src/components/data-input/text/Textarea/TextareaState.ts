@@ -1,18 +1,22 @@
-export type TextareaState = {
-  value: string,
-}
+import type { TextareaController } from './TextareaController'
+
+export type TextareaState = TextareaController['state']
+export type TextareaConstraints = TextareaController['constraints']
 
 export type TextareaEvent =
-  | { type: 'change', value: string }
-  | { type: 'focus' }
-  | { type: 'blur' }
+  | { type: 'changeValue', value: string }
 
-export const textareaStateTransition = (state: TextareaState, event: TextareaEvent): TextareaState => {
+export const textareaStateTransition = (
+  state: TextareaState,
+  constraints: TextareaConstraints,
+  event: TextareaEvent
+): TextareaState => {
+  if (constraints.interactionMode !== 'editable') return state
+
   switch (event.type) {
-  case 'change':
-    return { value: event.value }
-  case 'focus':
-  case 'blur':
+  case 'changeValue':
+    return { ...state, value: event.value }
+  default:
     return state
   }
 }

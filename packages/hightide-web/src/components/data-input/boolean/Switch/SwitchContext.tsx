@@ -1,12 +1,9 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputContextValue } from '../../domInput'
-import type { SwitchEvent, SwitchState } from './SwitchState'
+import type { SwitchController } from './SwitchController'
 
-export type SwitchContextValue = DOMInputContextValue<SwitchState, SwitchEvent>
+export const SwitchContext = createContext<SwitchController | null>(null)
 
-export const SwitchContext = createContext<SwitchContextValue | null>(null)
-
-export function useSwitchContext(): SwitchContextValue {
+export function useSwitchContext(): SwitchController {
   const context = useContext(SwitchContext)
   if (!context) throw new Error('useSwitchContext must be used inside a Switch.StateManager')
   return context

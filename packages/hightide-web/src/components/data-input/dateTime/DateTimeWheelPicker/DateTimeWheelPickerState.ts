@@ -1,25 +1,32 @@
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import type { DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
 import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from '../TimePicker'
+import type { DateTimeWheelPickerController } from './DateTimeWheelPickerController'
 
-export type DateTimeWheelPickerState = {
-  value: Date,
-}
+export type DateTimeWheelPickerState = DateTimeWheelPickerController['state']
+export type DateTimeWheelPickerConstraints = DateTimeWheelPickerController['constraints']
 
-export type DateTimeWheelPickerEvent = {
-  type: 'setValue',
-  value: Date,
-}
+export type DateTimeWheelPickerEvent =
+  | { type: 'changeValue', value: Date }
+  | { type: 'setValue', value: Date }
 
 export function dateTimeWheelPickerStateTransition(
-  _state: DateTimeWheelPickerState,
+  state: DateTimeWheelPickerState,
+  constraints: DateTimeWheelPickerConstraints,
   event: DateTimeWheelPickerEvent
 ): DateTimeWheelPickerState {
-  return { value: event.value }
+  if (constraints.interactionMode !== 'editable') return state
+
+  switch (event.type) {
+  case 'changeValue':
+    return { value: event.value }
+  case 'setValue':
+    return { value: event.value }
+  }
 }
 
 export type DateTimeWheelPickerOptions = {
@@ -31,5 +38,6 @@ export type DateTimeWheelPickerOptions = {
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
 }

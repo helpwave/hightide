@@ -6,11 +6,11 @@ import { useMultiTagsFilterContext } from './MultiTagsFilterContext'
 
 export function MultiTagsFilterParameter() {
   const translation = useHightideTranslation()
-  const context = useMultiTagsFilterContext()
-  const { operator, parameter } = context.state.value
+  const { state, events, config, constraints } = useMultiTagsFilterContext()
+  const { operator, parameter } = state.value
   const selectedTags = (Array.isArray(parameter.uuidValues) ? parameter.uuidValues : []) as string[]
   const needsParameterInput = operatorNeedsParameter(operator)
-  const availableTags = context.config.tags
+  const availableTags = config.tags
 
   if (availableTags.length === 0) {
     return null
@@ -21,19 +21,16 @@ export function MultiTagsFilterParameter() {
       <span className="typography-label-lg font-semibold">{translation('parameter')}</span>
       <Visibility isVisible={needsParameterInput}>
         <MultiSelect
-          id={context.config.id}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={selectedTags}
-          onValueChange={(selected) => {
-            context.dispatch({
-              type: 'change',
-              value: {
-                operator,
-                parameter: { ...parameter, uuidValues: selected.length > 0 ? selected : undefined },
-              },
+          onValueChange={(selected: readonly string[]) => {
+            if (constraints.interactionMode !== 'editable') return
+            events.changeValue({
+              operator,
+              parameter: { ...parameter, uuidValues: selected.length > 0 ? [...selected] : undefined },
             })
           }}
           triggerProps={{ className: 'min-w-64' }}

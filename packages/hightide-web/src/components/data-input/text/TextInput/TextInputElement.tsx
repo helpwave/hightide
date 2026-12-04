@@ -13,7 +13,7 @@ export const TextInputElement = forwardRef<HTMLInputElement, TextInputElementPro
   props,
   forwardedRef
 ) {
-  const { state, actions, events, config, constraints } = useTextInputController()
+  const { state, events, config, constraints } = useTextInputController()
   const isDisabled = constraints.interactionMode === 'disabled'
   const isReadOnly = constraints.interactionMode === 'readonly'
   const { isInvalid, isRequired } = config
@@ -34,7 +34,7 @@ export const TextInputElement = forwardRef<HTMLInputElement, TextInputElementPro
       onChange={event => {
         props.onChange?.(event)
         if(constraints.interactionMode === 'editable')
-          actions.changeValue(event.target.value)
+          events.changeValue(event.target.value)
       }}
       onPaste={(event) => {
         props.onPaste?.(event)

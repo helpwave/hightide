@@ -3,5 +3,6 @@ export type { InsideLabelInputStateManager, InsideLabelInputStateManagerProps } 
 export type { InsideLabelInputLayout, InsideLabelInputLayoutProps } from './InsideLabelInputLayout'
 export type { InsideLabelInputField, InsideLabelInputFieldProps } from './InsideLabelInputField'
 export type { InsideLabelInputLabel, InsideLabelInputLabelProps } from './InsideLabelInputLabel'
-export type { InsideLabelInputContext, InsideLabelInputContextValue } from './InsideLabelInputContext'
+export type { InsideLabelInputContext } from './InsideLabelInputContext'
+export type { InsideLabelInputController } from './InsideLabelInputController'
 export type { InsideLabelInputEvent, InsideLabelInputState } from './InsideLabelInputState'

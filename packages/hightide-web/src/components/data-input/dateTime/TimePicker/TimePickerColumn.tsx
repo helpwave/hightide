@@ -16,10 +16,11 @@ export const TimePickerColumn = forwardRef<HTMLDivElement, TimePickerColumnProps
   unit,
   ...props
 }, forwardedRef) {
-  const { state, config } = useTimePickerContext()
+  const { state, events, config, constraints } = useTimePickerContext()
   const selectedRef = useRef<HTMLButtonElement>(null)
-  const hasSeconds = config.precision === 'second' || config.precision === 'millisecond'
-  const hasMilliseconds = config.precision === 'millisecond'
+  const hasMinutes = constraints.timePrecision !== 'hour'
+  const hasSeconds = constraints.timePrecision === 'second' || constraints.timePrecision === 'millisecond'
+  const hasMilliseconds = constraints.timePrecision === 'millisecond'
   const isPM = state.value.getHours() > 11
   const options = unit === 'hour'
     ? config.hours
@@ -29,7 +30,7 @@ export const TimePickerColumn = forwardRef<HTMLDivElement, TimePickerColumnProps
         ? config.seconds
         : config.milliseconds
   const selected = unit === 'hour'
-    ? state.value.getHours() - (!config.is24HourFormat && isPM ? 12 : 0)
+    ? state.value.getHours() - (!constraints.is24HourFormat && isPM ? 12 : 0)
     : unit === 'minute'
       ? closestMatch(options, (left, right) => Math.abs(left - state.value.getMinutes()) < Math.abs(right - state.value.getMinutes()))
       : unit === 'second'
@@ -45,7 +46,7 @@ export const TimePickerColumn = forwardRef<HTMLDivElement, TimePickerColumnProps
     }
   }, [selected, unit])
 
-  if ((unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
+  if ((unit === 'minute' && !hasMinutes) || (unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
     return null
   }
 
@@ -58,13 +59,24 @@ export const TimePickerColumn = forwardRef<HTMLDivElement, TimePickerColumnProps
       {options.map((option) => (
         <TimePickerTrigger
           key={option}
-          event={unit === 'hour'
-            ? { type: 'setHours', hour: option }
-            : unit === 'minute'
-              ? { type: 'setMinutes', minute: option }
-              : unit === 'second'
-                ? { type: 'setSeconds', second: option }
-                : { type: 'setMilliseconds', millisecond: option }}
+          onSelect={() => {
+            if (unit === 'hour') {
+              events.setHours(option)
+              return
+            }
+            if (unit === 'minute') {
+              events.setMinutes(option)
+              return
+            }
+            if (unit === 'second') {
+              events.setSeconds(option)
+              return
+            }
+            if(unit === 'millisecond') {
+              events.setMilliseconds(option)
+              return
+            }
+          }}
           isSelected={option === selected}
           label={pad(option)}
           selectedRef={selectedRef}

@@ -29,12 +29,11 @@ const fruitOptions = [
 export const multiSelect: Story = {
   args: {
     initialValue: ['Apple', 'Cherry'],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     hasClearIcon: true,
     options: fruitOptions,
   },
@@ -62,14 +61,13 @@ export const multiSelectWithUser: StoryObj<typeof MultiSelect<User>> = {
   args: {
     value: undefined,
     initialValue: undefined,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
     searchableThreshold: 5,
-    isReadOnly: false,
     isRequired: false,
     compareFunction: compareUser,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     hasClearIcon: true,
     placeholder: 'Select users',
     selectedDisplay: (values: User[]) => (
@@ -113,10 +111,7 @@ export const multiSelectWithUser: StoryObj<typeof MultiSelect<User>> = {
         value={value}
         onValueChange={(v) => {
           args.onValueChange?.(v)
-          setValue(v)
-        }}
-        onStateEvent={(event) => {
-          args.onStateEvent?.(event)
+          setValue([...v])
         }}
       />
     )
@@ -126,24 +121,22 @@ export const multiSelectWithUser: StoryObj<typeof MultiSelect<User>> = {
 export const multiSelectComposed: Story = {
   args: {
     initialValue: ['Apple', 'Cherry'],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: (args: MultiSelectProps<string>) => (
     <MultiSelect.StateManager
       options={fruitOptions}
       initialValue={args.initialValue}
-      isDisabled={args.isDisabled}
+      interactionMode={args.interactionMode}
       isInvalid={args.isInvalid}
       searchableThreshold={args.searchableThreshold}
-      isReadOnly={args.isReadOnly}
       isRequired={args.isRequired}
       onValueChange={args.onValueChange}
-      onStateEvent={args.onStateEvent}
+      onInteractionEnd={args.onInteractionEnd}
     >
       <MultiSelect.Trigger placeholder="Select…" />
       <MultiSelect.PopUp>

@@ -21,7 +21,8 @@ export const CheckboxIcon = forwardRef<HTMLSpanElement, CheckboxIconProps>(funct
   alwaysShowCheckIcon = false,
   ...props
 }, forwardedRef) {
-  const { state, size, isIndeterminate } = useCheckboxContext()
+  const { state, config } = useCheckboxContext()
+  const { size, isIndeterminate } = config
   const showsIndeterminate = isIndeterminate
   const showsCheck = !isIndeterminate && (alwaysShowCheckIcon || state.value)
 

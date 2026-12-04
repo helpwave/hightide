@@ -16,7 +16,7 @@ export const numberProperty: Story = {
     isRequired: false,
     value: undefined,
     suffix: 'kg',
-    isReadOnly: false,
+    interactionMode: 'editable',
     className: '',
     onValueChange: action('onValueChange'),
     onEditComplete: action('onEditComplete'),

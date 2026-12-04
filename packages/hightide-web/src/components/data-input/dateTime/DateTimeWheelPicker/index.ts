@@ -1,7 +1,8 @@
 export { DateTimeWheelPicker, type DateTimeWheelPickerProps } from './DateTimeWheelPicker'
-export type { DateTimeWheelPickerStateManager, DateTimeWheelPickerStateManagerProps } from './DateTimeWheelPickerStateManager'
-export type { DateTimeWheelPickerLayout, DateTimeWheelPickerLayoutProps } from './DateTimeWheelPickerLayout'
-export type { DateTimeWheelPickerWheels, DateTimeWheelPickerWheelsProps } from './DateTimeWheelPickerWheels'
+export type { DateTimeWheelPickerStateManagerProps } from './DateTimeWheelPickerStateManager'
+export type { DateTimeWheelPickerLayoutProps } from './DateTimeWheelPickerLayout'
+export type { DateTimeWheelPickerWheelsProps } from './DateTimeWheelPickerWheels'
+export type { DateTimeWheelPickerController } from './DateTimeWheelPickerController'
 export type {
   DateTimeWheelPickerEvent,
   DateTimeWheelPickerOptions,

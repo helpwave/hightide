@@ -1,20 +1,14 @@
 import { createContext, useContext } from 'react'
-import type {
-  DOMInputConfig,
-  DOMInputContextValue
-} from '../../../data-input/domInput'
 import type { FilterOperatorText } from '../../filter-operator'
-import type { FilterEvent, FilterState } from '../filter-value'
+import type { FilterController } from '../filter-value'
 
-export interface TextFilterConfig extends DOMInputConfig {
-  operatorOverrides?: FilterOperatorText[],
-}
+export type TextFilterController = FilterController<FilterOperatorText>
+export type TextFilterContextValue = TextFilterController
+export type TextFilterConfig = TextFilterController['config']
 
-export type TextFilterContextValue = DOMInputContextValue<FilterState<FilterOperatorText>, FilterEvent<FilterOperatorText>, TextFilterConfig>
+export const TextFilterContext = createContext<TextFilterController | null>(null)
 
-export const TextFilterContext = createContext<TextFilterContextValue | null>(null)
-
-export function useTextFilterContext(): TextFilterContextValue {
+export function useTextFilterContext(): TextFilterController {
   const context = useContext(TextFilterContext)
   if (!context) throw new Error('useTextFilterContext must be used inside a TextFilter.StateManager')
   return context

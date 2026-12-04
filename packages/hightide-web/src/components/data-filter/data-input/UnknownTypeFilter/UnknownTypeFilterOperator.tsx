@@ -4,23 +4,25 @@ import type { FilterOperatorUnknownType } from '../../filter-operator'
 import { useUnknownTypeFilterContext } from './UnknownTypeFilterContext'
 
 export function UnknownTypeFilterOperator() {
-  const context = useUnknownTypeFilterContext()
-  const overrides = context.config.operatorOverrides
+  const { state, events, config, constraints } = useUnknownTypeFilterContext()
+  const overrides = config.operatorOverrides
   const operators = (overrides && overrides.length > 0
     ? FilterOperatorUtils.operatorsByCategory.unknownType.filter(op => overrides.includes(op))
     : FilterOperatorUtils.operatorsByCategory.unknownType) as FilterOperatorUnknownType[]
   return (
     <FilterOperatorSelect
-      value={context.state.value.operator}
-      onValueChange={(operator) => context.dispatch({
-        type: 'change',
-        value: { ...context.state.value, operator },
-      })}
+      value={state.value.operator}
+      onValueChange={(operator: FilterOperatorUnknownType) => {
+        if (constraints.interactionMode !== 'editable') return
+        events.changeValue({
+          ...state.value,
+          operator,
+        })
+      }}
       operators={operators}
-      isDisabled={context.config.isDisabled}
-      isReadOnly={context.config.isReadOnly}
-      isInvalid={context.config.isInvalid}
-      isRequired={context.config.isRequired}
+      interactionMode={constraints.interactionMode}
+      isInvalid={config.isInvalid}
+      isRequired={config.isRequired}
     />
   )
 }

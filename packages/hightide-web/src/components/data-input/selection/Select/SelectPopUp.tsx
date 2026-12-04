@@ -2,7 +2,7 @@ import type { ForwardedRef } from 'react'
 import { forwardRef } from 'react'
 import clsx from 'clsx'
 import { PopUp, type PopUpPanelProps } from '../../../layout/PopUp/PopUp'
-import { useSelectContext } from './SelectContext'
+import { useSelectController } from './SelectContext'
 
 export type SelectPopUpProps = PopUpPanelProps
 
@@ -10,21 +10,21 @@ export const SelectPopUp = forwardRef<HTMLDivElement, SelectPopUpProps>(function
   props,
   ref: ForwardedRef<HTMLDivElement>
 ) {
-  const context = useSelectContext()
+  const { state, events, config } = useSelectController()
 
   return (
     <PopUp.Panel
       {...props}
       panelRef={ref}
-      id={context.config.ids.content}
-      isOpen={context.isOpen}
-      anchor={context.layout.triggerRef}
+      id={config.ids.content}
+      isOpen={state.isOpen}
+      anchor={config.triggerRef}
       forceMount={true}
       onClose={() => {
-        context.setIsOpen(false)
+        events.setIsOpen(false)
         props.onClose?.()
       }}
-      aria-labelledby={context.config.ids.trigger}
+      aria-labelledby={config.ids.trigger}
       className={clsx('select-content', props.className)}
     >
       {props.children}

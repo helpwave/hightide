@@ -291,6 +291,8 @@
   "entriesPerPage": "Einträge pro Seite",
   "equals": "Gleich",
   "filter": "Filter",
+  "filterWillNotBeSaved": "Dieser Filter wird nicht gespeichert",
+  "swapDates": "Daten tauschen",
   "filterNonWhitespace": "Nicht leer",
   "greaterThan": "Größer als",
   "greaterThanOrEqual": "Größer oder gleich",

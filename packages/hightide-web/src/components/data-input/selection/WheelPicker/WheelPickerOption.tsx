@@ -20,25 +20,25 @@ function WheelPickerOptionImpl<T>({
   ref,
   ...props
 }: WheelPickerOptionProps<T> & { ref?: Ref<HTMLDivElement> }) {
-  const { state, config, isPreview, optionElementsRef, actionsRef } = useWheelPickerContext<T>()
-  const isLocked = config.isDisabled || config.isReadOnly || Boolean(option.disabled)
-  const isSelected = !isPreview && Object.is(state.value, option.value)
+  const { state, events, config, constraints } = useWheelPickerContext<T>()
+  const isLocked = constraints.interactionMode !== 'editable' || Boolean(option.disabled)
+  const isSelected = !config.isPreview && Object.is(state.value, option.value)
 
   return (
     <div
       {...props}
       ref={ReactUtils.assingRefsBuilder([
         ref,
-        (element) => {
-          if (isPreview) {
+        (element: HTMLDivElement | null) => {
+          if (config.isPreview) {
             return
           }
-          optionElementsRef.current[option.id] = element
+          config.optionElementsRef.current[option.id] = element
         },
       ])}
-      id={isPreview ? undefined : option.id}
-      role={isPreview ? undefined : 'option'}
-      aria-selected={isPreview ? undefined : isSelected}
+      id={config.isPreview ? undefined : option.id}
+      role={config.isPreview ? undefined : 'option'}
+      aria-selected={config.isPreview ? undefined : isSelected}
       data-selected={isSelected ? '' : undefined}
       className={clsx('wheel-picker-option', className)}
       onClick={(event) => {
@@ -46,7 +46,7 @@ function WheelPickerOptionImpl<T>({
         if (event.defaultPrevented || isLocked) {
           return
         }
-        actionsRef.current.selectValue(option.value)
+        events.selectValue(option.value)
       }}
     >
       {option.visual?.content ?? option.label}

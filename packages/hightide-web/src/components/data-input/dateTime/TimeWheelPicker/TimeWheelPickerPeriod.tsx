@@ -2,21 +2,20 @@ import { WheelPicker } from '../../selection/WheelPicker'
 import { useTimeWheelPickerContext } from './TimeWheelPickerContext'
 
 export function TimeWheelPickerPeriod() {
-  const { state, dispatch, config } = useTimeWheelPickerContext()
-  if (config.is24HourFormat) {
+  const { state, events, constraints } = useTimeWheelPickerContext()
+  if (constraints.is24HourFormat) {
     return null
   }
   const period = state.value.getHours() >= 12 ? 'pm' : 'am'
-  const isLocked = config.isDisabled || config.isReadOnly
+  const isLocked = constraints.interactionMode !== 'editable'
 
   return (
     <WheelPicker<'am' | 'pm'>
       value={period}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
-      onValueChange={(nextPeriod) => {
+      interactionMode={constraints.interactionMode}
+      onValueChange={(nextPeriod: 'am' | 'pm' | null) => {
         if (!isLocked && nextPeriod !== null) {
-          dispatch({ type: 'setPeriod', period: nextPeriod })
+          events.setPeriod(nextPeriod)
         }
       }}
       options={[

@@ -1,23 +1,22 @@
 import type { Ref } from 'react'
 import { Button } from '../../../interaction/Button'
 import { useTimePickerContext } from './TimePickerContext'
-import type { TimePickerEvent } from './TimePickerState'
 
 export type TimePickerTriggerProps = {
-  event: TimePickerEvent,
+  onSelect: () => void,
   isSelected: boolean,
   label: string,
   selectedRef?: Ref<HTMLButtonElement>,
 }
 
 export function TimePickerTrigger({
-  event,
+  onSelect,
   isSelected,
   label,
   selectedRef,
 }: TimePickerTriggerProps) {
-  const { dispatch, config } = useTimePickerContext()
-  const isInteractive = !config.isDisabled && !config.isReadOnly
+  const { constraints } = useTimePickerContext()
+  const isInteractive = constraints.interactionMode === 'editable'
 
   return (
     <Button
@@ -27,7 +26,7 @@ export function TimePickerTrigger({
       disabled={!isInteractive}
       onClick={() => {
         if (isInteractive) {
-          dispatch(event)
+          onSelect()
         }
       }}
       className="min-w-16"

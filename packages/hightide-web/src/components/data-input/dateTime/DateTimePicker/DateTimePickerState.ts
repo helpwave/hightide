@@ -1,25 +1,32 @@
-import type { DateTimeFormat, DateTimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import type { CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from '../TimePicker'
+import type { DateTimePickerController } from './DateTimePickerController'
 
-export type DateTimePickerState = {
-  value: Date,
-}
+export type DateTimePickerState = DateTimePickerController['state']
+export type DateTimePickerConstraints = DateTimePickerController['constraints']
 
-export type DateTimePickerEvent = {
-  type: 'setValue',
-  value: Date,
-}
+export type DateTimePickerEvent =
+  | { type: 'changeValue', value: Date }
+  | { type: 'setValue', value: Date }
 
 export function dateTimePickerStateTransition(
-  _state: DateTimePickerState,
+  state: DateTimePickerState,
+  constraints: DateTimePickerConstraints,
   event: DateTimePickerEvent
 ): DateTimePickerState {
-  return { value: event.value }
+  if (constraints.interactionMode !== 'editable') return state
+
+  switch (event.type) {
+  case 'changeValue':
+    return { value: event.value }
+  case 'setValue':
+    return { value: event.value }
+  }
 }
 
 export type DateTimePickerOptions = {
@@ -32,7 +39,8 @@ export type DateTimePickerOptions = {
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
   initialDisplay?: CalendarDisplayMode,
   locale: string,
 }

@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import type React from 'react'
 import type { ComponentPropsWithoutRef, ForwardedRef, ReactNode } from 'react'
 import { forwardRef } from 'react'
-import { useMultiSelectContext } from './MultiSelectContext'
+import { useMultiSelectController } from './MultiSelectContext'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { ExpansionIcon } from '../../../visualization/ExpansionIcon'
 import { IconButton } from '../../../interaction/IconButton'
@@ -36,48 +36,49 @@ const MultiSelectTriggerImpl = forwardRef<
   ref: ForwardedRef<HTMLDivElement>
 ) {
   const translation = useHightideTranslation()
-  const context = useMultiSelectContext<T>()
-  const disabled = !!disabledOverride || !!context.isDisabled
-  const readOnly = !!context.isReadOnly
-  const invalid = context.isInvalid
-  const hasValue = context.value.length > 0
-  const hasInteractions = !readOnly && !disabled
-  const showClear = context.config.hasClearIcon && hasValue && hasInteractions
-  const selectedOptions = context.selectedIds
-    .map((id) => context.idToOptionMap[id])
-    .filter(Boolean)
+  const { state, events, config, constraints } = useMultiSelectController<T>()
+  const disabled = !!disabledOverride || constraints.interactionMode === 'disabled'
+  const readOnly = constraints.interactionMode === 'readonly'
+  const invalid = config.isInvalid
+  const hasValue = state.value.length > 0
+  const canOpen = !disabled
+  const canEdit = constraints.interactionMode === 'editable' && !disabledOverride
+  const showClear = config.hasClearIcon && hasValue && canEdit
+  const selectedOptions = state.selectedIds
+    .map((optionId) => config.optionById[optionId])
+    .filter((option) => option != null)
 
   return (
     <div
       ref={(element) => {
-        context.layout.triggerRef.current = element
+        config.triggerRef.current = element
       }}
       className="multi-select-control"
     >
       <div
         {...props}
         ref={ref}
-        id={context.config.ids.trigger}
+        id={config.ids.trigger}
         onClick={(event) => {
-          if (!hasInteractions) return
+          if (!canOpen) return
           props.onClick?.(event)
-          context.toggleIsOpen()
+          events.toggleIsOpen()
         }}
         onKeyDown={(event) => {
           props.onKeyDown?.(event)
-          if (!hasInteractions) return
+          if (!canOpen) return
           switch (event.key) {
           case 'Enter':
           case ' ':
-            context.toggleIsOpen()
+            events.toggleIsOpen()
             event.preventDefault()
             break
           case 'ArrowDown':
-            context.setIsOpen(true, 'first')
+            events.setIsOpen(true, 'first')
             event.preventDefault()
             break
           case 'ArrowUp':
-            context.setIsOpen(true, 'last')
+            events.setIsOpen(true, 'last')
             event.preventDefault()
             break
           }
@@ -93,11 +94,11 @@ const MultiSelectTriggerImpl = forwardRef<
         aria-disabled={disabled}
         aria-readonly={readOnly}
         aria-haspopup="dialog"
-        aria-expanded={context.isOpen}
-        aria-controls={context.isOpen ? context.config.ids.content : undefined}
+        aria-expanded={state.isOpen}
+        aria-controls={state.isOpen ? config.ids.content : undefined}
       >
         {hasValue
-          ? selectedDisplay?.(context.value) ?? (
+          ? selectedDisplay?.([...state.value]) ?? (
             <div className="flex flex-wrap gap-x-1 gap-y-2">
               {selectedOptions.map((opt, index) => (
                 <span key={opt.id}>
@@ -108,7 +109,7 @@ const MultiSelectTriggerImpl = forwardRef<
             </div>
           )
           : placeholder ?? translation('clickToSelect')}
-        {!hideExpansionIcon && <ExpansionIcon isExpanded={context.isOpen} size="md" />}
+        {!hideExpansionIcon && <ExpansionIcon isExpanded={state.isOpen} size="md" />}
       </div>
       {showClear && (
         <IconButton
@@ -123,7 +124,7 @@ const MultiSelectTriggerImpl = forwardRef<
           }}
           onClick={(event) => {
             event.stopPropagation()
-            context.clear()
+            events.clear()
           }}
         />
       )}

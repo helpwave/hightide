@@ -4,10 +4,9 @@ import type { PropertyField } from './PropertyBase'
 import { PropertyBase } from './PropertyBase'
 import { PropsUtil } from '../../utils/propsUtil'
 import { Select } from '../data-input/selection/Select/Select'
-import type { SelectEvent } from '../data-input/selection/Select/SelectState'
 import type { SelectionOptionInput } from '../data-input/selection/option'
 
-export interface SingleSelectPropertyProps extends PropertyField<string, SelectEvent<string>> {
+export interface SingleSelectPropertyProps extends PropertyField<string> {
   options: ReadonlyArray<SelectionOptionInput<string>>,
 }
 
@@ -16,15 +15,16 @@ export const SingleSelectProperty = ({
   value,
   initialValue,
   onValueChange,
-  onStateEvent,
+  onInteractionEnd,
   onEditComplete,
-  isReadOnly,
-  isDisabled,
+  interactionMode,
   isInvalid,
   isRequired,
   id,
   ...props
 }: SingleSelectPropertyProps) => {
+  const isDisabled = interactionMode === 'disabled'
+  const isReadOnly = interactionMode === 'readonly'
   const hasValue = value !== undefined
 
   return (
@@ -51,10 +51,9 @@ export const SingleSelectProperty = ({
               onValueChange?.(next)
               onEditComplete?.(next)
             }}
-            onStateEvent={onStateEvent}
+            onInteractionEnd={onInteractionEnd}
             isInvalid={invalid}
-            isDisabled={isDisabled}
-            isReadOnly={isReadOnly}
+            interactionMode={interactionMode}
             isRequired={isRequired}
             id={id}
           >

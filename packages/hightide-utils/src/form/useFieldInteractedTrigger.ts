@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
-import type { InputStateEvent } from '../interfaces/input'
 import { useDebouncer } from '../hooks/useDebouncer'
 import { useStableEvent } from '../hooks/useStableEvent'
 import { useThrottle } from '../hooks/useThrottle'
 
-export type InteractedTrigger<E extends InputStateEvent = InputStateEvent> = {
+type InteractionEvent = { type: string }
+
+export type InteractedTrigger<E extends InteractionEvent = InteractionEvent> = {
   event?: ((event: E) => boolean) | null,
   debounce?: number | null,
   throttle?: number | null,
@@ -12,7 +13,7 @@ export type InteractedTrigger<E extends InputStateEvent = InputStateEvent> = {
 
 const defaultInteractedTriggerDebounce = 1500
 
-export function useFieldInteractedTrigger<E extends InputStateEvent>(
+export function useFieldInteractedTrigger<E extends InteractionEvent>(
   interactedTrigger: InteractedTrigger<E> | undefined,
   value: unknown,
   markInteracted: () => void

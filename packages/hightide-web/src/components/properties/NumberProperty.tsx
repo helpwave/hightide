@@ -4,12 +4,11 @@ import { Icon } from '../visualization/Icon'
 import { TextInput } from '../data-input/text/TextInput'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { useEditCompletable } from '@helpwave/hightide-utils/hooks'
-import type { NumberInputEvent } from '../data-input/number/NumberInput'
 import type { PropertyField } from './PropertyBase'
 import { PropertyBase } from './PropertyBase'
 import { PropsUtil } from '../../utils/propsUtil'
 
-export type NumberPropertyProps = PropertyField<number, NumberInputEvent>
+export type NumberPropertyProps = PropertyField<number>
 & { suffix?: string }
 
 const numberText = (next: number | undefined) => (
@@ -23,18 +22,19 @@ export const NumberProperty = ({
   value,
   initialValue,
   onValueChange,
-  onStateEvent,
+  onInteractionEnd,
   onEditComplete,
   onValueClear,
-  isReadOnly,
+  interactionMode,
   isInvalid,
-  isDisabled,
   isRequired,
   id,
   suffix,
   ...baseProps
 }: NumberPropertyProps) => {
   const translation = useHightideTranslation()
+  const isDisabled = interactionMode === 'disabled'
+  const isReadOnly = interactionMode === 'readonly'
   const [text, setText] = useState(() => numberText(value ?? initialValue))
   const valueRef = useRef(value)
   const hasValue = value !== undefined || text.trim() !== ''
@@ -48,7 +48,6 @@ export const NumberProperty = ({
         return
       }
       onEditComplete?.(numberValue)
-      onStateEvent?.({ type: 'commit', value: numberValue })
     },
   })
 
@@ -76,9 +75,8 @@ export const NumberProperty = ({
         >
           <TextInput
             value={text}
-            isReadOnly={isReadOnly}
+            interactionMode={interactionMode}
             isInvalid={invalid}
-            isDisabled={isDisabled}
             isRequired={isRequired}
             id={id}
             onValueChange={(next) => {
@@ -89,8 +87,8 @@ export const NumberProperty = ({
                 return
               }
               onValueChange?.(numberValue)
-              onStateEvent?.({ type: 'change', value: numberValue })
             }}
+            onInteractionEnd={onInteractionEnd}
             inputProps={{
               className: 'property-input w-full pr-8',
               type: 'number',

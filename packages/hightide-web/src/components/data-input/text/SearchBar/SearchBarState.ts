@@ -1,15 +1,22 @@
-export type SearchBarState = {
-  value: string,
-}
+import type { SearchBarController } from './SearchBarController'
+
+export type SearchBarState = SearchBarController['state']
+export type SearchBarConstraints = SearchBarController['constraints']
 
 export type SearchBarEvent =
-  | { type: 'change', value: string }
-  | { type: 'commit', value: string }
+  | { type: 'changeValue', value: string }
 
-export function searchBarStateTransition(state: SearchBarState, event: SearchBarEvent): SearchBarState {
+export function searchBarStateTransition(
+  state: SearchBarState,
+  constraints: SearchBarConstraints,
+  event: SearchBarEvent
+): SearchBarState {
+  if (constraints.interactionMode !== 'editable') return state
+
   switch (event.type) {
-  case 'change':
-  case 'commit':
+  case 'changeValue':
     return { ...state, value: event.value }
+  default:
+    return state
   }
 }

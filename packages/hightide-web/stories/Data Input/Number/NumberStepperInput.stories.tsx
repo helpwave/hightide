@@ -18,11 +18,10 @@ export const numberStepperInput: Story = {
     stepSize: 1,
     layout: 'row',
     isLooping: false,
-    isDisabled: false,
-    isReadOnly: false,
+    interactionMode: 'editable',
     isInvalid: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     onLooped: action('onLooped'),
   },
   render: ({ initialValue, ...props }) => {
@@ -39,10 +38,6 @@ export const numberStepperInput: Story = {
         onValueChange={(nextValue) => {
           props.onValueChange?.(nextValue)
           setValue(nextValue)
-        }}
-        onStateEvent={(event) => {
-          props.onStateEvent?.(event)
-          if (event.type === 'commit') setValue(event.value)
         }}
       />
     )

@@ -1,43 +1,41 @@
 import { DateUtils } from '@helpwave/hightide-utils/utils'
-import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
+import type { DateWheelPickerController } from './DateWheelPickerController'
 
-export type DateWheelPickerState = {
-  value: Date,
-}
+export type DateWheelPickerState = DateWheelPickerController['state']
+export type DateWheelPickerConstraints = DateWheelPickerController['constraints']
 
 export type DateWheelPickerEvent =
+  | { type: 'changeValue', value: Date }
   | { type: 'setDay', day: number }
   | { type: 'setMonth', month: number }
   | { type: 'setYear', year: number }
   | { type: 'loopDay', direction: 1 | -1 }
   | { type: 'loopMonth', direction: 1 | -1 }
 
-export type DateWheelPickerTransitionOptions = {
-  minTimestamp?: number,
-  maxTimestamp?: number,
-  loopingBehaviour: WheelLoopingBehaviour,
-}
-
 export function dateWheelPickerStateTransition(
   state: DateWheelPickerState,
-  event: DateWheelPickerEvent,
-  options: DateWheelPickerTransitionOptions
+  constraints: DateWheelPickerConstraints,
+  event: DateWheelPickerEvent
 ): DateWheelPickerState {
+  if (constraints.interactionMode !== 'editable') return state
+
   const current = state.value
   switch (event.type) {
+  case 'changeValue':
+    return { value: event.value }
   case 'setDay':
     return { value: DateUtils.withDateParts(current, current.getFullYear(), current.getMonth(), event.day) }
   case 'setMonth':
     return { value: DateUtils.withDateParts(current, current.getFullYear(), event.month, current.getDate()) }
   case 'setYear': {
-    const months = DateUtils.monthsForYear(event.year, options.minTimestamp, options.maxTimestamp)
+    const months = DateUtils.monthsForYear(event.year, constraints.minTimestamp, constraints.maxTimestamp)
     const month = months.includes(current.getMonth())
       ? current.getMonth()
       : months[0] ?? 0
     return { value: DateUtils.withDateParts(current, event.year, month, current.getDate()) }
   }
   case 'loopDay': {
-    if (options.loopingBehaviour === 'ignore') {
+    if (constraints.loopingBehaviour === 'ignore') {
       return state
     }
     const next = new Date(current)
@@ -50,7 +48,7 @@ export function dateWheelPickerStateTransition(
     return { value: next }
   }
   case 'loopMonth': {
-    if (options.loopingBehaviour === 'ignore') {
+    if (constraints.loopingBehaviour === 'ignore') {
       return state
     }
     return { value: DateUtils.withDateParts(current, current.getFullYear() + event.direction, current.getMonth(), current.getDate()) }

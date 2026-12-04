@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { useState } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { Textarea, type TextareaState } from '../../../src/components/data-input/text/Textarea'
+import { textareaStateTransition } from '../../../src/components/data-input/text/Textarea/TextareaState'
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 
 const meta = {
   component: Textarea,
   args: {
-    isDisabled: false,
+    interactionMode: 'editable' as InputInteractionMode,
     isInvalid: false,
-    isReadOnly: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     inputProps: {
       className: 'w-full',
       placeholder: 'Placeholder',
@@ -53,23 +53,16 @@ export const controlledValue: Story = {
 
 export const controlledState: Story = {
   render: function ControlledState(args) {
+    const interactionMode = args.interactionMode ?? 'editable'
     const [state, setState] = useState<TextareaState>({ value: 'State value' })
-    const controlled = useControllableStateStore({
-      state,
-      onStateChange: (next) => {
-        action('onStateChange')(next)
-        setState(next)
-      },
-    })
 
     return (
       <Textarea.StateManager
-        state={controlled.store}
-        onStateChange={controlled.onStateChange}
-        onStateEvent={args.onStateEvent}
+        state={state}
+        onEvent={(event) => setState((current) => textareaStateTransition(current, { interactionMode }, event))}
+        onInteractionEnd={args.onInteractionEnd}
+        interactionMode={interactionMode}
         isInvalid={args.isInvalid}
-        isDisabled={args.isDisabled}
-        isReadOnly={args.isReadOnly}
         isRequired={args.isRequired}
       >
         <Textarea.Input {...args.inputProps} />

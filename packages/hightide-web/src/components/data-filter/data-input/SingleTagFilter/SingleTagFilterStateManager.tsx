@@ -1,56 +1,90 @@
-import { useMemo } from 'react'
-import { SingleTagFilterContext, type SingleTagFilterContextValue, type FilterTagOption } from './SingleTagFilterContext'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { FilterOperatorTagsSingle } from '../../filter-operator'
-import { useFilterState, type FilterStateManagerProps } from '../filter-value'
+import {
+  filterStateTransition,
+  type FilterConstraints,
+  type FilterEvent,
+  type FilterInputValue,
+  type FilterStateManagerProps
+} from '../filter-value'
+import {
+  SingleTagFilterContext,
+  type FilterTagOption,
+  type SingleTagFilterController
+} from './SingleTagFilterContext'
 
 export type SingleTagFilterStateManagerProps = FilterStateManagerProps<FilterOperatorTagsSingle> & {
   tags?: ReadonlyArray<FilterTagOption>,
 }
 
+const defaultValue: FilterInputValue<FilterOperatorTagsSingle> = {
+  operator: 'contains',
+  parameter: {},
+}
+
+const emptyTags: ReadonlyArray<FilterTagOption> = []
+
 export function SingleTagFilterStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
-  tags = [],
+  tags = emptyTags,
   operatorOverrides,
   children,
 }: SingleTagFilterStateManagerProps) {
-  const machine = useFilterState({
-    state,
-    value,
-    initialValue,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState<FilterInputValue<FilterOperatorTagsSingle>>({
+    value: controlledValue,
+    initialValue: initialValue ?? defaultValue,
     onValueChange,
-    onStateChange,
-    onStateEvent,
-    defaultValue: {
-      operator: 'contains',
-      parameter: {},
-    },
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-    tags,
-    operatorOverrides,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id, tags, operatorOverrides])
+  const state = useMemo<SingleTagFilterController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return { value }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<SingleTagFilterContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<FilterConstraints>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<SingleTagFilterController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    operatorOverrides,
+    tags,
+  }), [generatedId, id, isInvalid, isRequired, operatorOverrides, tags])
+
+  const events = useMemo<SingleTagFilterController['events']>(() => ({
+    changeValue: (nextValue: FilterInputValue<FilterOperatorTagsSingle>) => {
+      const event: FilterEvent<FilterOperatorTagsSingle> = { type: 'changeValue', value: nextValue }
+      const nextState = filterStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    },
+    interactionEnd: onInteractionEndStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<SingleTagFilterController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <SingleTagFilterContext.Provider value={contextValue}>

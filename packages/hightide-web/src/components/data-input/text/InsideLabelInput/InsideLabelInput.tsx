@@ -18,15 +18,6 @@ export type InsideLabelInputProps = Omit<InsideLabelInputStateManagerProps, 'chi
 }
 
 const InsideLabelInputComponent = ({
-  value,
-  initialValue,
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
   label,
   layoutRef,
   layoutProps,
@@ -34,19 +25,10 @@ const InsideLabelInputComponent = ({
   inputProps,
   labelRef,
   labelProps,
+  ...props
 }: InsideLabelInputProps) => {
   return (
-    <InsideLabelInputStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-    >
+    <InsideLabelInputStateManager {...props}>
       <InsideLabelInputLayout
         {...layoutProps}
         ref={ReactUtils.assingRefsBuilder([layoutRef])}

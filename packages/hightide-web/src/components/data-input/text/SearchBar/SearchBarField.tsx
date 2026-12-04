@@ -11,24 +11,24 @@ export type SearchBarFieldProps = {
 
 export function SearchBarField({ inputRef, inputProps }: SearchBarFieldProps) {
   const translation = useHightideTranslation()
-  const { state, dispatch, config } = useSearchBarContext()
+  const { state, events, config, constraints } = useSearchBarContext()
 
   return (
     <TextInput
       value={state.value}
       isInvalid={config.isInvalid}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
+      interactionMode={constraints.interactionMode}
       isRequired={config.isRequired}
-      id={config.id}
-      onValueChange={(next) => dispatch({ type: 'change', value: next })}
+      id={config.inputId}
+      onValueChange={(next) => events.changeValue(next)}
       inputRef={inputRef}
       inputProps={{
         ...inputProps,
         placeholder: inputProps?.placeholder ?? translation('search'),
         onBlur: (event) => {
           inputProps?.onBlur?.(event)
-          dispatch({ type: 'commit', value: state.value })
+          events.search(state.value)
+          events.interactionEnd()
         },
         className: clsx('search-bar-input', inputProps?.className),
       }}

@@ -15,7 +15,7 @@ export const textProperty: Story = {
     name: 'Property',
     isRequired: false,
     value: '',
-    isReadOnly: false,
+    interactionMode: 'editable',
     className: '',
     onValueChange: action('onValueChange'),
     onEditComplete: action('onEditComplete'),

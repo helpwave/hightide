@@ -1,48 +1,77 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { SwitchContext, type SwitchContextValue } from './SwitchContext'
+import { SwitchContext } from './SwitchContext'
+import type { SwitchController } from './SwitchController'
 import { switchStateTransition, type SwitchEvent, type SwitchState } from './SwitchState'
 
 export type SwitchStateManagerProps = DOMInputStateManagerProps<SwitchState, SwitchEvent>
 
 export function SwitchStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   children,
 }: SwitchStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? false,
     onValueChange,
-    initialState: { value: initialValue ?? value ?? false },
-    transition: switchStateTransition,
-    onStateChange,
-    onStateEvent,
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
+  const state = useMemo<SwitchController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<SwitchContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<SwitchController['constraints']>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<SwitchController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+  }), [generatedId, id, isInvalid, isRequired])
+
+  const events = useMemo<SwitchController['events']>(() => {
+    const run = (event: SwitchEvent) => {
+      const nextState = switchStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next) => {
+        run({ type: 'changeValue', value: next })
+      },
+      toggle: () => {
+        run({ type: 'toggle' })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<SwitchController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <SwitchContext.Provider value={contextValue}>

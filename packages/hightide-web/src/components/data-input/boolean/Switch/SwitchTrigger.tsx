@@ -11,19 +11,21 @@ export const SwitchTrigger = forwardRef<HTMLDivElement, SwitchTriggerProps>(func
   children,
   ...props
 }, forwardedRef) {
-  const { state, dispatch, config } = useSwitchContext()
-  const { isInvalid, isDisabled, isReadOnly, isRequired } = config
-  const isInteractive = !isDisabled && !isReadOnly
+  const { state, events, config, constraints } = useSwitchContext()
+  const { isInvalid, isRequired } = config
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
+  const isInteractive = constraints.interactionMode === 'editable'
 
   return (
     <div
       {...props}
       ref={forwardedRef}
-      id={config.id ?? props.id}
+      id={config.inputId ?? props.id}
       onClick={(event) => {
         props.onClick?.(event)
         if (isInteractive) {
-          dispatch({ type: 'toggle' })
+          events.toggle()
         }
       }}
       onKeyDown={(event) => {
@@ -33,7 +35,7 @@ export const SwitchTrigger = forwardRef<HTMLDivElement, SwitchTriggerProps>(func
         }
         if (event.key === ' ' || event.key === 'Enter') {
           event.preventDefault()
-          dispatch({ type: 'toggle' })
+          events.toggle()
         }
       }}
       role="switch"

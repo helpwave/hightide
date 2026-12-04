@@ -8,7 +8,6 @@ import { ToggleableInputLayout, type ToggleableInputLayoutProps } from './Toggle
 import { ToggleableInputStateManager, type ToggleableInputStateManagerProps } from './ToggleableInputStateManager'
 
 export type ToggleableInputProps = Omit<ToggleableInputStateManagerProps, 'children'> & {
-  initialEditingState?: 'editing' | 'display',
   editCompleteOptions?: ToggleableInputEditOptions,
   layoutRef?: Ref<ComponentRef<typeof ToggleableInputLayout>>,
   layoutProps?: ToggleableInputLayoutProps,
@@ -17,36 +16,15 @@ export type ToggleableInputProps = Omit<ToggleableInputStateManagerProps, 'child
 }
 
 const ToggleableInputComponent = ({
-  value,
-  initialValue,
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  initialEditingState = 'display',
   editCompleteOptions,
   layoutRef,
   layoutProps,
   inputRef,
   inputProps,
+  ...props
 }: ToggleableInputProps) => {
-
   return (
-    <ToggleableInputStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      initialEditingState={initialEditingState}
-    >
+    <ToggleableInputStateManager {...props}>
       <ToggleableInputLayout
         {...layoutProps}
         ref={ReactUtils.assingRefsBuilder([layoutRef])}

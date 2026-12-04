@@ -1,48 +1,82 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { TextareaContext, type TextareaContextValue } from './TextareaContext'
+import { TextareaContext } from './TextareaContext'
+import type { TextareaController } from './TextareaController'
 import { textareaStateTransition, type TextareaEvent, type TextareaState } from './TextareaState'
 
-export type TextareaStateManagerProps = DOMInputStateManagerProps<TextareaState, TextareaEvent>
+export type TextareaStateManagerProps = DOMInputStateManagerProps<TextareaState, TextareaEvent> & {
+  onFocus?: () => void,
+  onBlur?: () => void,
+}
 
 export function TextareaStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  onFocus,
+  onBlur,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   children,
 }: TextareaStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onFocusStable = useStableEvent(onFocus)
+  const onBlurStable = useStableEvent(onBlur)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue,
     onValueChange,
-    initialState: { value: initialValue ?? value ?? '' },
-    transition: textareaStateTransition,
-    onStateChange,
-    onStateEvent,
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
+  const state = useMemo<TextareaController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<TextareaContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<TextareaController['constraints']>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<TextareaController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+  }), [generatedId, id, isInvalid, isRequired])
+
+  const events = useMemo(() => ({
+    changeValue: (next) => {
+      const nextState = textareaStateTransition(
+        stateRef.current,
+        constraintsRef.current,
+        { type: 'changeValue', value: next }
+      )
+      setValue(nextState.value)
+      onEventStable({ type: 'changeValue', value: next })
+    },
+    interactionEnd: onInteractionEndStable,
+    focus: onFocusStable,
+    blur: onBlurStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onBlurStable, onFocusStable, onInteractionEndStable])
+
+  const contextValue = useMemo<TextareaController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <TextareaContext.Provider value={contextValue}>

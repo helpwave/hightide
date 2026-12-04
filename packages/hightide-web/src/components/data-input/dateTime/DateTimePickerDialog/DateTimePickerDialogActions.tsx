@@ -15,14 +15,14 @@ export const DateTimePickerDialogActions = forwardRef<HTMLDivElement, DateTimePi
   forwardedRef
 ) {
   const translation = useHightideTranslation()
-  const { state, dispatch } = useDateTimePickerDialogContext()
+  const { state, events } = useDateTimePickerDialogContext()
   const { isSplit } = useDateTimePickerDialogChrome()
 
   return (
     <div
       {...props}
       ref={forwardedRef}
-      className={clsx('date-time-picker-dialog-actions', props.className)}
+      className={ clsx('date-time-picker-dialog-actions', props.className) }
     >
       {isSplit ? (
         <IconButton
@@ -30,14 +30,14 @@ export const DateTimePickerDialogActions = forwardRef<HTMLDivElement, DateTimePi
           variant="foreground"
           icon={ArrowLeft}
           disabled={state.step === 'date'}
-          onClick={() => dispatch({ type: 'setStep', step: 'date' })}
+          onClick={() => events.setStep('date')}
         />
       ) : (
         <Visibility isVisible={!state.value}>
           <Button
             size="md"
             color="neutral"
-            onClick={() => dispatch({ type: 'commit', value: state.value })}
+            onClick={() => events.interactionEnd()}
             className="date-time-picker-dialog-action"
           >
             {translation('cancel')}
@@ -48,10 +48,11 @@ export const DateTimePickerDialogActions = forwardRef<HTMLDivElement, DateTimePi
         size="md"
         onClick={() => {
           if (isSplit && state.step === 'date') {
-            dispatch({ type: 'setStep', step: 'time' })
+            events.setStep('time')
             return
           }
-          dispatch({ type: 'commit', value: state.pickerValue })
+          events.changeValue(state.pickerValue)
+          events.interactionEnd()
         }}
         className="date-time-picker-dialog-action"
       >

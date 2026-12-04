@@ -12,9 +12,10 @@ export type ChatMessageComposerTextareaProps = TextareaHTMLAttributes<HTMLTextAr
 
 export const ChatMessageComposerTextarea = forwardRef<HTMLTextAreaElement, ChatMessageComposerTextareaProps>(
   function ChatMessageComposerTextarea(props, forwardedRef) {
-    const { state, dispatch, config } = useChatMessageComposerContext()
+    const { state, events, config, constraints } = useChatMessageComposerContext()
     const textareaRef = useRef<HTMLTextAreaElement>(null)
-    const canEdit = !config.isDisabled && !config.isReadOnly
+    const isDisabled = constraints.interactionMode === 'disabled'
+    const isReadOnly = constraints.interactionMode === 'readonly'
 
     const syncTextareaHeight = useCallback(() => {
       const textarea = textareaRef.current
@@ -38,22 +39,20 @@ export const ChatMessageComposerTextarea = forwardRef<HTMLTextAreaElement, ChatM
         {...props}
         ref={ReactUtils.assingRefsBuilder([textareaRef, forwardedRef])}
         className={clsx('chat-message-composer-input', props.className)}
-        id={props.id ?? config.id}
+        id={props.id ?? config.inputId}
         rows={props.rows ?? 1}
         value={state.value}
-        disabled={config.isDisabled}
-        readOnly={config.isReadOnly}
+        disabled={isDisabled}
+        readOnly={isReadOnly}
         required={config.isRequired}
         onChange={event => {
           props.onChange?.(event)
-          if (!canEdit) {
-            return
-          }
-          dispatch({ type: 'change', value: event.target.value })
+          if (constraints.interactionMode !== 'editable') return
+          events.changeValue(event.target.value)
         }}
         onBlur={event => {
           props.onBlur?.(event)
-          dispatch({ type: 'blur' })
+          events.interactionEnd()
         }}
         onKeyDown={event => {
           props.onKeyDown?.(event)
@@ -62,26 +61,24 @@ export const ChatMessageComposerTextarea = forwardRef<HTMLTextAreaElement, ChatM
           }
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault()
-            if (!canEdit) {
-              return
-            }
+            if (constraints.interactionMode !== 'editable') return
             const trimmed = state.value.trim()
             if (!trimmed) {
               return
             }
-            dispatch({ type: 'send', value: trimmed })
+            events.send()
           }
         }}
         {...PropsUtil.dataAttributes.interactionStates({
           invalid: config.isInvalid,
-          disabled: config.isDisabled,
-          readOnly: config.isReadOnly,
+          disabled: isDisabled,
+          readOnly: isReadOnly,
           required: config.isRequired,
         })}
         {...PropsUtil.aria.interactionStates({
           invalid: config.isInvalid,
-          disabled: config.isDisabled,
-          readOnly: config.isReadOnly,
+          disabled: isDisabled,
+          readOnly: isReadOnly,
           required: config.isRequired,
         })}
       />

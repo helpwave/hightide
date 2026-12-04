@@ -20,26 +20,24 @@ type Story = StoryObj<typeof meta>
 
 export const wheelPicker: Story = {
   args: {
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     isLooping: false,
     visibleRows: 1,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     onLoop: action('onLoop'),
     options,
   },
   render: function WheelPickerStory({
-    isDisabled,
+    interactionMode,
     isInvalid,
-    isReadOnly,
     isRequired,
     isLooping,
     visibleRows,
     onValueChange,
-    onStateEvent,
+    onInteractionEnd,
     onLoop,
     options: storyOptions,
   }) {
@@ -51,11 +49,10 @@ export const wheelPicker: Story = {
           setValue(next ?? 0)
           onValueChange?.(next)
         }}
-        onStateEvent={onStateEvent}
+        onInteractionEnd={onInteractionEnd}
         onLoop={onLoop}
-        isDisabled={isDisabled}
+        interactionMode={interactionMode}
         isInvalid={isInvalid}
-        isReadOnly={isReadOnly}
         isRequired={isRequired}
         isLooping={isLooping}
         visibleRows={visibleRows}

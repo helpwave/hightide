@@ -16,7 +16,7 @@ export const timeWheelPicker: Story = {
     is24HourFormat: false,
     isLooping: true,
     loopingBehaviour: 'update',
-    precision: 'minute',
+    timePrecision: 'minute',
     minuteIncrement: '1min',
     secondIncrement: '1s',
     millisecondIncrement: '100ms',

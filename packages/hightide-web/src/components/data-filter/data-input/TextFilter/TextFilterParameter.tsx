@@ -6,28 +6,25 @@ import { useTextFilterContext } from './TextFilterContext'
 
 export function TextFilterParameter() {
   const translation = useHightideTranslation()
-  const context = useTextFilterContext()
-  const { operator, parameter } = context.state.value
+  const { state, events, config, constraints } = useTextFilterContext()
+  const { operator, parameter } = state.value
   const needsParameterInput = operatorNeedsParameter(operator)
 
   return (
     <Visibility isVisible={needsParameterInput}>
       <div className="flex-col-1">
-        <label htmlFor={context.config.id} className="typography-label-md">{translation('search')}</label>
+        <label htmlFor={config.inputId} className="typography-label-md">{translation('search')}</label>
         <TextInput
-          id={context.config.id}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={parameter.stringValue ?? ''}
-          onValueChange={searchText => {
-            context.dispatch({
-              type: 'change',
-              value: {
-                operator,
-                parameter: { ...parameter, stringValue: searchText },
-              },
+          onValueChange={(searchText: string) => {
+            if (constraints.interactionMode !== 'editable') return
+            events.changeValue({
+              operator,
+              parameter: { ...parameter, stringValue: searchText },
             })
           }}
           inputProps={{

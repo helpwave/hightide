@@ -1,22 +1,29 @@
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import { AlertTriangle, Trash, X } from 'lucide-react'
-import type { DOMInputValueProps } from '../data-input/domInput'
-import type { InputStateEvent } from '@helpwave/hightide-utils/interfaces'
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { Icon } from '../visualization/Icon'
 import { Tooltip } from '../interaction/Tooltip'
 import { PropsUtil } from '../../utils/propsUtil'
 import { IconButton } from '../interaction/IconButton'
 
-export type PropertyField<T, E extends InputStateEvent> = {
+export type PropertyField<T> = {
   name: string,
   allowClear?: boolean,
   className?: string,
   onRemove?: () => void,
   onValueClear?: () => void,
   onEditComplete?: (value: T) => void,
-} & DOMInputValueProps<T, E>
+  interactionMode?: InputInteractionMode,
+  value?: T,
+  initialValue?: T,
+  onValueChange?: (value: T) => void,
+  onInteractionEnd?: () => void,
+  isInvalid?: boolean,
+  isRequired?: boolean,
+  id?: string,
+}
 
 export type PropertyBaseProps = {
   children: (props: { isRequired: boolean, hasValue: boolean, invalid: boolean }) => ReactNode,

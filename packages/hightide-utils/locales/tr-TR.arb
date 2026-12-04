@@ -271,6 +271,8 @@
   "entriesPerPage": "Sayfa başına kayıt",
   "equals": "Eşittir",
   "filter": "Filtre",
+  "filterWillNotBeSaved": "Bu filtre kaydedilmeyecek",
+  "swapDates": "Tarihleri değiştir",
   "filterNonWhitespace": "Boşluk olmayan",
   "greaterThan": "Büyüktür",
   "greaterThanOrEqual": "Büyük veya eşit",

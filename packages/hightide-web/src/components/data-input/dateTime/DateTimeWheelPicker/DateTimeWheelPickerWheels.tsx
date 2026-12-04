@@ -1,6 +1,4 @@
 import type { ComponentRef, Ref } from 'react'
-import { useMemo } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { DateWheelPicker, type DateWheelPickerLayoutProps } from '../DateWheelPicker'
 import { TimeWheelPicker, type TimeWheelPickerLayoutProps } from '../TimeWheelPicker'
@@ -19,33 +17,23 @@ export function DateTimeWheelPickerWheels({
   timeWheelPickerRef,
   timeWheelPickerProps,
 }: DateTimeWheelPickerWheelsProps) {
-  const { state, dispatch, config } = useDateTimeWheelPickerContext()
-  const onStateChange = (next: { value: Date }) => {
-    dispatch({ type: 'setValue', value: next.value })
-  }
-  const pickerState = useMemo(() => ({ value: state.value }), [state.value])
-  const datePicker = useControllableStateStore({
-    state: pickerState,
-    onStateChange,
-  })
-  const timePicker = useControllableStateStore({
-    state: pickerState,
-    onStateChange,
-  })
+  const { state, events, config, constraints } = useDateTimeWheelPickerContext()
 
   return (
     <>
       <DateWheelPicker.StateManager
-        state={datePicker.store}
-        onStateChange={datePicker.onStateChange}
+        value={state.value}
+        onValueChange={(next: Date) => {
+          events.setValue(next)
+        }}
+        interactionMode={constraints.interactionMode}
         isInvalid={config.isInvalid}
-        isDisabled={config.isDisabled}
-        isReadOnly={config.isReadOnly}
         isRequired={config.isRequired}
-        start={config.start}
-        end={config.end}
+        start={constraints.start}
+        end={constraints.end}
         isLooping={config.isLooping}
-        loopingBehaviour={config.loopingBehaviour}
+        loopingBehaviour={constraints.loopingBehaviour}
+        dayPrecision={constraints.dayPrecision}
       >
         <DateWheelPicker.Layout
           {...dateWheelPickerProps}
@@ -57,19 +45,20 @@ export function DateTimeWheelPickerWheels({
         </DateWheelPicker.Layout>
       </DateWheelPicker.StateManager>
       <TimeWheelPicker.StateManager
-        state={timePicker.store}
-        onStateChange={timePicker.onStateChange}
+        value={state.value}
+        onValueChange={(next: Date) => {
+          events.setValue(next)
+        }}
+        interactionMode={constraints.interactionMode}
         isInvalid={config.isInvalid}
-        isDisabled={config.isDisabled}
-        isReadOnly={config.isReadOnly}
         isRequired={config.isRequired}
-        is24HourFormat={config.is24HourFormat}
+        is24HourFormat={constraints.is24HourFormat}
         isLooping={config.isLooping}
-        loopingBehaviour={config.loopingBehaviour}
+        loopingBehaviour={constraints.loopingBehaviour}
         minuteIncrement={config.minuteIncrement}
         secondIncrement={config.secondIncrement}
         millisecondIncrement={config.millisecondIncrement}
-        precision={config.precision}
+        timePrecision={constraints.timePrecision}
       >
         <TimeWheelPicker.Layout
           {...timeWheelPickerProps}

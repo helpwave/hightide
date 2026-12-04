@@ -1,11 +1,10 @@
 export { TimeWheelPicker, type TimeWheelPickerProps } from './TimeWheelPicker'
-export type { TimeWheelPickerStateManager, TimeWheelPickerStateManagerProps } from './TimeWheelPickerStateManager'
-export type { TimeWheelPickerLayout, TimeWheelPickerLayoutProps } from './TimeWheelPickerLayout'
-export type { TimeWheelPickerWheel, TimeWheelPickerWheelProps, TimeWheelPickerWheelUnit } from './TimeWheelPickerWheel'
-export type { TimeWheelPickerSeparator, TimeWheelPickerSeparatorProps } from './TimeWheelPickerSeparator'
-export type { TimeWheelPickerPeriod } from './TimeWheelPickerPeriod'
+export type { TimeWheelPickerStateManagerProps } from './TimeWheelPickerStateManager'
+export type { TimeWheelPickerLayoutProps } from './TimeWheelPickerLayout'
+export type { TimeWheelPickerWheelProps, TimeWheelPickerWheelUnit } from './TimeWheelPickerWheel'
+export type { TimeWheelPickerSeparatorProps } from './TimeWheelPickerSeparator'
+export type { TimeWheelPickerController, WheelLoopingBehaviour } from './TimeWheelPickerController'
 export type {
   TimeWheelPickerEvent,
-  TimeWheelPickerState,
-  WheelLoopingBehaviour
+  TimeWheelPickerState
 } from './TimeWheelPickerState'

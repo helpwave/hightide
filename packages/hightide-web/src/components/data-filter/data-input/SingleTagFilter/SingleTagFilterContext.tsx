@@ -1,24 +1,22 @@
 import { createContext, useContext } from 'react'
-import type {
-  DOMInputConfig,
-  DOMInputContextValue
-} from '../../../data-input/domInput'
 import type { FilterOperatorTagsSingle } from '../../filter-operator'
 import type { FilterTagOption } from '../filter-tag'
-import type { FilterEvent, FilterState } from '../filter-value'
+import type { FilterController } from '../filter-value'
 
 export type { FilterTagOption }
 
-export interface SingleTagFilterConfig extends DOMInputConfig {
-  tags: ReadonlyArray<FilterTagOption>,
-  operatorOverrides?: FilterOperatorTagsSingle[],
+export interface SingleTagFilterController extends FilterController<FilterOperatorTagsSingle> {
+  config: FilterController<FilterOperatorTagsSingle>['config'] & {
+    tags: ReadonlyArray<FilterTagOption>,
+  },
 }
 
-export type SingleTagFilterContextValue = DOMInputContextValue<FilterState<FilterOperatorTagsSingle>, FilterEvent<FilterOperatorTagsSingle>, SingleTagFilterConfig>
+export type SingleTagFilterContextValue = SingleTagFilterController
+export type SingleTagFilterConfig = SingleTagFilterController['config']
 
-export const SingleTagFilterContext = createContext<SingleTagFilterContextValue | null>(null)
+export const SingleTagFilterContext = createContext<SingleTagFilterController | null>(null)
 
-export function useSingleTagFilterContext(): SingleTagFilterContextValue {
+export function useSingleTagFilterContext(): SingleTagFilterController {
   const context = useContext(SingleTagFilterContext)
   if (!context) throw new Error('useSingleTagFilterContext must be used inside a SingleTagFilter.StateManager')
   return context

@@ -6,43 +6,39 @@ import { useNumberFilterContext } from './NumberFilterContext'
 
 export function NumberFilterParameter() {
   const translation = useHightideTranslation()
-  const context = useNumberFilterContext()
-  const { operator, parameter } = context.state.value
+  const { state, events, config, constraints } = useNumberFilterContext()
+  const { operator, parameter } = state.value
   const needsRangeInput = operator === 'between' || operator === 'notBetween'
   const needsParameterInput = operatorNeedsParameter(operator)
 
   const emit = (next: typeof parameter) => {
-    context.dispatch({
-      type: 'change',
-      value: { operator, parameter: next },
-    })
+    if (constraints.interactionMode !== 'editable') return
+    events.changeValue({ operator, parameter: next })
   }
 
   return (
     <>
       <Visibility isVisible={needsRangeInput}>
         <div
-          id={context.config.id}
+          id={config.inputId}
           className="flex-col-1"
         >
           <label className="typography-label-md">{translation('min')}</label>
           <NumberInput
-            isDisabled={context.config.isDisabled}
-            isReadOnly={context.config.isReadOnly}
-            isInvalid={context.config.isInvalid}
+            interactionMode={constraints.interactionMode}
+            isInvalid={config.isInvalid}
             value={parameter.numberMin ?? 0}
-            onValueChange={num => emit({ ...parameter, numberMin: num })}
+            onValueChange={(num: number) => emit({ ...parameter, numberMin: num })}
             inputProps={{
               className: 'min-w-64',
             }}
           />
           <label className="typography-label-md">{translation('max')}</label>
           <NumberInput
-            isDisabled={context.config.isDisabled}
-            isReadOnly={context.config.isReadOnly}
-            isInvalid={context.config.isInvalid}
+            interactionMode={constraints.interactionMode}
+            isInvalid={config.isInvalid}
             value={parameter.numberMax ?? 0}
-            onValueChange={num => emit({ ...parameter, numberMax: num })}
+            onValueChange={(num: number) => emit({ ...parameter, numberMax: num })}
             inputProps={{
               className: 'min-w-64',
             }}
@@ -51,13 +47,12 @@ export function NumberFilterParameter() {
       </Visibility>
       <Visibility isVisible={!needsRangeInput && needsParameterInput}>
         <NumberInput
-          id={context.config.id}
-          isDisabled={context.config.isDisabled}
-          isReadOnly={context.config.isReadOnly}
-          isInvalid={context.config.isInvalid}
-          isRequired={context.config.isRequired}
+          id={config.inputId}
+          interactionMode={constraints.interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={config.isRequired}
           value={parameter.numberValue ?? 0}
-          onValueChange={num => emit({ ...parameter, numberValue: num })}
+          onValueChange={(num: number) => emit({ ...parameter, numberValue: num })}
           inputProps={{
             className: 'min-w-64',
           }}

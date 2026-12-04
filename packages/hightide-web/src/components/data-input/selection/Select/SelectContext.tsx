@@ -1,70 +1,13 @@
-import type { RefObject } from 'react'
 import { createContext, useContext } from 'react'
 import type { SelectionOptionData } from '../option'
-import type { UseSelectFirstHighlightBehavior } from './SelectState'
-import type { SelectIds } from './SelectStateManager'
+import type { SelectController } from './SelectController'
 
 export type SelectOptionData<T> = SelectionOptionData<T>
 
-export interface SelectContextState<T> {
-  isInvalid: boolean,
-  isDisabled: boolean,
-  isReadOnly: boolean,
-  isRequired: boolean,
-  selectedId: string | null,
-  options: ReadonlyArray<SelectOptionData<T>>,
-  highlightedId: string | null,
-  isOpen: boolean,
-}
+export const SelectContext = createContext<SelectController<unknown> | null>(null)
 
-export interface SelectContextComputedState<T> {
-  visibleOptionIds: ReadonlyArray<string>,
-  idToOptionMap: Record<string, SelectOptionData<T>>,
-}
-
-export interface SelectContextActions {
-  toggleSelection(id: string): void,
-  clear(): void,
-  highlightFirst(): void,
-  highlightLast(): void,
-  highlightNext(): void,
-  highlightPrevious(): void,
-  highlightItem(id: string): void,
-  handleTypeaheadKey(key: string): void,
-  setIsOpen(open: boolean, behavior?: UseSelectFirstHighlightBehavior): void,
-  toggleIsOpen(behavior?: UseSelectFirstHighlightBehavior): void,
-}
-
-export interface SelectContextLayout {
-  triggerRef: RefObject<HTMLElement | null>,
-  registerTrigger(element: RefObject<HTMLElement | null>): () => void,
-}
-
-export interface SelectContextSearch {
-  hasSearch: boolean,
-  searchQuery?: string,
-  setSearchQuery(query: string): void,
-}
-
-export type SelectIconAppearance = 'left' | 'right' | 'none';
-
-export interface SelectContextConfig {
-  iconAppearance: SelectIconAppearance,
-  hasClearIcon: boolean,
-  ids: SelectIds,
-}
-
-export interface SelectContextType<T> extends SelectContextActions, SelectContextState<T>, SelectContextComputedState<T> {
-  optionRefs: Record<string, RefObject<HTMLLIElement | null>>,
-  config: SelectContextConfig,
-  layout: SelectContextLayout,
-  search: SelectContextSearch,
-}
-
-export const SelectContext = createContext<SelectContextType<unknown> | null>(null)
-
-export function useSelectContext<T>(): SelectContextType<T> {
-  const ctx = useContext(SelectContext)
-  if (!ctx) throw new Error('useSelectContext must be used inside a Select.Provider')
-  return ctx as SelectContextType<T>
+export function useSelectController<T>(): SelectController<T> {
+  const context = useContext(SelectContext)
+  if (!context) throw new Error('useSelectController must be used inside a Select.StateManager')
+  return context as SelectController<T>
 }

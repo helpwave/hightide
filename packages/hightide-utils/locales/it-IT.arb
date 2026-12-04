@@ -271,6 +271,8 @@
   "entriesPerPage": "Voci per pagina",
   "equals": "Uguale a",
   "filter": "Filtro",
+  "filterWillNotBeSaved": "Questo filtro non verrà salvato",
+  "swapDates": "Scambia le date",
   "filterNonWhitespace": "Senza spazi vuoti",
   "greaterThan": "Maggiore di",
   "greaterThanOrEqual": "Maggiore o uguale a",

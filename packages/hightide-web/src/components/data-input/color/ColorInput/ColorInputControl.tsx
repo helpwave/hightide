@@ -13,23 +13,25 @@ export const ColorInputControl = forwardRef<HTMLDivElement, ColorInputControlPro
   props,
   forwardedRef
 ) {
-  const { state, config, anchorRef } = useColorInputContext()
+  const { state, config, constraints } = useColorInputContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
 
   return (
     <div
       {...props}
-      ref={ReactUtils.assingRefsBuilder([anchorRef, forwardedRef])}
+      ref={ReactUtils.assingRefsBuilder([config.anchorRef, forwardedRef])}
       data-value={PropsUtil.dataAttributes.bool(!!state.value)}
-      data-alpha={PropsUtil.dataAttributes.bool(state.hasAlpha)}
+      data-alpha={PropsUtil.dataAttributes.bool(constraints.hasAlpha)}
       {...PropsUtil.dataAttributes.interactionStates({
-        disabled: config.isDisabled,
-        readOnly: config.isReadOnly,
+        disabled: isDisabled,
+        readOnly: isReadOnly,
         invalid: config.isInvalid,
         required: config.isRequired,
       })}
       {...PropsUtil.aria.interactionStates({
-        disabled: config.isDisabled,
-        readOnly: config.isReadOnly,
+        disabled: isDisabled,
+        readOnly: isReadOnly,
         invalid: config.isInvalid,
         required: config.isRequired,
       }, props)}

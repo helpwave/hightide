@@ -18,4 +18,3 @@ export {
 } from './useStateStoreBindings'
 export { useResolvedStateStore } from './useResolvedStateStore'
 export { useStateManager, type StateManager, type UseStateManagerProps } from './useStateManager'
-export { useInputStateManager } from './useInputStateManager'

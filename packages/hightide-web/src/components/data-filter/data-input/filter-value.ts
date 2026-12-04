@@ -1,4 +1,4 @@
-import { useInputStateManager, type StateStore } from '@helpwave/hightide-utils/hooks'
+import type { InputController, InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 import type { DOMInputStateManagerProps } from '../../data-input/domInput'
 import type { FilterOperator } from '../filter-operator'
 import type { FilterParameter } from '../filter-functions'
@@ -12,9 +12,23 @@ export type FilterState<O extends FilterOperator = FilterOperator> = {
   value: FilterInputValue<O>,
 }
 
+export type FilterConstraints = {
+  interactionMode: InputInteractionMode,
+}
+
 export type FilterEvent<O extends FilterOperator = FilterOperator> = {
-  type: 'change',
+  type: 'changeValue',
   value: FilterInputValue<O>,
+}
+
+export interface FilterController<O extends FilterOperator = FilterOperator> extends InputController<FilterInputValue<O>, {
+  changeValue: (value: FilterInputValue<O>) => void,
+  interactionEnd: () => void,
+}> {
+  config: InputController<FilterInputValue<O>>['config'] & {
+    inputId: string,
+    operatorOverrides?: O[],
+  },
 }
 
 export interface FilterStateManagerProps<Operator extends FilterOperator>
@@ -23,39 +37,14 @@ export interface FilterStateManagerProps<Operator extends FilterOperator>
 }
 
 export const filterStateTransition = <O extends FilterOperator>(
-  _state: FilterState<O>,
+  state: FilterState<O>,
+  constraints: FilterConstraints,
   event: FilterEvent<O>
 ): FilterState<O> => {
+  if (constraints.interactionMode !== 'editable') return state
+
   switch (event.type) {
-  case 'change':
+  case 'changeValue':
     return { value: event.value }
   }
-}
-
-export function useFilterState<O extends FilterOperator>({
-  value,
-  initialValue,
-  onValueChange,
-  defaultValue,
-  state,
-  onStateChange,
-  onStateEvent,
-}: {
-  value?: FilterInputValue<O>,
-  initialValue?: FilterInputValue<O>,
-  onValueChange?: DOMInputStateManagerProps<FilterState<O>, FilterEvent<O>>['onValueChange'],
-  defaultValue: FilterInputValue<O>,
-  state?: StateStore<FilterState<O>>,
-  onStateChange?: DOMInputStateManagerProps<FilterState<O>, FilterEvent<O>>['onStateChange'],
-  onStateEvent?: (event: FilterEvent<O>) => void,
-}) {
-  return useInputStateManager<FilterState<O>, FilterEvent<O>>({
-    state,
-    value,
-    onValueChange,
-    onStateChange,
-    onStateEvent,
-    transition: filterStateTransition,
-    initialState: { value: initialValue ?? value ?? defaultValue },
-  })
 }

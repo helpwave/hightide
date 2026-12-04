@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react'
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import type { TimePrecision } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { TimePickerContext } from './TimePickerContext'
+import { TimePickerContext, useTimePickerContext } from './TimePickerContext'
 import { TimePickerColumn, type TimePickerColumnProps } from './TimePickerColumn'
 import { TimePickerLayout, type TimePickerLayoutProps } from './TimePickerLayout'
 import { TimePickerPeriod, type TimePickerPeriodProps } from './TimePickerPeriod'
@@ -12,16 +12,10 @@ import type {
   TimePickerSecondIncrement
 } from './TimePickerOptions'
 import { TimePickerStateManager, type TimePickerStateManagerProps } from './TimePickerStateManager'
-import {
-  defaultTimePickerMillisecondIncrement,
-  defaultTimePickerMinuteIncrement,
-  defaultTimePickerPrecision,
-  defaultTimePickerSecondIncrement
-} from './TimePickerState'
 
 export type TimePickerProps = Omit<TimePickerStateManagerProps, 'children'> & {
   is24HourFormat?: boolean,
-  precision?: DateTimePrecision,
+  timePrecision?: TimePrecision,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
@@ -40,20 +34,6 @@ export type TimePickerProps = Omit<TimePickerStateManagerProps, 'children'> & {
 }
 
 const TimePickerComponent = ({
-  value,
-  initialValue = new Date(),
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  is24HourFormat,
-  precision = defaultTimePickerPrecision,
-  minuteIncrement = defaultTimePickerMinuteIncrement,
-  secondIncrement = defaultTimePickerSecondIncrement,
-  millisecondIncrement = defaultTimePickerMillisecondIncrement,
   layoutRef,
   layoutProps,
   hourColumnRef,
@@ -66,25 +46,11 @@ const TimePickerComponent = ({
   millisecondColumnProps,
   periodRef,
   periodProps,
+  ...props
 }: TimePickerProps) => {
 
   return (
-    <TimePickerStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      is24HourFormat={is24HourFormat}
-      precision={precision}
-      minuteIncrement={minuteIncrement}
-      secondIncrement={secondIncrement}
-      millisecondIncrement={millisecondIncrement}
-    >
+    <TimePickerStateManager {...props}>
       <TimePickerLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}
@@ -127,4 +93,5 @@ export const TimePicker = Object.assign(TimePickerComponent, {
   Context: TimePickerContext,
   Provider: TimePickerContext.Provider,
   Consumer: TimePickerContext.Consumer,
+  useContext: useTimePickerContext
 })

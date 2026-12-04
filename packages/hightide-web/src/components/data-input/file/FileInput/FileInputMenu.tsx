@@ -6,11 +6,12 @@ import { Modal } from '../../../layout/Modal/Modal'
 import { Button } from '../../../interaction/Button'
 import { Icon } from '../../../visualization/Icon'
 import { IconButton } from '../../../interaction/IconButton'
-import { useFileInputContext } from './FileInputContext'
+import { useFileInputController } from './FileInputContext'
 import {
   createFileInputItemsFromFileList,
   formatFileInputAccept,
-  isFileDataTransfer
+  isFileDataTransfer,
+  resolveFileInputMaxFiles
 } from './fileInputItem'
 
 export type FileInputMenuProps = Omit<ComponentPropsWithoutRef<'div'>, 'title'> & {
@@ -23,27 +24,29 @@ export const FileInputMenu = ({
   ...props
 }: FileInputMenuProps) => {
   const translation = useHightideTranslation()
-  const context = useFileInputContext()
-  const canEdit = !context.isDisabled && !context.isReadOnly
-  const allowedFileTypes = formatFileInputAccept(context.accept)
+  const { state, events, constraints } = useFileInputController()
+  const canEdit = constraints.interactionMode === 'editable'
+  const maxFileCount = resolveFileInputMaxFiles(constraints.maxFiles)
+  const canAddFiles = state.value.length < maxFileCount
+  const allowedFileTypes = formatFileInputAccept(constraints.accept)
 
   return (
     <Modal
-      isOpen={context.isOpen && (context.maxFiles ?? 1) > 1}
-      onIsOpenChange={(isOpen) => {
-        if (!isOpen) context.setIsOpen(false)
+      isOpen={state.isOpen && maxFileCount > 1}
+      onIsOpenChange={(open) => {
+        if (!open) events.setIsOpen(false)
       }}
       titleElement={translation('selectFiles')}
       description={translation('dropFilesHere')}
       panelProps={{
         ...props,
         'className': clsx('file-input-menu', className),
-        'data-file-drag': context.isDragging ? '' : undefined,
-        'data-drag-over': context.isDragOver ? '' : undefined,
+        'data-file-drag': state.isDragging ? '' : undefined,
+        'data-drag-over': state.isDragOver ? '' : undefined,
         'onDragEnter': (event) => {
           event.preventDefault()
-          if (canEdit && context.canAddFiles && isFileDataTransfer(event.dataTransfer)) {
-            context.setIsDragOver(true)
+          if (canEdit && canAddFiles && isFileDataTransfer(event.dataTransfer)) {
+            events.setIsDragOver(true)
           }
           props.onDragEnter?.(event)
         },
@@ -58,25 +61,25 @@ export const FileInputMenu = ({
             props.onDragLeave?.(event)
             return
           }
-          context.setIsDragOver(false)
+          events.setIsDragOver(false)
           props.onDragLeave?.(event)
         },
         'onDrop': (event) => {
           event.preventDefault()
-          context.setIsDragOver(false)
-          context.setIsDragging(false)
-          if (canEdit && context.canAddFiles) {
-            context.addFiles(createFileInputItemsFromFileList(event.dataTransfer.files))
+          events.setIsDragOver(false)
+          events.setIsDragging(false)
+          if (canEdit && canAddFiles) {
+            events.addFiles(createFileInputItemsFromFileList(event.dataTransfer.files))
           }
           props.onDrop?.(event)
         },
       }}
     >
-      {(context.maxFiles != null || allowedFileTypes != null) && (
+      {(constraints.maxFiles != null || allowedFileTypes != null) && (
         <div className="file-input-menu-meta">
-          {context.maxFiles != null && (
+          {constraints.maxFiles != null && (
             <span className="file-input-menu-meta-text">
-              {translation('maximumNumberOfFiles', { count: context.maxFiles })}
+              {translation('maximumNumberOfFiles', { count: constraints.maxFiles })}
             </span>
           )}
           {allowedFileTypes != null && (
@@ -87,7 +90,7 @@ export const FileInputMenu = ({
         </div>
       )}
       <div className="file-input-menu-list">
-        {context.files.map((file) => (
+        {state.value.map((file) => (
           <div key={file.id} className="file-input-menu-row">
             <Icon icon={FileText} aria-hidden={true} />
             <span className="file-input-menu-title">{file.name}</span>
@@ -97,7 +100,7 @@ export const FileInputMenu = ({
                 size="sm"
                 color="negative"
                 variant="foreground"
-                onClick={() => context.removeFile(file.id)}
+                onClick={() => events.removeFile(file.id)}
                 icon={X}
               />
             )}
@@ -108,8 +111,8 @@ export const FileInputMenu = ({
         <Button
           color="primary"
           variant="tonal"
-          disabled={!context.canAddFiles}
-          onClick={() => context.requestAddFiles()}
+          disabled={!canAddFiles}
+          onClick={() => events.requestAddFiles()}
           leading={Plus}
         >
           {translation('addFile')}

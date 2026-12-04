@@ -1,24 +1,22 @@
 import { createContext, useContext } from 'react'
-import type {
-  DOMInputConfig,
-  DOMInputContextValue
-} from '../../../data-input/domInput'
 import type { FilterOperatorTags } from '../../filter-operator'
 import type { FilterTagOption } from '../filter-tag'
-import type { FilterEvent, FilterState } from '../filter-value'
+import type { FilterController } from '../filter-value'
 
 export type { FilterTagOption }
 
-export interface MultiTagsFilterConfig extends DOMInputConfig {
-  tags: ReadonlyArray<FilterTagOption>,
-  operatorOverrides?: FilterOperatorTags[],
+export interface MultiTagsFilterController extends FilterController<FilterOperatorTags> {
+  config: FilterController<FilterOperatorTags>['config'] & {
+    tags: ReadonlyArray<FilterTagOption>,
+  },
 }
 
-export type MultiTagsFilterContextValue = DOMInputContextValue<FilterState<FilterOperatorTags>, FilterEvent<FilterOperatorTags>, MultiTagsFilterConfig>
+export type MultiTagsFilterContextValue = MultiTagsFilterController
+export type MultiTagsFilterConfig = MultiTagsFilterController['config']
 
-export const MultiTagsFilterContext = createContext<MultiTagsFilterContextValue | null>(null)
+export const MultiTagsFilterContext = createContext<MultiTagsFilterController | null>(null)
 
-export function useMultiTagsFilterContext(): MultiTagsFilterContextValue {
+export function useMultiTagsFilterContext(): MultiTagsFilterController {
   const context = useContext(MultiTagsFilterContext)
   if (!context) throw new Error('useMultiTagsFilterContext must be used inside a MultiTagsFilter.StateManager')
   return context

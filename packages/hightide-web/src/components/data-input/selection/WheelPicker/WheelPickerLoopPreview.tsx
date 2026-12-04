@@ -2,7 +2,8 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { forwardRef, useMemo } from 'react'
 import clsx from 'clsx'
 
-import { useWheelPickerContext, WheelPickerContext, type WheelPickerContextValue } from './WheelPickerContext'
+import type { WheelPickerController } from './WheelPickerController'
+import { useWheelPickerContext, WheelPickerContext } from './WheelPickerContext'
 
 export type WheelPickerLoopPreviewProps = HTMLAttributes<HTMLDivElement> & {
   placement?: 'start' | 'end',
@@ -16,9 +17,12 @@ export const WheelPickerLoopPreview = forwardRef(function WheelPickerLoopPreview
   ...props
 }: WheelPickerLoopPreviewProps, forwardedRef: Ref<HTMLDivElement>) {
   const context = useWheelPickerContext<unknown>()
-  const previewContext = useMemo<WheelPickerContextValue<unknown>>(() => ({
+  const previewContext = useMemo<WheelPickerController<unknown>>(() => ({
     ...context,
-    isPreview: true,
+    config: {
+      ...context.config,
+      isPreview: true,
+    },
   }), [context])
 
   return (

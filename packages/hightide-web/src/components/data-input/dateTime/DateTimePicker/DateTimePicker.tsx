@@ -1,5 +1,5 @@
-import type { ComponentRef, Ref } from 'react'
-import type { DateTimeFormat, DateTimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import { type ComponentRef, type Ref } from 'react'
+import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import type { CalendarDatePickerLayout, CalendarDatePickerLayoutProps, CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
@@ -8,7 +8,7 @@ import type {
   TimePickerSecondIncrement
 } from '../TimePicker'
 import type { TimeWheelPickerLayout, TimeWheelPickerLayoutProps } from '../TimeWheelPicker'
-import { DateTimePickerContext } from './DateTimePickerContext'
+import { DateTimePickerContext, useDateTimePickerContext } from './DateTimePickerContext'
 import { DateTimePickerCalendar } from './DateTimePickerCalendar'
 import { DateTimePickerContent } from './DateTimePickerContent'
 import { DateTimePickerLayout, type DateTimePickerLayoutProps } from './DateTimePickerLayout'
@@ -25,7 +25,8 @@ export type DateTimePickerProps = Omit<DateTimePickerStateManagerProps, 'childre
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
   initialDisplay?: CalendarDisplayMode,
   layoutRef?: Ref<ComponentRef<typeof DateTimePickerLayout>>,
   layoutProps?: DateTimePickerLayoutProps,
@@ -36,57 +37,17 @@ export type DateTimePickerProps = Omit<DateTimePickerStateManagerProps, 'childre
 }
 
 const DateTimePickerComponent = ({
-  value,
-  initialValue = new Date(),
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  mode,
-  start,
-  end,
-  weekStart,
-  markToday,
-  is24HourFormat,
-  minuteIncrement,
-  secondIncrement,
-  millisecondIncrement,
-  precision,
-  initialDisplay,
   layoutRef,
   layoutProps,
   calendarRef,
   calendarProps,
   timeRef,
   timeProps,
+  ...props
 }: DateTimePickerProps) => {
 
   return (
-    <DateTimePickerStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      mode={mode}
-      start={start}
-      end={end}
-      weekStart={weekStart}
-      markToday={markToday}
-      is24HourFormat={is24HourFormat}
-      minuteIncrement={minuteIncrement}
-      secondIncrement={secondIncrement}
-      millisecondIncrement={millisecondIncrement}
-      precision={precision}
-      initialDisplay={initialDisplay}
-    >
+    <DateTimePickerStateManager {...props}>
       <DateTimePickerLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}
@@ -111,4 +72,5 @@ export const DateTimePicker = Object.assign(DateTimePickerComponent, {
   Context: DateTimePickerContext,
   Provider: DateTimePickerContext.Provider,
   Consumer: DateTimePickerContext.Consumer,
+  useContext: useDateTimePickerContext
 })

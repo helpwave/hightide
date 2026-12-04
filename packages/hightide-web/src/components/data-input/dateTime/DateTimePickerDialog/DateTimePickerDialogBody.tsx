@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import type { ComponentRef, HTMLAttributes, Ref } from 'react'
-import { forwardRef, useMemo } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
+import { forwardRef } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { DateWheelPicker, type DateWheelPickerLayoutProps } from '../DateWheelPicker'
 import { TimeWheelPicker, type TimeWheelPickerLayoutProps } from '../TimeWheelPicker'
@@ -21,22 +20,10 @@ export const DateTimePickerDialogBody = forwardRef<HTMLDivElement, DateTimePicke
   timeWheelPickerProps,
   ...props
 }, forwardedRef) {
-  const { state, dispatch, config } = useDateTimePickerDialogContext()
+  const { state, events, config, constraints } = useDateTimePickerDialogContext()
   const { isSplit, pairRef } = useDateTimePickerDialogChrome()
   const isDateShown = config.mode !== 'time' && (!isSplit || state.step === 'date')
   const isTimeShown = config.mode !== 'date' && (!isSplit || state.step === 'time')
-  const onStateChange = (next: { value: Date }) => {
-    dispatch({ type: 'pick', value: next.value })
-  }
-  const pickerState = useMemo(() => ({ value: state.pickerValue }), [state.pickerValue])
-  const datePicker = useControllableStateStore({
-    state: pickerState,
-    onStateChange,
-  })
-  const timePicker = useControllableStateStore({
-    state: pickerState,
-    onStateChange,
-  })
 
   return (
     <div
@@ -46,16 +33,18 @@ export const DateTimePickerDialogBody = forwardRef<HTMLDivElement, DateTimePicke
     >
       {isDateShown && (
         <DateWheelPicker.StateManager
-          state={datePicker.store}
-          onStateChange={datePicker.onStateChange}
+          value={state.pickerValue}
+          onValueChange={(next: Date) => {
+            events.pick(next)
+          }}
+          interactionMode={constraints.interactionMode}
           isInvalid={config.isInvalid}
-          isDisabled={config.isDisabled}
-          isReadOnly={config.isReadOnly}
           isRequired={config.isRequired}
           start={config.start}
           end={config.end}
           isLooping={config.isLooping}
           loopingBehaviour={config.loopingBehaviour}
+          dayPrecision={constraints.dayPrecision}
         >
           <DateWheelPicker.Layout
             {...dateWheelPickerProps}
@@ -69,11 +58,12 @@ export const DateTimePickerDialogBody = forwardRef<HTMLDivElement, DateTimePicke
       )}
       {isTimeShown && (
         <TimeWheelPicker.StateManager
-          state={timePicker.store}
-          onStateChange={timePicker.onStateChange}
+          value={state.pickerValue}
+          onValueChange={(next: Date) => {
+            events.pick(next)
+          }}
+          interactionMode={constraints.interactionMode}
           isInvalid={config.isInvalid}
-          isDisabled={config.isDisabled}
-          isReadOnly={config.isReadOnly}
           isRequired={config.isRequired}
           isLooping={config.isLooping}
           loopingBehaviour={config.loopingBehaviour}
@@ -81,7 +71,7 @@ export const DateTimePickerDialogBody = forwardRef<HTMLDivElement, DateTimePicke
           minuteIncrement={config.minuteIncrement}
           secondIncrement={config.secondIncrement}
           millisecondIncrement={config.millisecondIncrement}
-          precision={config.precision}
+          timePrecision={constraints.timePrecision}
         >
           <TimeWheelPicker.Layout
             {...timeWheelPickerProps}

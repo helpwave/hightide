@@ -13,10 +13,11 @@ export const TimeWheelPickerSeparator = forwardRef<HTMLSpanElement, TimeWheelPic
   unit,
   ...props
 }, forwardedRef) {
-  const { config } = useTimeWheelPickerContext()
-  const hasSeconds = config.precision === 'second' || config.precision === 'millisecond'
-  const hasMilliseconds = config.precision === 'millisecond'
-  if ((unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
+  const { constraints } = useTimeWheelPickerContext()
+  const hasMinutes = constraints.timePrecision !== 'hour'
+  const hasSeconds = constraints.timePrecision === 'second' || constraints.timePrecision === 'millisecond'
+  const hasMilliseconds = constraints.timePrecision === 'millisecond'
+  if ((!unit && !hasMinutes) || (unit === 'second' && !hasSeconds) || (unit === 'millisecond' && !hasMilliseconds)) {
     return null
   }
 

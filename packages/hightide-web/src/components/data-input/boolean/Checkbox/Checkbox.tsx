@@ -1,6 +1,6 @@
-import type { ComponentRef, Ref } from 'react'
+import { type ComponentRef, type Ref } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { CheckboxContext } from './CheckboxContext'
+import { CheckboxContext, useCheckboxContext } from './CheckboxContext'
 import { CheckboxIcon, type CheckboxIconProps } from './CheckboxIcon'
 import { CheckboxStateManager, type CheckboxStateManagerProps } from './CheckboxStateManager'
 import { CheckboxTrigger, type CheckboxTriggerProps } from './CheckboxTrigger'
@@ -48,4 +48,5 @@ export const Checkbox = Object.assign(CheckboxComponent, {
   Context: CheckboxContext,
   Provider: CheckboxContext.Provider,
   Consumer: CheckboxContext.Consumer,
+  useContext: useCheckboxContext
 })

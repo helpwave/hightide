@@ -1,14 +1,16 @@
-import type { ComponentRef, ReactNode, Ref } from 'react'
-import type { DateTimeFormat, DateTimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import { type ComponentRef, type ReactNode, type Ref } from 'react'
+import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import type { DateWheelPickerLayout, DateWheelPickerLayoutProps } from '../DateWheelPicker'
-import type { TimeWheelPickerLayout, TimeWheelPickerLayoutProps, WheelLoopingBehaviour } from '../TimeWheelPicker'
+import type { DateWheelPickerLayoutProps } from '../DateWheelPicker'
+import type { DateWheelPickerLayout } from '../DateWheelPicker/DateWheelPickerLayout'
+import type { TimeWheelPickerLayoutProps, WheelLoopingBehaviour } from '../TimeWheelPicker'
+import type { TimeWheelPickerLayout } from '../TimeWheelPicker/TimeWheelPickerLayout'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from '../TimePicker'
-import { DateTimePickerDialogContext } from './DateTimePickerDialogContext'
+import { DateTimePickerDialogContext, useDateTimePickerDialogContext } from './DateTimePickerDialogContext'
 import { DateTimePickerDialogActions, type DateTimePickerDialogActionsProps } from './DateTimePickerDialogActions'
 import { DateTimePickerDialogBody, type DateTimePickerDialogBodyProps } from './DateTimePickerDialogBody'
 import { DateTimePickerDialogHeader, type DateTimePickerDialogHeaderProps } from './DateTimePickerDialogHeader'
@@ -28,7 +30,8 @@ export type DateTimePickerDialogProps = Omit<DateTimePickerDialogStateManagerPro
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
   label?: ReactNode,
   labelId?: string,
   layoutRef?: Ref<ComponentRef<typeof DateTimePickerDialogLayout>>,
@@ -46,30 +49,6 @@ export type DateTimePickerDialogProps = Omit<DateTimePickerDialogStateManagerPro
 }
 
 const DateTimePickerDialogComponent = ({
-  value,
-  initialValue = null,
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  allowRemove,
-  mode,
-  start,
-  end,
-  weekStart,
-  markToday,
-  isLooping,
-  loopingBehaviour,
-  is24HourFormat,
-  minuteIncrement,
-  secondIncrement,
-  millisecondIncrement,
-  precision,
-  label,
-  labelId,
   layoutRef,
   layoutProps,
   headerRef,
@@ -82,34 +61,10 @@ const DateTimePickerDialogComponent = ({
   dateWheelPickerProps,
   timeWheelPickerRef,
   timeWheelPickerProps,
+  ...props
 }: DateTimePickerDialogProps) => {
   return (
-    <DateTimePickerDialogStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      mode={mode}
-      allowRemove={allowRemove}
-      label={label}
-      labelId={labelId}
-      start={start}
-      end={end}
-      weekStart={weekStart}
-      markToday={markToday}
-      isLooping={isLooping}
-      loopingBehaviour={loopingBehaviour}
-      is24HourFormat={is24HourFormat}
-      minuteIncrement={minuteIncrement}
-      secondIncrement={secondIncrement}
-      millisecondIncrement={millisecondIncrement}
-      precision={precision}
-    >
+    <DateTimePickerDialogStateManager {...props}>
       <DateTimePickerDialogLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}
@@ -144,4 +99,5 @@ export const DateTimePickerDialog = Object.assign(DateTimePickerDialogComponent,
   Context: DateTimePickerDialogContext,
   Provider: DateTimePickerDialogContext.Provider,
   Consumer: DateTimePickerDialogContext.Consumer,
+  useContext: useDateTimePickerDialogContext
 })

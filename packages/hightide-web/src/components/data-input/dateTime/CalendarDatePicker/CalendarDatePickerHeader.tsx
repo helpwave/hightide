@@ -20,9 +20,10 @@ export const CalendarDatePickerHeader = forwardRef<HTMLDivElement, CalendarDateP
   ...props
 }, forwardedRef) {
   const translation = useHightideTranslation()
-  const { state, dispatch, config } = useCalendarDatePickerContext()
+  const { state, events, config, constraints } = useCalendarDatePickerContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isEditable = constraints.interactionMode === 'editable'
   const isDayMode = state.displayMode === 'day'
-  const isLocked = config.isDisabled || config.isReadOnly
   const previousMonth = DateUtils.subtractDuration(state.displayedMonth, { months: 1 })
   const nextMonth = DateUtils.addDuration(state.displayedMonth, { months: 1 })
   const dayLabel = String(state.value.getDate())
@@ -40,14 +41,14 @@ export const CalendarDatePickerHeader = forwardRef<HTMLDivElement, CalendarDateP
           activeId={state.displayMode}
           onActiveIdChange={(id) => {
             if (id === 'day' || id === 'yearMonth' || id === 'time') {
-              dispatch({ type: 'setDisplayMode', displayMode: id })
+              events.setDisplayMode(id)
             }
           }}
         >
           <TabSwitcher.TabList />
-          <TabSwitcher.TabPanel id="day" label={dayLabel} disabled={isLocked} />
-          <TabSwitcher.TabPanel id="yearMonth" label={monthYearLabel} disabled={isLocked} />
-          {hasTime && <TabSwitcher.TabPanel id="time" label={timeLabel ?? ''} disabled={isLocked} />}
+          <TabSwitcher.TabPanel id="day" label={dayLabel} disabled={isDisabled} />
+          <TabSwitcher.TabPanel id="yearMonth" label={monthYearLabel} disabled={isDisabled} />
+          {hasTime && <TabSwitcher.TabPanel id="time" label={timeLabel ?? ''} disabled={isDisabled} />}
         </TabSwitcher>
       </div>
       <div className="flex-row-2 justify-end">
@@ -55,22 +56,22 @@ export const CalendarDatePickerHeader = forwardRef<HTMLDivElement, CalendarDateP
           tooltip={translation('time.today')}
           size="sm"
           variant="tonal"
-          disabled={!isDayMode || isLocked}
-          onClick={() => dispatch({ type: 'today' })}
+          disabled={!isDayMode || !isEditable}
+          onClick={() => events.today()}
           icon={Calendar}
         />
         <IconButton
           tooltip={translation('time.previousMonth')}
           size="sm"
-          disabled={!isDayMode || isLocked || !DateUtils.between(previousMonth, config.start, config.end)}
-          onClick={() => dispatch({ type: 'shiftMonth', direction: -1 })}
+          disabled={!isDayMode || isDisabled || !DateUtils.between(previousMonth, constraints.start, constraints.end)}
+          onClick={() => events.shiftMonth(-1)}
           icon={ArrowUp}
         />
         <IconButton
           tooltip={translation('time.nextMonth')}
           size="sm"
-          disabled={!isDayMode || isLocked || !DateUtils.between(nextMonth, config.start, config.end)}
-          onClick={() => dispatch({ type: 'shiftMonth', direction: 1 })}
+          disabled={!isDayMode || isDisabled || !DateUtils.between(nextMonth, constraints.start, constraints.end)}
+          onClick={() => events.shiftMonth(1)}
           icon={ArrowDown}
         />
       </div>

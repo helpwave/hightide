@@ -18,7 +18,9 @@ export const NumberStepperInputStepButton = forwardRef<HTMLButtonElement, Number
   ...props
 }, forwardedRef) {
   const translation = useHightideTranslation()
-  const { config, startScroll, stopScroll } = useNumberStepperInputContext()
+  const { events, constraints } = useNumberStepperInputContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
   const isIncrement = direction === 1
 
   return (
@@ -29,7 +31,7 @@ export const NumberStepperInputStepButton = forwardRef<HTMLButtonElement, Number
       size="sm"
       color="neutral"
       variant="tonal"
-      disabled={config.isDisabled || config.isReadOnly}
+      disabled={isDisabled || isReadOnly}
       tooltip={translation(isIncrement ? 'increaseValue' : 'decreaseValue')}
       tooltipProps={{
         alignment: isIncrement && layout === 'col' ? 'top' : 'bottom',
@@ -37,10 +39,10 @@ export const NumberStepperInputStepButton = forwardRef<HTMLButtonElement, Number
       }}
       data-layout={layout === 'col' ? 'col' : 'row'}
       icon={isIncrement ? Plus : Minus}
-      onPointerDown={() => startScroll('button', direction)}
-      onPointerUp={() => stopScroll('button', direction)}
-      onPointerLeave={() => stopScroll('button', direction)}
-      onPointerCancel={() => stopScroll('button', direction)}
+      onPointerDown={() => events.startScroll('button', direction)}
+      onPointerUp={() => events.stopScroll('button', direction)}
+      onPointerLeave={() => events.stopScroll('button', direction)}
+      onPointerCancel={() => events.stopScroll('button', direction)}
       className={clsx('number-stepper-input-button', props.className)}
     />
   )

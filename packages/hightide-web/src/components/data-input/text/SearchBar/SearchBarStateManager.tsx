@@ -1,7 +1,8 @@
-import { useCallback, useMemo } from 'react'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager, useStableEvent } from '@helpwave/hightide-utils/hooks'
-import { SearchBarContext, type SearchBarContextValue } from './SearchBarContext'
+import { SearchBarContext } from './SearchBarContext'
+import type { SearchBarController } from './SearchBarController'
 import { searchBarStateTransition, type SearchBarEvent, type SearchBarState } from './SearchBarState'
 
 export type SearchBarStateManagerProps = DOMInputStateManagerProps<SearchBarState, SearchBarEvent> & {
@@ -9,49 +10,70 @@ export type SearchBarStateManagerProps = DOMInputStateManagerProps<SearchBarStat
 }
 
 export function SearchBarStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
   onSearch,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   children,
 }: SearchBarStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
-    onValueChange,
-    initialState: { value: initialValue ?? value ?? '' },
-    transition: searchBarStateTransition,
-    onStateChange,
-    onStateEvent,
-  })
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
   const onSearchStable = useStableEvent(onSearch)
-  const dispatch = useCallback((event: SearchBarEvent) => {
-    machine.dispatch(event)
-    if (event.type === 'commit') {
-      onSearchStable(event.value)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? '',
+    onValueChange,
+  })
+
+  const state = useMemo<SearchBarController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
     }
-  }, [machine, onSearchStable])
-  const config = useMemo(() => ({
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<SearchBarController['constraints']>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<SearchBarController['config']>(() => ({
+    inputId: id ?? generatedId,
     isInvalid,
-    isDisabled,
-    isReadOnly,
     isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
-  const contextValue = useMemo<SearchBarContextValue>(() => ({
-    state: machine.state,
-    dispatch,
+  }), [generatedId, id, isInvalid, isRequired])
+
+  const events = useMemo(() => {
+    const run = (event: SearchBarEvent) => {
+      const nextState = searchBarStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next) => {
+        run({ type: 'changeValue', value: next })
+      },
+      interactionEnd: onInteractionEndStable,
+      search: onSearchStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable, onSearchStable])
+
+  const contextValue = useMemo<SearchBarController>(() => ({
+    state,
     config,
-    onSearch: onSearchStable,
-  }), [config, dispatch, machine.state, onSearchStable])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <SearchBarContext.Provider value={contextValue}>

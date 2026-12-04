@@ -1,17 +1,11 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputContextValue } from '../../domInput'
-import type { CheckboxEvent, CheckboxState } from './CheckboxState'
+import type { CheckboxController } from './CheckboxController'
 
-export type CheckboxSize = 'sm' | 'md' | 'lg' | null
+export type { CheckboxSize } from './CheckboxController'
 
-export type CheckboxContextValue = DOMInputContextValue<CheckboxState, CheckboxEvent> & {
-  size: CheckboxSize,
-  isIndeterminate: boolean,
-}
+export const CheckboxContext = createContext<CheckboxController | null>(null)
 
-export const CheckboxContext = createContext<CheckboxContextValue | null>(null)
-
-export function useCheckboxContext(): CheckboxContextValue {
+export function useCheckboxContext(): CheckboxController {
   const context = useContext(CheckboxContext)
   if (!context) throw new Error('useCheckboxContext must be used inside a Checkbox.StateManager')
   return context

@@ -1,9 +1,8 @@
 import clsx from 'clsx'
 import type { ComponentRef, ReactNode, Ref } from 'react'
-import { useMemo } from 'react'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { CalendarDayPicker, type CalendarDayPickerLayoutProps } from '../CalendarDayPicker'
+import { calendarDayPickerStateTransition, type CalendarDayPickerState } from '../CalendarDayPicker/CalendarDayPickerState'
 import { YearMonthPicker, type YearMonthPickerLayoutProps } from '../YearMonthPicker'
 import { useCalendarDatePickerContext } from './CalendarDatePickerContext'
 
@@ -22,24 +21,7 @@ export function CalendarDatePickerBody({
   calendarDayPickerRef,
   calendarDayPickerProps,
 }: CalendarDatePickerBodyProps) {
-  const { state, dispatch, config } = useCalendarDatePickerContext()
-  const yearMonthState = useMemo(() => ({ value: state.value }), [state.value])
-  const dayState = useMemo(() => ({
-    value: state.value,
-    displayedMonth: state.displayedMonth,
-  }), [state.displayedMonth, state.value])
-  const yearMonth = useControllableStateStore({
-    state: yearMonthState,
-    onStateChange: (next) => dispatch({ type: 'pickYearMonth', value: next.value }),
-  })
-  const day = useControllableStateStore({
-    state: dayState,
-    onStateChange: (next) => dispatch({
-      type: 'setDayState',
-      value: next.value,
-      displayedMonth: next.displayedMonth,
-    }),
-  })
+  const { state, events, config, constraints } = useCalendarDatePickerContext()
   const isYearMonthShown = state.displayMode === 'yearMonth'
   const isDayShown = state.displayMode === 'day'
   const isTimeShown = state.displayMode === 'time'
@@ -47,14 +29,15 @@ export function CalendarDatePickerBody({
   return (
     <>
       <YearMonthPicker.StateManager
-        state={yearMonth.store}
-        onStateChange={yearMonth.onStateChange}
+        value={state.value}
+        onValueChange={(next: Date) => {
+          events.pickYearMonth(next)
+        }}
+        interactionMode={constraints.interactionMode}
         isInvalid={config.isInvalid}
-        isDisabled={config.isDisabled}
-        isReadOnly={config.isReadOnly}
         isRequired={config.isRequired}
-        start={config.start}
-        end={config.end}
+        start={constraints.start}
+        end={constraints.end}
       >
         <YearMonthPicker.Layout
           {...yearMonthPickerProps}
@@ -75,16 +58,33 @@ export function CalendarDatePickerBody({
         {time}
       </div>
       <CalendarDayPicker.StateManager
-        state={day.store}
-        onStateChange={day.onStateChange}
+        value={state.value}
+        displayedMonth={state.displayedMonth}
+        interactionMode={constraints.interactionMode}
         isInvalid={config.isInvalid}
-        isDisabled={config.isDisabled}
-        isReadOnly={config.isReadOnly}
         isRequired={config.isRequired}
-        start={config.start}
-        end={config.end}
+        start={constraints.start}
+        end={constraints.end}
         weekStart={config.weekStart}
         markToday={config.markToday}
+        onEvent={(event) => {
+          const currentDayState: CalendarDayPickerState = {
+            value: state.value,
+            displayedMonth: state.displayedMonth,
+          }
+          const nextDayState = calendarDayPickerStateTransition(currentDayState, {
+            interactionMode: constraints.interactionMode,
+            start: constraints.start,
+            end: constraints.end,
+          }, event)
+          if (nextDayState.value !== currentDayState.value) {
+            events.setDayState(nextDayState.value, nextDayState.displayedMonth)
+            return
+          }
+          if (nextDayState.displayedMonth !== currentDayState.displayedMonth) {
+            events.setDisplayedMonth(nextDayState.displayedMonth)
+          }
+        }}
       >
         <CalendarDayPicker.Layout
           {...calendarDayPickerProps}

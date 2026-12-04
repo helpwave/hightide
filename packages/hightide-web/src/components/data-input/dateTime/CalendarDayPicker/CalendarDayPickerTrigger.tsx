@@ -26,7 +26,7 @@ export function CalendarDayPickerTrigger({
   selectedRef,
   onKeyDown,
 }: CalendarDayPickerTriggerProps) {
-  const { dispatch } = useCalendarDayPickerContext()
+  const { events } = useCalendarDayPickerContext()
 
   return (
     <div
@@ -34,7 +34,7 @@ export function CalendarDayPickerTrigger({
       className="calendar-day-picker-body-item"
       onClick={() => {
         if (isDayValid) {
-          dispatch({ type: 'selectDay', date })
+          events.selectDay(date)
         }
       }}
       onKeyDown={onKeyDown}

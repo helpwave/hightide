@@ -2,18 +2,17 @@ import { WheelPicker } from '../../selection/WheelPicker'
 import { useDateWheelPickerContext } from './DateWheelPickerContext'
 
 export function DateWheelPickerYearWheel() {
-  const { state, dispatch, config } = useDateWheelPickerContext()
-  const isLocked = config.isDisabled || config.isReadOnly
+  const { state, events, config, constraints } = useDateWheelPickerContext()
+  const isLocked = constraints.interactionMode !== 'editable'
 
   return (
     <WheelPicker
       value={state.value.getFullYear()}
       isLooping={config.isLooping}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
-      onValueChange={(year) => {
+      interactionMode={constraints.interactionMode}
+      onValueChange={(year: number | null) => {
         if (!isLocked && year !== null) {
-          dispatch({ type: 'setYear', year })
+          events.setYear(year)
         }
       }}
       options={config.years.map((year) => ({

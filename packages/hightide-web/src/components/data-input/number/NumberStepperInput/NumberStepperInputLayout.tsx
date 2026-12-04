@@ -15,7 +15,9 @@ export const NumberStepperInputLayout = forwardRef<HTMLDivElement, NumberStepper
   children,
   ...props
 }, forwardedRef) {
-  const { config } = useNumberStepperInputContext()
+  const { constraints } = useNumberStepperInputContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
   const [decrement, field, increment] = Children.toArray(children)
   const ordered: ReactNode[] = layout === 'col'
     ? [increment, field, decrement]
@@ -26,8 +28,8 @@ export const NumberStepperInputLayout = forwardRef<HTMLDivElement, NumberStepper
       {...props}
       ref={forwardedRef}
       data-layout={layout}
-      data-disabled={PropsUtil.dataAttributes.bool(config.isDisabled)}
-      data-readonly={PropsUtil.dataAttributes.bool(config.isReadOnly)}
+      data-disabled={PropsUtil.dataAttributes.bool(isDisabled)}
+      data-readonly={PropsUtil.dataAttributes.bool(isReadOnly)}
       className={clsx('number-stepper-input', props.className)}
     >
       {ordered}

@@ -19,7 +19,7 @@ export const singleSelectProperty: Story = {
     name: 'Fruits',
     isRequired: false,
     value: '',
-    isReadOnly: false,
+    interactionMode: 'editable',
     options: options.map(option => ({
       value: option,
       label: option,

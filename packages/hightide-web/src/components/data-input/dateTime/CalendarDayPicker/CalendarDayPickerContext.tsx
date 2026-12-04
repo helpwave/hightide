@@ -1,21 +1,9 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
-import type { Weekday } from '@helpwave/hightide-utils/utils'
-import type { CalendarDayPickerEvent, CalendarDayPickerState } from './CalendarDayPickerState'
+import type { CalendarDayPickerController } from './CalendarDayPickerController'
 
-export interface CalendarDayPickerContextConfig extends DOMInputConfig {
-  start?: Date,
-  end?: Date,
-  weekStart: Weekday,
-  markToday: boolean,
-  locale: string,
-}
+export const CalendarDayPickerContext = createContext<CalendarDayPickerController | null>(null)
 
-export type CalendarDayPickerContextValue = DOMInputContextValue<CalendarDayPickerState, CalendarDayPickerEvent, CalendarDayPickerContextConfig>
-
-export const CalendarDayPickerContext = createContext<CalendarDayPickerContextValue | null>(null)
-
-export function useCalendarDayPickerContext(): CalendarDayPickerContextValue {
+export function useCalendarDayPickerContext(): CalendarDayPickerController {
   const context = useContext(CalendarDayPickerContext)
   if (!context) throw new Error('useCalendarDayPickerContext must be used inside a CalendarDayPicker.StateManager')
   return context

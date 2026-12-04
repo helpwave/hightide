@@ -1,6 +1,6 @@
-import type { ComponentRef, Ref } from 'react'
+import { type ComponentRef, type Ref } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { YearMonthPickerContext } from './YearMonthPickerContext'
+import { useYearMonthPickerContext, YearMonthPickerContext } from './YearMonthPickerContext'
 import { YearMonthPickerLayout, type YearMonthPickerLayoutProps } from './YearMonthPickerLayout'
 import { YearMonthPickerMonthWheel } from './YearMonthPickerMonthWheel'
 import { YearMonthPickerYearWheel } from './YearMonthPickerYearWheel'
@@ -14,35 +14,13 @@ export type YearMonthPickerProps = Omit<YearMonthPickerStateManagerProps, 'child
 }
 
 const YearMonthPickerComponent = ({
-  value,
-  initialValue = new Date(),
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  start,
-  end,
   layoutRef,
   layoutProps,
+  ...props
 }: YearMonthPickerProps) => {
 
   return (
-    <YearMonthPickerStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      start={start}
-      end={end}
-    >
+    <YearMonthPickerStateManager {...props}>
       <YearMonthPickerLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}
@@ -62,4 +40,5 @@ export const YearMonthPicker = Object.assign(YearMonthPickerComponent, {
   Context: YearMonthPickerContext,
   Provider: YearMonthPickerContext.Provider,
   Consumer: YearMonthPickerContext.Consumer,
+  useContext: useYearMonthPickerContext
 })

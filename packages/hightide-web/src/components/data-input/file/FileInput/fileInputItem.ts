@@ -142,6 +142,26 @@ export const mergeFileInputItems = (
   return merged
 }
 
+export const fileInputItemMatchesAccept = (
+  item: FileInputItem,
+  accept?: readonly string[]
+): boolean => {
+  const types = normalizeFileInputAccept(accept)
+  if (types.length === 0) {
+    return true
+  }
+  const file = isFileInputFileLike(item.file) ? item.file : undefined
+  const name = (file?.name ?? item.name).toLowerCase()
+  const mime = (file?.type ?? item.mimeType ?? '').toLowerCase()
+  return types.some((type) => {
+    const token = type.toLowerCase()
+    if (token === '*' || token === '*/*') return true
+    if (token.startsWith('.')) return name.endsWith(token)
+    if (token.endsWith('/*')) return mime.startsWith(token.slice(0, token.length - 1))
+    return mime === token
+  })
+}
+
 export const isFileDataTransfer = (
   dataTransfer?: {
     types?: ArrayLike<string> | null,

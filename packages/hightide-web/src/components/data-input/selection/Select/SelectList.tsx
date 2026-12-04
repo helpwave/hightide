@@ -9,7 +9,7 @@ import { ColoringUtils } from '../../../../utils/coloring'
 import { Visibility } from '../../../layout/Visibility'
 import type { SelectionListElementProps } from '../option'
 import { useSelectionListKeyDown } from '../useSelectionListKeyDown'
-import { useSelectContext } from './SelectContext'
+import { useSelectController } from './SelectContext'
 
 export type SelectListElementProps<T> = SelectionListElementProps<T>
 
@@ -25,10 +25,10 @@ function DefaultSelectListElement<T>({
   isHighlighted,
   isVisible,
 }: SelectListElementProps<T>) {
-  const context = useSelectContext<T>()
+  const { state, events, config } = useSelectController<T>()
   const disabled = Boolean(option.disabled)
-  const iconAppearance = context.config.iconAppearance
-  const domId = context.config.ids.listbox + '-' + option.id
+  const iconAppearance = config.iconAppearance
+  const domId = config.ids.listbox + '-' + option.id
 
   return (
     <li
@@ -51,13 +51,13 @@ function DefaultSelectListElement<T>({
       data-disabled={disabled ? '' : undefined}
       data-visible={isVisible ? '' : undefined}
       onClick={() => {
-        if (!disabled) context.toggleSelection(option.id)
+        if (!disabled) events.select(option.id)
       }}
       onMouseEnter={() => {
-        if (!disabled) context.highlightItem(option.id)
+        if (!disabled) events.highlight(option.id)
       }}
     >
-      {iconAppearance === 'left' && context.selectedId !== null && (
+      {iconAppearance === 'left' && state.resolvedSelectedId !== null && (
         <Icon
           icon={CheckIcon}
           size="xs"
@@ -66,7 +66,7 @@ function DefaultSelectListElement<T>({
         />
       )}
       {option.visual?.content ?? option.label}
-      {iconAppearance === 'right' && context.selectedId !== null && (
+      {iconAppearance === 'right' && state.resolvedSelectedId !== null && (
         <Icon
           icon={CheckIcon}
           size="xs"
@@ -91,28 +91,28 @@ const SelectListImpl = forwardRef<HTMLUListElement, SelectListProps<unknown>>(fu
 }: SelectListProps<T>, ref: ForwardedRef<HTMLUListElement>) {
   const translation = useHightideTranslation()
   const innerRef = useRef<HTMLUListElement>(null)
-  const context = useSelectContext<T>()
-  const showSearch = context.search.hasSearch
+  const { state, events, config, constraints } = useSelectController<T>()
+  const showSearch = config.hasSearch
   const listboxAriaLabel = showSearch ? translation('searchResults') : undefined
   const keyHandler = useSelectionListKeyDown({
     isSearchVisible: showSearch,
-    highlightedId: context.highlightedId,
-    highlightNext: context.highlightNext,
-    highlightPrevious: context.highlightPrevious,
-    highlightFirst: context.highlightFirst,
-    highlightLast: context.highlightLast,
-    onConfirm: context.toggleSelection,
-    onTypeahead: context.handleTypeaheadKey,
+    highlightedId: state.highlightedId,
+    highlightNext: events.highlightNext,
+    highlightPrevious: events.highlightPrevious,
+    highlightFirst: events.highlightFirst,
+    highlightLast: events.highlightLast,
+    onConfirm: events.select,
+    onTypeahead: events.typeahead,
     confirmOnSpace: true,
   })
   const Row = listElement ?? DefaultSelectListElement
-  const visibleIds = new Set(context.visibleOptionIds)
+  const visibleIds = new Set(state.visibleOptions.map((option) => option.id))
 
   return (
     <ul
       {...props}
       ref={ReactUtils.assingRefsBuilder([innerRef, ref])}
-      id={context.config.ids.listbox}
+      id={config.ids.listbox}
       onKeyDown={showSearch ? props.onKeyDown : (event) => {
         props.onKeyDown?.(event)
         keyHandler(event)
@@ -124,18 +124,18 @@ const SelectListImpl = forwardRef<HTMLUListElement, SelectListProps<unknown>>(fu
       tabIndex={showSearch ? undefined : 0}
       className={clsx('select-list p-1.5 overflow-auto', props.className)}
     >
-      {context.options.map((option) => {
+      {constraints.options.map((option) => {
         const isVisible = visibleIds.has(option.id)
         if (!isVisible) return null
-        const optionRef = context.optionRefs[option.id]
+        const optionRef = config.optionRefs[option.id]
         if (!optionRef) return null
         return (
           <Row
             key={option.id}
             option={option}
             optionRef={optionRef}
-            isSelected={context.selectedId === option.id}
-            isHighlighted={context.highlightedId === option.id}
+            isSelected={state.resolvedSelectedId === option.id}
+            isHighlighted={state.highlightedId === option.id}
             isVisible={isVisible}
           />
         )
@@ -148,9 +148,9 @@ const SelectListImpl = forwardRef<HTMLUListElement, SelectListProps<unknown>>(fu
           aria-disabled={true}
           aria-live="polite"
           aria-atomic={true}
-          className={clsx('select-list-status', { 'sr-only': context.visibleOptionIds.length > 0 }, statusProps?.className)}
+          className={clsx('select-list-status', { 'sr-only': state.visibleOptions.length > 0 }, statusProps?.className)}
         >
-          {translation('nResultsFound', { count: context.visibleOptionIds.length })}
+          {translation('nResultsFound', { count: state.visibleOptions.length })}
         </li>
       </Visibility>
     </ul>

@@ -1,17 +1,18 @@
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import type { TimePrecision } from '@helpwave/hightide-utils/utils'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from '../TimePicker'
+import type { TimeWheelPickerController, WheelLoopingBehaviour } from './TimeWheelPickerController'
 
-export type WheelLoopingBehaviour = 'ignore' | 'update'
+export type { WheelLoopingBehaviour } from './TimeWheelPickerController'
 
-export type TimeWheelPickerState = {
-  value: Date,
-}
+export type TimeWheelPickerState = TimeWheelPickerController['state']
+export type TimeWheelPickerConstraints = TimeWheelPickerController['constraints']
 
 export type TimeWheelPickerEvent =
+  | { type: 'changeValue', value: Date }
   | { type: 'setHour', hour: number }
   | { type: 'loopHour', direction: 1 | -1 }
   | { type: 'setMinute', minute: number }
@@ -22,12 +23,7 @@ export type TimeWheelPickerEvent =
   | { type: 'loopMillisecond', direction: 1 | -1 }
   | { type: 'setPeriod', period: 'am' | 'pm' }
 
-export type TimeWheelPickerTransitionOptions = {
-  is24HourFormat: boolean,
-  loopingBehaviour: WheelLoopingBehaviour,
-}
-
-export const defaultTimeWheelPrecision: DateTimePrecision = 'minute'
+export const defaultTimeWheelPrecision: TimePrecision = 'minute'
 export const defaultTimeWheelMinuteIncrement: TimePickerMinuteIncrement = '1min'
 export const defaultTimeWheelSecondIncrement: TimePickerSecondIncrement = '1s'
 export const defaultTimeWheelMillisecondIncrement: TimePickerMillisecondIncrement = '100ms'
@@ -118,11 +114,15 @@ function apply(value: Date, update: (date: Date) => void): TimeWheelPickerState 
 
 export function timeWheelPickerStateTransition(
   state: TimeWheelPickerState,
-  event: TimeWheelPickerEvent,
-  options: TimeWheelPickerTransitionOptions
+  constraints: TimeWheelPickerConstraints,
+  event: TimeWheelPickerEvent
 ): TimeWheelPickerState {
-  const { is24HourFormat, loopingBehaviour } = options
+  if (constraints.interactionMode !== 'editable') return state
+
+  const { is24HourFormat, loopingBehaviour } = constraints
   switch (event.type) {
+  case 'changeValue':
+    return { value: event.value }
   case 'setHour':
     return apply(state.value, (date) => {
       if (is24HourFormat) {

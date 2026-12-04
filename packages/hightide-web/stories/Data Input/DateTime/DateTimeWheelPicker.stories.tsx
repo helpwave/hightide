@@ -16,7 +16,7 @@ export const dateTimeWheelPicker: Story = {
     is24HourFormat: false,
     isLooping: true,
     loopingBehaviour: 'update',
-    precision: 'minute',
+    timePrecision: 'minute',
     onValueChange: action('onValueChange'),
   },
 }

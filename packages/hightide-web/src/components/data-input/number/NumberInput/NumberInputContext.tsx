@@ -1,18 +1,9 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
-import type { NumberInputEvent, NumberInputState } from './NumberInputState'
+import type { NumberInputController } from './NumberInputController'
 
-export type NumberInputContextValue = DOMInputContextValue<NumberInputState, NumberInputEvent, DOMInputConfig> & {
-  minimum?: number,
-  maximum?: number,
-  approximateMaxCharacters: number,
-  formatDisplayedValue?: (value: number) => string,
-  parseDisplayedValue?: (rawValue: string) => number | undefined,
-}
+export const NumberInputContext = createContext<NumberInputController | null>(null)
 
-export const NumberInputContext = createContext<NumberInputContextValue | null>(null)
-
-export function useNumberInputContext(): NumberInputContextValue {
+export function useNumberInputContext(): NumberInputController {
   const context = useContext(NumberInputContext)
   if (!context) throw new Error('useNumberInputContext must be used inside a NumberInput.StateManager')
   return context

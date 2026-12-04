@@ -1,13 +1,10 @@
-import { useCallback, useMemo, useRef } from 'react'
-import type { DOMInputStateManagerProps } from '../../domInput'
+import { useCallback, useId, useMemo, useRef } from 'react'
 import type { ChangeRateCurveProps, StepperLoopEvent } from '@helpwave/hightide-utils/hooks'
-import { useInputStateManager, useStepperHold } from '@helpwave/hightide-utils/hooks'
+import { useControllableState, useStableEvent, useStepperHold, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DirectionNumber } from '@helpwave/hightide-utils/utils'
-import {
-  NumberStepperInputContext,
-  type NumberStepperInputContextValue,
-  type NumberStepperInputScrollInputMethod
-} from './NumberStepperInputContext'
+import type { DOMInputStateManagerProps } from '../../domInput'
+import { NumberStepperInputContext } from './NumberStepperInputContext'
+import type { NumberStepperInputController, NumberStepperInputScrollInputMethod } from './NumberStepperInputController'
 import {
   numberStepperInputStateTransition,
   type NumberStepperInputEvent,
@@ -29,15 +26,14 @@ type ActiveInputState = {
 }
 
 export function NumberStepperInputStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   minimum,
@@ -48,33 +44,59 @@ export function NumberStepperInputStateManager({
   onLooped,
   children,
 }: NumberStepperInputStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onLoopedStable = useStableEvent(onLooped)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? 0,
     onValueChange,
-    initialState: { value: initialValue ?? value ?? 0 },
-    transition: numberStepperInputStateTransition,
-    onStateChange,
-    onStateEvent,
   })
-  const config = useMemo(() => ({
+
+  const state = useMemo<NumberStepperInputController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<NumberStepperInputController['constraints']>(() => ({
+    interactionMode,
+    minimum,
+    maximum,
+    stepSize,
+    isLooping,
+  }), [interactionMode, isLooping, maximum, minimum, stepSize])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<NumberStepperInputController['config']>(() => ({
+    inputId: id ?? generatedId,
     isInvalid,
-    isDisabled,
-    isReadOnly,
     isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
+  }), [generatedId, id, isInvalid, isRequired])
+
+  const runTransition = useCallback((event: NumberStepperInputEvent) => {
+    const nextState = numberStepperInputStateTransition(stateRef.current, constraintsRef.current, event)
+    setValue(nextState.value)
+    onEventStable(event)
+  }, [constraintsRef, onEventStable, setValue, stateRef])
+
   const activeInputStateRef = useRef<ActiveInputState>({ type: null, direction: 1 })
   const { startHold, stopHold } = useStepperHold({
-    disabled: config.isDisabled || config.isReadOnly,
+    disabled: interactionMode !== 'editable',
     minimum,
     maximum,
     isLooping,
-    value: machine.state.value,
+    value: state.value,
     stepSize,
     changeRateCurveProps,
-    onValueChange: (next) => machine.dispatch({ type: 'change', value: next }),
-    onLooped,
+    onValueChange: (next: number) => {
+      runTransition({ type: 'changeValue', value: next })
+    },
+    onLooped: onLoopedStable,
   })
   const startScroll = useCallback((inputType: NumberStepperInputScrollInputMethod, direction: DirectionNumber) => {
     const activeInputState = activeInputStateRef.current
@@ -89,13 +111,23 @@ export function NumberStepperInputStateManager({
     activeInputState.type = null
     stopHold()
   }, [stopHold])
-  const contextValue = useMemo<NumberStepperInputContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
-    config,
+
+  const events = useMemo<NumberStepperInputController['events']>(() => ({
+    changeValue: (next: number) => {
+      runTransition({ type: 'changeValue', value: next })
+    },
     startScroll,
     stopScroll,
-  }), [config, machine.dispatch, machine.state, startScroll, stopScroll])
+    interactionEnd: onInteractionEndStable,
+    looped: onLoopedStable,
+  }), [runTransition, startScroll, stopScroll, onInteractionEndStable, onLoopedStable])
+
+  const contextValue = useMemo<NumberStepperInputController>(() => ({
+    state,
+    config,
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <NumberStepperInputContext.Provider value={contextValue}>

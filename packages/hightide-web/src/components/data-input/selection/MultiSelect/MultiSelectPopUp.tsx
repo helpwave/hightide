@@ -2,7 +2,7 @@ import type { ForwardedRef } from 'react'
 import { forwardRef } from 'react'
 import clsx from 'clsx'
 import { PopUp, type PopUpPanelProps } from '../../../layout/PopUp/PopUp'
-import { useMultiSelectContext } from './MultiSelectContext'
+import { useMultiSelectController } from './MultiSelectContext'
 
 export type MultiSelectPopUpProps = PopUpPanelProps
 
@@ -10,21 +10,21 @@ export const MultiSelectPopUp = forwardRef<HTMLDivElement, MultiSelectPopUpProps
   props,
   ref: ForwardedRef<HTMLDivElement>
 ) {
-  const context = useMultiSelectContext()
+  const { state, events, config } = useMultiSelectController()
 
   return (
     <PopUp.Panel
       {...props}
       panelRef={ref}
-      id={context.config.ids.content}
-      isOpen={context.isOpen}
-      anchor={context.layout.triggerRef}
+      id={config.ids.content}
+      isOpen={state.isOpen}
+      anchor={config.triggerRef}
       forceMount={true}
       onClose={() => {
-        context.setIsOpen(false)
+        events.setIsOpen(false)
         props.onClose?.()
       }}
-      aria-labelledby={context.config.ids.trigger}
+      aria-labelledby={config.ids.trigger}
       className={clsx('multi-select-content', props.className)}
     >
       {props.children}

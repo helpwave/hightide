@@ -6,7 +6,7 @@ import { useCalendarDayPickerContext } from './CalendarDayPickerContext'
 import { CalendarDayPickerTrigger } from './CalendarDayPickerTrigger'
 
 export function CalendarDayPickerGrid() {
-  const { state, dispatch, config } = useCalendarDayPickerContext()
+  const { state, events, config, constraints } = useCalendarDayPickerContext()
   const selectedRef = useRef<HTMLDivElement>(null)
   const weeks = DateUtils.weeksForCalenderMonth(state.displayedMonth, config.weekStart)
   const isValueInDisplayedWeeks = useMemo(
@@ -17,18 +17,29 @@ export function CalendarDayPickerGrid() {
     ? state.value
     : new Date(state.displayedMonth.getFullYear(), state.displayedMonth.getMonth(), 1)
   const focusTime = focusTargetDate.getTime()
-  const isLocked = config.isDisabled || config.isReadOnly
+  const isEditable = constraints.interactionMode === 'editable'
 
   useEffect(() => {
     selectedRef.current?.focus()
   }, [focusTime])
 
+  const shiftFocus = (days: number): void => {
+    const nextDate = days < 0
+      ? DateUtils.subtractDuration(focusTargetDate, { days: -days })
+      : DateUtils.addDuration(focusTargetDate, { days })
+    if (isEditable) {
+      events.selectDay(nextDate)
+      return
+    }
+    events.moveTo(nextDate)
+  }
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     PropsUtil.aria.navigate<HTMLDivElement>({
-      left: () => dispatch({ type: 'moveTo', date: DateUtils.subtractDuration(focusTargetDate, { days: 1 }) }),
-      right: () => dispatch({ type: 'moveTo', date: DateUtils.addDuration(focusTargetDate, { days: 1 }) }),
-      up: () => dispatch({ type: 'moveTo', date: DateUtils.subtractDuration(focusTargetDate, { days: 7 }) }),
-      down: () => dispatch({ type: 'moveTo', date: DateUtils.addDuration(focusTargetDate, { days: 7 }) }),
+      left: () => shiftFocus(-1),
+      right: () => shiftFocus(1),
+      up: () => shiftFocus(-7),
+      down: () => shiftFocus(7),
     })(event)
   }
 
@@ -41,7 +52,7 @@ export function CalendarDayPickerGrid() {
             const isFocused = DateUtils.equalDate(focusTargetDate, date)
             const isToday = DateUtils.equalDate(new Date(), date)
             const isSameMonth = date.getMonth() === state.displayedMonth.getMonth()
-            const isDayValid = DateUtils.between(date, config.start, config.end) && !isLocked
+            const isDayValid = DateUtils.between(date, constraints.start, constraints.end) && isEditable
             return (
               <CalendarDayPickerTrigger
                 key={date.getTime()}

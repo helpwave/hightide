@@ -1,14 +1,9 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
-import type { DateTimeWheelPickerEvent, DateTimeWheelPickerOptions, DateTimeWheelPickerState } from './DateTimeWheelPickerState'
+import type { DateTimeWheelPickerController } from './DateTimeWheelPickerController'
 
-export interface DateTimeWheelPickerContextConfig extends DateTimeWheelPickerOptions, DOMInputConfig {}
+export const DateTimeWheelPickerContext = createContext<DateTimeWheelPickerController | null>(null)
 
-export type DateTimeWheelPickerContextValue = DOMInputContextValue<DateTimeWheelPickerState, DateTimeWheelPickerEvent, DateTimeWheelPickerContextConfig>
-
-export const DateTimeWheelPickerContext = createContext<DateTimeWheelPickerContextValue | null>(null)
-
-export function useDateTimeWheelPickerContext(): DateTimeWheelPickerContextValue {
+export function useDateTimeWheelPickerContext(): DateTimeWheelPickerController {
   const context = useContext(DateTimeWheelPickerContext)
   if (!context) throw new Error('useDateTimeWheelPickerContext must be used inside a DateTimeWheelPicker.StateManager')
   return context

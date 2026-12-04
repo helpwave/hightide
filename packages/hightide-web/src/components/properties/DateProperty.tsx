@@ -3,12 +3,11 @@ import { CalendarDays } from 'lucide-react'
 import { Icon } from '../visualization/Icon'
 import { PropertyBase, type PropertyField } from './PropertyBase'
 import { DateTimeInput, type DateTimeInputProps } from '../data-input/dateTime/DateTimeInput'
-import type { DateTimeInputEvent } from '../data-input/dateTime/DateTimeInput'
 import { PropsUtil } from '../../utils/propsUtil'
 
 export type DatePropertyProps =
-  PropertyField<Date | null, DateTimeInputEvent>
-  & Omit<DateTimeInputProps, 'mode' | 'allowRemove' | keyof PropertyField<Date | null, DateTimeInputEvent>>
+  PropertyField<Date | null>
+  & Omit<DateTimeInputProps, 'mode' | 'allowRemove' | keyof PropertyField<Date | null>>
   & {
     type?: 'dateTime' | 'date',
     allowRemove?: boolean,
@@ -20,22 +19,23 @@ export const DateProperty = ({
   value,
   initialValue,
   onValueChange,
-  onStateEvent,
+  onInteractionEnd,
   onRemove,
   onValueClear,
   onEditComplete: _onEditComplete,
   isRequired,
   id,
-  isReadOnly,
+  interactionMode,
   isInvalid,
-  isDisabled,
   allowClear = true,
   allowRemove = true,
   type = 'dateTime',
   className,
-  controlProps,
+  containerProps,
   ...inputProps
 }: DatePropertyProps) => {
+  const isDisabled = interactionMode === 'disabled'
+  const isReadOnly = interactionMode === 'readonly'
   const hasValue = !!value
 
   return (
@@ -50,7 +50,7 @@ export const DateProperty = ({
       onRemove={onRemove}
       onValueClear={onValueClear ?? (() => {
         onValueChange?.(null)
-        onStateEvent?.({ type: 'commit', value: null })
+        onInteractionEnd?.()
       })}
       hasValue={hasValue}
       icon={<Icon icon={CalendarDays} />}
@@ -58,21 +58,20 @@ export const DateProperty = ({
     >
       {({ invalid }) => (
         <DateTimeInput
+          actions={[<DateTimeInput.PickerPopUpActionButton key="picker" />]}
           {...inputProps}
           value={value}
           initialValue={initialValue}
           mode={type}
           isInvalid={invalid}
-          isDisabled={isDisabled}
-          isReadOnly={isReadOnly}
+          interactionMode={interactionMode}
           isRequired={isRequired}
           id={id}
-          allowClear={false}
           onValueChange={onValueChange}
-          onStateEvent={onStateEvent}
-          controlProps={{
-            ...controlProps,
-            className: clsx('property-input flex-row-4 pr-0', controlProps?.className),
+          onInteractionEnd={onInteractionEnd}
+          containerProps={{
+            ...containerProps,
+            className: clsx('property-input flex-row-4 pr-0', containerProps?.className),
             ...{ 'data-invalid': PropsUtil.dataAttributes.bool(invalid) },
           }}
         />

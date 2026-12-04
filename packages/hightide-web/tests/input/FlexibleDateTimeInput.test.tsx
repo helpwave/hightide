@@ -4,18 +4,23 @@
 import { useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { TestHightideProvider } from '../setup/TestHightideProvider'
-import { FlexibleDateTimeInput, type FlexibleDateTimeInputProps } from '../../src/components/data-input/dateTime/FlexibleDateTimeInput'
+import { DateTimeInput, type DateTimeInputProps } from '../../src/components/data-input/dateTime/DateTimeInput'
 
+const modeActions = [
+  <DateTimeInput.DateModeActionButton key="mode" />,
+  <DateTimeInput.ClearActionButton key="clear" />,
+  <DateTimeInput.PickerPopUpActionButton key="picker" />,
+]
 
-
-const renderFlexible = (props: Partial<FlexibleDateTimeInputProps> & { defaultMode: 'date' | 'dateTime' }) => {
+const renderFlexible = (props: Partial<DateTimeInputProps> & { defaultMode: 'date' | 'dateTime' }) => {
   const onValueChange = jest.fn()
   const Wrapper = () => {
     const [value, setValue] = useState<Date | null>(props.initialValue ?? null)
     return (
       <TestHightideProvider locale="de-DE">
-        <FlexibleDateTimeInput
+        <DateTimeInput
           {...props}
+          actions={modeActions}
           value={value}
           onValueChange={(next) => {
             onValueChange(next)
@@ -29,7 +34,11 @@ const renderFlexible = (props: Partial<FlexibleDateTimeInputProps> & { defaultMo
   return { onValueChange }
 }
 
-const toggleMode = () => fireEvent.click(screen.getAllByRole('button')[0])
+const toggleMode = () => {
+  const addTime = screen.queryByRole('button', { name: 'Uhrzeit hinzufügen' })
+  const withoutTime = screen.queryByRole('button', { name: 'Ohne Uhrzeit' })
+  fireEvent.click(addTime ?? withoutTime!)
+}
 const segmentCount = () => screen.getAllByRole('spinbutton').length
 const lastValue = (mock: jest.Mock): Date => mock.mock.calls.at(-1)![0] as Date
 const typeInto = (segment: HTMLElement, digits: string) => {
@@ -38,7 +47,7 @@ const typeInto = (segment: HTMLElement, digits: string) => {
   }
 }
 
-describe('FlexibleDateTimeInput mode toggle', () => {
+describe('DateTimeInput date mode toggle', () => {
   test('date to date time without a value reveals the time segments', () => {
     renderFlexible({ defaultMode: 'date' })
     expect(segmentCount()).toBe(3)

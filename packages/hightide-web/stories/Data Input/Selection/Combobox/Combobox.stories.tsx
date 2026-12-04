@@ -31,7 +31,7 @@ export const combobox: Story = {
     options,
     onItemClick: action('onItemClick'),
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     hasClearIcon: true,
   },
   render: (args) => (
@@ -47,7 +47,7 @@ export const allowNewValue: Story = {
     onNewValueAdded: action('onNewValueAdded'),
     onItemClick: action('onItemClick'),
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: function AllowNewValue(args) {
     const [added, setAdded] = useState<string[]>([])

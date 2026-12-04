@@ -15,10 +15,10 @@ export const dateProperty: Story = {
     name: 'Property',
     isRequired: false,
     value: null,
-    isReadOnly: false,
+    interactionMode: 'editable',
     type: 'dateTime',
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     onRemove: action('onRemove'),
     onValueClear: action('onValueClear'),
   },
@@ -36,10 +36,6 @@ export const dateProperty: Story = {
         onValueChange={(date) => {
           props.onValueChange?.(date)
           setUsedDate(date)
-        }}
-        onStateEvent={(event) => {
-          props.onStateEvent?.(event)
-          if (event.type === 'commit') setUsedDate(event.value)
         }}
         onValueClear={() => {
           props.onValueClear?.()

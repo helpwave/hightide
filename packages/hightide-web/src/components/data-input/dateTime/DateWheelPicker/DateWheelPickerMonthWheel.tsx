@@ -2,23 +2,23 @@ import { WheelPicker } from '../../selection/WheelPicker'
 import { useDateWheelPickerContext } from './DateWheelPickerContext'
 
 export function DateWheelPickerMonthWheel() {
-  const { state, dispatch, config } = useDateWheelPickerContext()
-  const isLocked = config.isDisabled || config.isReadOnly
+  const { state, events, config, constraints } = useDateWheelPickerContext()
+  if (constraints.dayPrecision === 'year') return null
+  const isLocked = constraints.interactionMode !== 'editable'
 
   return (
     <WheelPicker
       value={state.value.getMonth()}
       isLooping={config.isLooping}
-      isDisabled={config.isDisabled}
-      isReadOnly={config.isReadOnly}
-      onValueChange={(month) => {
+      interactionMode={constraints.interactionMode}
+      onValueChange={(month: number | null) => {
         if (!isLocked && month !== null) {
-          dispatch({ type: 'setMonth', month })
+          events.setMonth(month)
         }
       }}
       onLoop={({ direction }) => {
         if (!isLocked) {
-          dispatch({ type: 'loopMonth', direction })
+          events.loopMonth(direction)
         }
       }}
       options={config.months.map((month) => ({

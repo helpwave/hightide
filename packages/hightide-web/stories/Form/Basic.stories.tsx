@@ -10,17 +10,19 @@ import { HelpwaveLogo } from '../../src/components/branding/visualization/Helpwa
 import { FormInputField } from '../../src/components/form/data-input'
 import { Form, useForm } from '../../src/components/form/Form'
 import { useEffect, useRef, useState } from 'react'
+import { FormField, TextInput } from '../../src/components'
 
 type FormState = 'editing' | 'sending' | 'submitted'
 
 type FormValue = {
-  name?: string,
-  email?: string,
-  favouriteFruit?: StorybookHelperSelectType,
-  allergies?: StorybookHelperSelectType[],
-  contributions?: StorybookHelperSelectType[],
-  notes?: string,
+  name: string,
+  email: string,
+  favouriteFruit: StorybookHelperSelectType | null,
+  allergies: StorybookHelperSelectType[],
+  contributions: StorybookHelperSelectType[],
+  notes: string,
   preferredDate: Date | null,
+  test: string,
 }
 
 type StoryArgs = {
@@ -34,11 +36,12 @@ type StoryArgs = {
 const initialValues: FormValue = {
   name: '',
   email: '',
-  favouriteFruit: undefined,
+  favouriteFruit: null,
   allergies: StorybookHelper.selectValues.filter((_, index) => index === 5),
   contributions: [],
   notes: '',
   preferredDate: null,
+  test: ''
 }
 
 const validators: FormValidator<FormValue>[] = [
@@ -57,7 +60,7 @@ const validators: FormValidator<FormValue>[] = [
   {
     dependsOn: ['favouriteFruit'],
     validatorFn: (values) => ({
-      favouriteFruit: FormValidationUtils.string.notEmpty(values.favouriteFruit),
+      favouriteFruit: FormValidationUtils.string.notEmpty(values.favouriteFruit ?? undefined),
     }),
   },
   {
@@ -153,6 +156,21 @@ export const basic: Story = {
               label="Your name"
               inputProps={{ placeholder: 'e.g. John Doe' }}
             />
+            <FormField<FormValue,'test'>
+              name="test"
+              label="Test"
+              description="This is custom Test Property"
+            >
+              {(props) => {
+                action('onRerenderTestFormField')()
+                return (
+                  <TextInput
+                    {...props}
+                    inputProps={{ placeholder: 'Test' }}
+                  />
+                )
+              }}
+            </FormField>
 
             <FormInputField.TextInput<FormValue, 'email'>
               name="email"

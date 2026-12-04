@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import type { SelectionListElementProps } from '../option'
 import { ColoringUtils } from '../../../interaction'
-import { useComboboxContext } from './ComboboxContext'
+import { useComboboxController } from './ComboboxContext'
 
 export type ComboboxListElementProps<T> = SelectionListElementProps<T>
 
@@ -11,10 +11,10 @@ export function ComboboxListItemElement<T>({
   isHighlighted,
   isVisible,
 }: ComboboxListElementProps<T>) {
-  const context = useComboboxContext<T>()
-  const disabled = Boolean(option.disabled) || context.isDisabled
-  const interactable = !disabled && !context.isReadOnly
-  const domId = context.config.ids.listbox + '-' + option.id
+  const { events, config, constraints } = useComboboxController<T>()
+  const disabled = Boolean(option.disabled) || constraints.interactionMode === 'disabled'
+  const interactable = constraints.interactionMode === 'editable' && !disabled
+  const domId = config.ids.listbox + '-' + option.id
 
   return (
     <li
@@ -32,7 +32,7 @@ export function ComboboxListItemElement<T>({
       className={clsx('combobox-option', option.visual?.className)}
       style={option.visual?.style}
       onClick={() => {
-        if (interactable) context.selectOption(option.id)
+        if (interactable) events.select(option.id)
       }}
     >
       {option.visual?.content ?? option.label}

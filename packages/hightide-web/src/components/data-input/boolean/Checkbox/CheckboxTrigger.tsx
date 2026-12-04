@@ -14,20 +14,21 @@ export const CheckboxTrigger = forwardRef<HTMLDivElement, CheckboxTriggerProps>(
   children,
   ...props
 }, forwardedRef) {
-  const { state, dispatch, config, size, isIndeterminate } = useCheckboxContext()
-  // TODO checkboxes do not have a readonly state, consider removing it or adding a description for accessibility
-  const { isInvalid, isDisabled, isReadOnly, isRequired } = config
-  const isInteractive = !isDisabled && !isReadOnly
+  const { state, events, config, constraints } = useCheckboxContext()
+  const { isInvalid, isRequired, size, isIndeterminate } = config
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
+  const isInteractive = constraints.interactionMode === 'editable'
 
   return (
     <div
       {...props}
       ref={forwardedRef}
-      id={config.id ?? props.id}
+      id={config.inputId ?? props.id}
       onClick={(event) => {
         props.onClick?.(event)
         if (isInteractive) {
-          dispatch({ type: 'toggle' })
+          events.toggle()
         }
       }}
       onKeyDown={(event) => {
@@ -37,7 +38,7 @@ export const CheckboxTrigger = forwardRef<HTMLDivElement, CheckboxTriggerProps>(
         }
         if (event.key === ' ') {
           event.preventDefault()
-          dispatch({ type: 'toggle' })
+          events.toggle()
         }
       }}
       data-checked={isIndeterminate ? 'indeterminate' : String(state.value)}

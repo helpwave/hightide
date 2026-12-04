@@ -1,52 +1,80 @@
-import { useMemo } from 'react'
-import { TextFilterContext, type TextFilterContextValue } from './TextFilterContext'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { FilterOperatorText } from '../../filter-operator'
-import { useFilterState, type FilterStateManagerProps } from '../filter-value'
+import {
+  filterStateTransition,
+  type FilterConstraints,
+  type FilterEvent,
+  type FilterInputValue,
+  type FilterStateManagerProps
+} from '../filter-value'
+import { TextFilterContext, type TextFilterController } from './TextFilterContext'
 
 export type TextFilterStateManagerProps = FilterStateManagerProps<FilterOperatorText>
 
+const defaultValue: FilterInputValue<FilterOperatorText> = {
+  operator: 'contains',
+  parameter: {},
+}
+
 export function TextFilterStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   operatorOverrides,
   children,
 }: TextFilterStateManagerProps) {
-  const machine = useFilterState({
-    state,
-    value,
-    initialValue,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState<FilterInputValue<FilterOperatorText>>({
+    value: controlledValue,
+    initialValue: initialValue ?? defaultValue,
     onValueChange,
-    onStateChange,
-    onStateEvent,
-    defaultValue: {
-      operator: 'contains',
-      parameter: {},
-    },
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-    operatorOverrides,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id, operatorOverrides])
+  const state = useMemo<TextFilterController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return { value }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<TextFilterContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<FilterConstraints>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<TextFilterController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    operatorOverrides,
+  }), [generatedId, id, isInvalid, isRequired, operatorOverrides])
+
+  const events = useMemo<TextFilterController['events']>(() => ({
+    changeValue: (nextValue: FilterInputValue<FilterOperatorText>) => {
+      const event: FilterEvent<FilterOperatorText> = { type: 'changeValue', value: nextValue }
+      const nextState = filterStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    },
+    interactionEnd: onInteractionEndStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<TextFilterController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <TextFilterContext.Provider value={contextValue}>

@@ -10,8 +10,8 @@ export type ChatMessageComposerSendButtonProps = ComponentProps<typeof IconButto
 
 export const ChatMessageComposerSendButton = forwardRef<HTMLButtonElement, ChatMessageComposerSendButtonProps>(
   function ChatMessageComposerSendButton(props, forwardedRef) {
-    const { state, dispatch, config } = useChatMessageComposerContext()
-    const canEdit = !config.isDisabled && !config.isReadOnly
+    const { state, events, constraints } = useChatMessageComposerContext()
+    const canEdit = constraints.interactionMode === 'editable'
     const isEmpty = !state.value.trim()
 
     return (
@@ -28,7 +28,7 @@ export const ChatMessageComposerSendButton = forwardRef<HTMLButtonElement, ChatM
           if (event.defaultPrevented || !canEdit || isEmpty) {
             return
           }
-          dispatch({ type: 'send', value: state.value.trim() })
+          events.send()
         }}
         className={clsx('chat-message-composer-send-button', props.className)}
       >

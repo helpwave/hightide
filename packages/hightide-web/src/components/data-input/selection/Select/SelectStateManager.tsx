@@ -1,54 +1,77 @@
 import type { ReactNode, RefObject } from 'react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { SelectContext } from './SelectContext'
-import type { SelectContextConfig, SelectContextLayout } from './SelectContext'
-import { createSelectState, selectStateTransition, type SelectEvent } from './SelectState'
-import type { DOMInputValueProps } from '../../domInput'
-import { useStateManager, useTypeAheadSearch } from '@helpwave/hightide-utils/hooks'
+import { useControllableState, useStableEvent, useTypeAheadSearch, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
+import type { DOMInputStateManagerProps } from '../../domInput'
 import { PopUpContext } from '../../../layout/PopUp/PopUpContext'
+import type { PopUpEvent } from '../../../layout/PopUp/PopUpState'
 import type { SelectionOptionData, SelectionOptionInput } from '../option'
 import { normalizeSelectionOptions, scrollHighlightedOption, useOptionRefs } from '../option'
+import { SelectContext } from './SelectContext'
+import type { SelectController, SelectIconAppearance, SelectIds } from './SelectController'
+import {
+  idForSelectValue,
+  projectSelectState,
+  selectStateTransition,
+  type SelectEvent,
+  type SelectState
+} from './SelectState'
 
-export interface SelectIds {
-  trigger: string,
-  content: string,
-  listbox: string,
-  searchInput: string,
-}
+export type { SelectIds, SelectIconAppearance } from './SelectController'
 
-export interface SelectStateManagerProps<T> extends DOMInputValueProps<T | null, SelectEvent<T>> {
+export type SelectStateManagerProps<T> = DOMInputStateManagerProps<SelectState<T>, SelectEvent<T>> & {
   options: ReadonlyArray<SelectionOptionInput<T>>,
-  compareFunction?: (a: T, b: T) => boolean,
+  compareFunction?: (left: T, right: T) => boolean,
+  isOpen?: boolean,
   initialIsOpen?: boolean,
-  onClose?: () => void,
   onIsOpenChange?: (isOpen: boolean) => void,
+  searchQuery?: string,
+  initialSearchQuery?: string,
+  onSearchQueryChange?: (searchQuery: string) => void,
+  highlightedId?: string | null,
+  initialHighlightedId?: string | null,
+  onHighlightedIdChange?: (highlightedId: string | null) => void,
+  selectedId?: string | null,
+  initialSelectedId?: string | null,
+  onSelectedIdChange?: (selectedId: string | null) => void,
+  onClose?: () => void,
   searchableThreshold?: number,
-  iconAppearance?: 'left' | 'right' | 'none',
+  iconAppearance?: SelectIconAppearance,
   hasClearIcon?: boolean,
   ids?: Partial<SelectIds>,
-  children: ReactNode,
+  children?: ReactNode,
 }
 
 export function SelectStateManager<T>({
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
+  initialValue,
+  onValueChange,
+  onInteractionEnd,
+  interactionMode = 'editable',
+  isInvalid = false,
+  isRequired = false,
+  id,
   children,
   options,
-  value,
-  onValueChange,
-  onStateEvent,
-  initialValue,
   compareFunction,
+  isOpen: controlledIsOpen,
   initialIsOpen = false,
-  onClose,
   onIsOpenChange,
+  searchQuery: controlledSearchQuery,
+  initialSearchQuery = '',
+  onSearchQueryChange,
+  highlightedId: controlledHighlightedId,
+  initialHighlightedId = null,
+  onHighlightedIdChange,
+  selectedId: controlledSelectedId,
+  initialSelectedId,
+  onSelectedIdChange,
+  onClose,
   searchableThreshold = 7,
   iconAppearance = 'right',
   hasClearIcon = false,
   ids: idsOverride,
-  isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
-  isRequired = false,
-  id,
 }: SelectStateManagerProps<T>) {
   const nullTrigger = useRef<HTMLElement | null>(null)
   const [triggerRef, setTriggerRef] = useState<RefObject<HTMLElement | null>>(nullTrigger)
@@ -58,6 +81,11 @@ export function SelectStateManager<T>({
   const optionRefsRef = useRef(optionRefs)
   optionRefsRef.current = optionRefs
   const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onCloseStable = useStableEvent(onClose)
+  const onEventStable = useStableEvent(onEvent)
+  const compare = compareFunction ?? Object.is
+
   const ids = useMemo<SelectIds>(() => ({
     trigger: idsOverride?.trigger ?? id ?? 'select-' + generatedId,
     content: idsOverride?.content ?? 'select-content-' + generatedId,
@@ -72,53 +100,88 @@ export function SelectStateManager<T>({
     idsOverride?.trigger,
   ])
 
-  const registerTrigger = useCallback((ref: RefObject<HTMLElement | null>) => {
-    setTriggerRef(ref)
+  const registerTrigger = useCallback((element: RefObject<HTMLElement | null>) => {
+    setTriggerRef(element)
     return () => {
       setTriggerRef(nullTrigger)
     }
   }, [])
 
-  const compare = useMemo(() => compareFunction ?? Object.is, [compareFunction])
-  const seededValue = value !== undefined ? value : initialValue
-  const seededId = seededValue == null
-    ? null
-    : normalizedOptions.find((option) => compare(option.value, seededValue))?.id ?? null
-
-  const machine = useStateManager({
-    initialState: () => createSelectState({
-      options: normalizedOptions,
-      selectedId: seededId,
-      isOpen: initialIsOpen,
-    }),
-    transition: selectStateTransition<T>,
-    onStateEvent,
-    onStateChange: (next, transition) => {
-      if (!transition) return
-      const previous = transition.previousState
-      const event = transition.event
-      if (event.type === 'select' && next.selectedId !== previous.selectedId) {
-        onValueChange?.(next.value)
-      }
-      if (event.type === 'clear' && next.selectedId !== previous.selectedId) {
-        onValueChange?.(null)
-      }
-      if ((event.type === 'setOpen' || event.type === 'toggleOpen') && next.isOpen !== previous.isOpen) {
-        if (!next.isOpen) onClose?.()
-        onIsOpenChange?.(next.isOpen)
-      }
-    },
+  const [value, setValue, valueIsControlled] = useControllableState<T | null>({
+    value: controlledValue,
+    initialValue: initialValue ?? null,
+    onValueChange,
   })
-  const { dispatch, state } = machine
-  const visibleOptionIds = useMemo(
-    () => state.visibleOptions.map((option) => option.id),
-    [state.visibleOptions]
-  )
+  const [isOpen, setIsOpen] = useControllableState({
+    value: controlledIsOpen,
+    initialValue: initialIsOpen,
+    onValueChange: onIsOpenChange,
+  })
+  const [searchQuery, setSearchQuery] = useControllableState({
+    value: controlledSearchQuery,
+    initialValue: initialSearchQuery,
+    onValueChange: onSearchQueryChange,
+  })
+  const [highlightedId, setHighlightedId] = useControllableState<string | null>({
+    value: controlledHighlightedId,
+    initialValue: initialHighlightedId,
+    onValueChange: onHighlightedIdChange,
+  })
+  const [selectedId, setSelectedId] = useControllableState<string | null>({
+    value: controlledSelectedId,
+    initialValue: initialSelectedId !== undefined
+      ? initialSelectedId
+      : idForSelectValue(normalizedOptions, initialValue ?? null, compare),
+    onValueChange: onSelectedIdChange,
+  })
+
+  const state = useMemo<SelectController<T>['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return projectSelectState({
+      value,
+      isOpen,
+      searchQuery,
+      highlightedId,
+      selectedId: valueIsControlled
+        ? idForSelectValue(normalizedOptions, value, compare)
+        : selectedId,
+    }, normalizedOptions)
+  }, [
+    compare,
+    controlledState,
+    highlightedId,
+    isOpen,
+    normalizedOptions,
+    searchQuery,
+    selectedId,
+    value,
+    valueIsControlled,
+  ])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<SelectController<T>['constraints']>(() => ({
+    interactionMode,
+    options: normalizedOptions,
+    compare,
+  }), [compare, interactionMode, normalizedOptions])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const optionById = useMemo<Readonly<Record<string, SelectionOptionData<T>>>>(() => {
+    const map: Record<string, SelectionOptionData<T>> = {}
+    for (const option of normalizedOptions) {
+      map[option.id] = option
+    }
+    return map
+  }, [normalizedOptions])
+
+  const hasSearch = normalizedOptions.length >= searchableThreshold
   const enabledVisibleOptions = useMemo(
     () => state.visibleOptions.filter((option) => !option.disabled),
     [state.visibleOptions]
   )
-  const hasSearch = state.options.length >= searchableThreshold
+
+  const actionsRef = useRef<SelectController<T>['events'] | null>(null)
+  const typeaheadRef = useRef<(key: string) => void>(() => undefined)
 
   const { addToTypeAhead, reset: resetTypeAhead } = useTypeAheadSearch({
     options: enabledVisibleOptions,
@@ -126,106 +189,154 @@ export function SelectStateManager<T>({
     toString: (option) => option.label,
     onResultChange: (option) => {
       if (!option) return
-      dispatch({ type: 'highlight', id: option.id })
+      actionsRef.current?.highlight(option.id)
     },
   })
+  typeaheadRef.current = addToTypeAhead
+
+  const events = useMemo<SelectController<T>['events']>(() => {
+    const apply = (event: SelectEvent<T>): SelectState<T> => {
+      const current = stateRef.current
+      const next = selectStateTransition(current, constraintsRef.current, event)
+      if (next === current) return current
+      setValue(next.value)
+      setIsOpen(next.isOpen)
+      setSearchQuery(next.searchQuery)
+      setHighlightedId(next.highlightedId)
+      setSelectedId(next.selectedId)
+      onEventStable(event)
+      return next
+    }
+
+    return {
+      changeValue: (nextValue) => {
+        apply({ type: 'changeValue', value: nextValue })
+      },
+      select: (optionId) => {
+        apply({ type: 'select', id: optionId })
+      },
+      clear: () => {
+        apply({ type: 'clear' })
+      },
+      setIsOpen: (open, behavior) => {
+        const current = stateRef.current
+        const next = apply({ type: 'setOpen', isOpen: open, behavior })
+        if (current.isOpen && !next.isOpen) onCloseStable()
+      },
+      toggleIsOpen: (behavior) => {
+        const current = stateRef.current
+        const next = apply({ type: 'toggleOpen', behavior })
+        if (current.isOpen && !next.isOpen) onCloseStable()
+      },
+      setSearchQuery: (query) => {
+        apply({ type: 'setSearch', query })
+      },
+      highlight: (optionId) => {
+        apply({ type: 'highlight', id: optionId })
+      },
+      highlightFirst: () => {
+        apply({ type: 'highlightFirst' })
+      },
+      highlightLast: () => {
+        apply({ type: 'highlightLast' })
+      },
+      highlightNext: () => {
+        apply({ type: 'highlightNext' })
+      },
+      highlightPrevious: () => {
+        apply({ type: 'highlightPrevious' })
+      },
+      typeahead: (key) => {
+        if (constraintsRef.current.interactionMode === 'disabled') return
+        typeaheadRef.current(key)
+      },
+      interactionEnd: onInteractionEndStable,
+      close: onCloseStable,
+    }
+  }, [
+    constraintsRef,
+    onCloseStable,
+    onEventStable,
+    setHighlightedId,
+    setIsOpen,
+    setSearchQuery,
+    setSelectedId,
+    setValue,
+    stateRef,
+    onInteractionEndStable,
+  ])
 
   useEffect(() => {
     if (!state.isOpen) resetTypeAhead()
   }, [resetTypeAhead, state.isOpen])
 
   useEffect(() => {
-    dispatch({ type: 'setOptions', options: normalizedOptions })
-  }, [dispatch, normalizedOptions])
-
-  const controlledId = useMemo(() => {
-    if (value === undefined) return undefined
-    if (value === null) return null
-    return normalizedOptions.find((option) => compare(option.value, value))?.id ?? null
-  }, [compare, normalizedOptions, value])
-
-  useEffect(() => {
-    if (controlledId === undefined) return
-    dispatch({ type: 'syncSelection', id: controlledId })
-  }, [controlledId, dispatch])
-
-  useEffect(() => {
-    if (!hasSearch && state.searchQuery !== '') {
-      dispatch({ type: 'setSearch', query: '' })
-    }
-  }, [dispatch, hasSearch, state.searchQuery])
+    if (interactionMode === 'disabled') return
+    if (hasSearch) return
+    if (searchQuery === '') return
+    actionsRef.current?.setSearchQuery('')
+  }, [hasSearch, interactionMode, searchQuery])
 
   useEffect(() => {
     scrollHighlightedOption(state.highlightedId, optionRefsRef.current)
   }, [state.highlightedId, state.isOpen])
 
-  const idToOptionMap = useMemo(() => {
-    return state.options.reduce((acc, option) => {
-      acc[option.id] = option
-      return acc
-    }, {} as Record<string, SelectionOptionData<T>>)
-  }, [state.options])
-
-  const config: SelectContextConfig = useMemo(() => ({
+  const config = useMemo<SelectController<T>['config']>(() => ({
+    inputId: ids.trigger,
+    isInvalid,
+    isRequired,
     iconAppearance,
     hasClearIcon,
+    hasSearch,
+    searchableThreshold,
     ids,
-  }), [iconAppearance, hasClearIcon, ids])
-
-  const layout: SelectContextLayout = useMemo(() => ({
+    optionRefs,
+    optionById,
     triggerRef,
     registerTrigger,
-  }), [triggerRef, registerTrigger])
+  }), [
+    hasClearIcon,
+    hasSearch,
+    iconAppearance,
+    ids,
+    isInvalid,
+    isRequired,
+    optionById,
+    optionRefs,
+    registerTrigger,
+    searchableThreshold,
+    triggerRef,
+  ])
+
+  actionsRef.current = events
+
+  const popUpDispatch = useCallback((event: PopUpEvent) => {
+    if (event.type === 'open') {
+      actionsRef.current?.setIsOpen(true)
+      return
+    }
+    if (event.type === 'close') {
+      actionsRef.current?.setIsOpen(false)
+      return
+    }
+    if (event.type === 'toggle') {
+      actionsRef.current?.toggleIsOpen()
+    }
+  }, [])
+
+  const contextValue = useMemo<SelectController<T>>(() => ({
+    state,
+    config,
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
-    <SelectContext.Provider
-      value={{
-        isInvalid,
-        isDisabled,
-        isReadOnly,
-        isRequired,
-        selectedId: state.resolvedSelectedId,
-        highlightedId: state.highlightedId,
-        isOpen: state.isOpen,
-        options: state.options,
-        optionRefs,
-        visibleOptionIds,
-        idToOptionMap,
-        toggleSelection: (optionId) => dispatch({ type: 'select', id: optionId }),
-        clear: () => dispatch({ type: 'clear' }),
-        highlightFirst: () => dispatch({ type: 'highlightFirst' }),
-        highlightLast: () => dispatch({ type: 'highlightLast' }),
-        highlightNext: () => dispatch({ type: 'highlightNext' }),
-        highlightPrevious: () => dispatch({ type: 'highlightPrevious' }),
-        highlightItem: (optionId) => dispatch({ type: 'highlight', id: optionId }),
-        handleTypeaheadKey: addToTypeAhead,
-        setIsOpen: (open, behavior) => dispatch({ type: 'setOpen', isOpen: open, behavior }),
-        toggleIsOpen: (behavior) => dispatch({ type: 'toggleOpen', behavior }),
-        config,
-        layout,
-        search: {
-          hasSearch,
-          searchQuery: state.searchQuery,
-          setSearchQuery: (query) => dispatch({ type: 'setSearch', query }),
-        },
-      }}
-    >
+    <SelectContext.Provider value={contextValue as SelectController<unknown>}>
       <PopUpContext.Provider
         value={{
           state: { isOpen: state.isOpen },
-          dispatch: (event) => {
-            if (event.type === 'open') {
-              dispatch({ type: 'setOpen', isOpen: true })
-              return
-            }
-            if (event.type === 'close') {
-              dispatch({ type: 'setOpen', isOpen: false })
-              return
-            }
-            if (event.type === 'toggle') {
-              dispatch({ type: 'toggleOpen' })
-            }
-          },
+          dispatch: popUpDispatch,
           popUpId: ids.content,
           triggerId: ids.trigger,
           triggerRef,

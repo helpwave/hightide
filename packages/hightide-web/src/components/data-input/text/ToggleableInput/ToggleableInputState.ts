@@ -1,23 +1,27 @@
-export type ToggleableInputState = {
-  value: string,
-  isEditing: boolean,
-}
+import type { ToggleableInputController } from './ToggleableInputController'
+
+export type ToggleableInputState = ToggleableInputController['state']
+export type ToggleableInputConstraints = ToggleableInputController['constraints']
 
 export type ToggleableInputEvent =
-  | { type: 'change', value: string }
+  | { type: 'changeValue', value: string }
   | { type: 'startEditing' }
-  | { type: 'commit', value: string }
+  | { type: 'stopEditing' }
 
 export function toggleableInputStateTransition(
   state: ToggleableInputState,
+  constraints: ToggleableInputConstraints,
   event: ToggleableInputEvent
 ): ToggleableInputState {
   switch (event.type) {
-  case 'change':
-    return { ...state, value: event.value }
   case 'startEditing':
+    if (constraints.interactionMode === 'disabled') return state
     return { ...state, isEditing: true }
-  case 'commit':
-    return { value: event.value, isEditing: false }
+  case 'changeValue':
+    if (constraints.interactionMode !== 'editable') return state
+    return { ...state, value: event.value }
+  case 'stopEditing':
+    if (constraints.interactionMode === 'disabled') return state
+    return { ...state, isEditing: false }
   }
 }

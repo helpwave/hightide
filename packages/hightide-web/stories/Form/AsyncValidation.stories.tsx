@@ -184,9 +184,9 @@ function RegistrationTextField<K extends 'username' | 'password' | 'passwordRepe
             />
           )}
         </FormField.Wrapper>
-        <FormField.Error>
-          {(error) => registrationErrorText(error)}
-        </FormField.Error>
+        <FormField.Error
+          errorRenderer={(error) => registrationErrorText(error)}
+        />
         {footer}
       </FormField.Layout>
     </FormField.StateManager>

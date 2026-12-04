@@ -34,7 +34,6 @@ export type ChatMessageComposerProps = Omit<ChatMessageComposerStateManagerProps
 }
 
 const ChatMessageComposerComponent = ({
-  onSend,
   actions,
   trailing,
   layoutRef,
@@ -50,7 +49,6 @@ const ChatMessageComposerComponent = ({
   return (
     <ChatMessageComposerStateManager
       {...props}
-      onSend={onSend}
     >
       <ChatMessageComposerLayout
         {...layoutProps}

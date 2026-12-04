@@ -31,12 +31,11 @@ const fruitOptions = [
 export const select: Story = {
   args: {
     initialValue: undefined,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     hasClearIcon: true,
     options: fruitOptions,
   },
@@ -45,12 +44,11 @@ export const select: Story = {
 export const controlledValue: Story = {
   args: {
     options: fruitOptions,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: function ControlledValue(args) {
     const [value, setValue] = useState<string | null>(null)
@@ -91,14 +89,13 @@ export const selectWithUser: StoryObj<typeof Select<User>> = {
   args: {
     value: undefined,
     initialValue: undefined,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
     searchableThreshold: 5,
-    isReadOnly: false,
     isRequired: false,
     compareFunction: compareUser,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
     placeholder: 'Select a user',
     selectedDisplay: (option: SelectOptionData<User> | null) => {
       if (!option) return null
@@ -138,7 +135,6 @@ export const selectWithUser: StoryObj<typeof Select<User>> = {
           args.onValueChange?.(next)
           setValue(next)
         }}
-        onStateEvent={args.onStateEvent}
       />
     )
   },
@@ -147,24 +143,22 @@ export const selectWithUser: StoryObj<typeof Select<User>> = {
 export const selectComposed: Story = {
   args: {
     initialValue: undefined,
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: (args: SelectProps<string>) => (
     <Select.StateManager
       options={fruitOptions}
       initialValue={args.initialValue}
-      isDisabled={args.isDisabled}
+      interactionMode={args.interactionMode}
       isInvalid={args.isInvalid}
       searchableThreshold={args.searchableThreshold}
-      isReadOnly={args.isReadOnly}
       isRequired={args.isRequired}
       onValueChange={args.onValueChange}
-      onStateEvent={args.onStateEvent}
+      onInteractionEnd={args.onInteractionEnd}
     >
       <Select.Trigger placeholder="Select…" />
       <Select.PopUp>

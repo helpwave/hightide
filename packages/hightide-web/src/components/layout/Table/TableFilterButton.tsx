@@ -7,7 +7,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import { Visibility } from '../Visibility'
 import { IconButton } from '../../interaction/IconButton'
 import type { DataType } from '../../data-filter/data-types'
-import type { FilterValue } from '../../data-filter/filter-functions'
+import { FilterValueUtils, type FilterValue } from '../../data-filter/filter-functions'
 import { FilterPopUp } from '../../data-filter/interaction/FilterPopUp'
 
 export type TableFilterButtonProps = {
@@ -21,8 +21,9 @@ export const TableFilterButton = ({
 }: TableFilterButtonProps) => {
   const translation = useHightideTranslation()
   const column = header.column
-  const columnFilterValue = column.getFilterValue()
-  const [filterValue, setFilterValue] = useState<FilterValue | undefined>(columnFilterValue as FilterValue | undefined)
+  const columnFilterValue = column.getFilterValue() as FilterValue | undefined
+  const [filterValue, setFilterValue] = useState<FilterValue | undefined>(columnFilterValue)
+  const [editingFilterValue, setEditingFilterValue] = useState<FilterValue | undefined>(columnFilterValue)
   const hasFilter = !!filterValue
   const anchorRef = useRef<HTMLButtonElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -35,7 +36,8 @@ export const TableFilterButton = ({
   }), [id])
 
   useEffect(() => {
-    setFilterValue(columnFilterValue as FilterValue)
+    setFilterValue(columnFilterValue)
+    setEditingFilterValue(columnFilterValue)
   }, [columnFilterValue])
 
   const isTagsFilter = filterType === 'multiTags' || filterType === 'singleTag'
@@ -78,19 +80,23 @@ export const TableFilterButton = ({
         }}
         anchor={anchorRef}
 
-        onValueChange={setFilterValue}
+        onValueChange={setEditingFilterValue}
         onRemove={() => {
           column.setFilterValue(undefined)
           setIsOpen(false)
         }}
         onClose={() => {
-          column.setFilterValue(filterValue)
+          if (editingFilterValue !== undefined && FilterValueUtils.isValid(editingFilterValue)) {
+            column.setFilterValue(editingFilterValue)
+          } else {
+            setEditingFilterValue(filterValue)
+          }
           setIsOpen(false)
         }}
 
         className="flex-col-2 px-3 py-2 items-start"
         dataType={filterType}
-        value={filterValue}
+        value={editingFilterValue}
 
         name={flexRender(column.columnDef.header, header.getContext())}
 

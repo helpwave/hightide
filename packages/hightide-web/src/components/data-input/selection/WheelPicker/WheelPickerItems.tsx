@@ -14,17 +14,17 @@ export const WheelPickerItems = forwardRef(function WheelPickerItems({
   className,
   ...props
 }: WheelPickerItemsProps, forwardedRef: Ref<HTMLDivElement>) {
-  const { config, options, itemsRef } = useWheelPickerContext<unknown>()
-  const isLooping = config.isLooping
+  const { config, constraints } = useWheelPickerContext<unknown>()
+  const isLooping = constraints.isLooping
   const rowSpan = visibleRowSpan(config.visibleRows)
   const previewCount = isLooping ? Math.ceil(rowSpan) : 0
-  const leadingPreview = wrappedOptions(options, options.length - previewCount, previewCount)
-  const trailingPreview = wrappedOptions(options, 0, previewCount)
+  const leadingPreview = wrappedOptions(config.options, config.options.length - previewCount, previewCount)
+  const trailingPreview = wrappedOptions(config.options, 0, previewCount)
 
   return (
     <div
       {...props}
-      ref={ReactUtils.assingRefsBuilder([forwardedRef, itemsRef])}
+      ref={ReactUtils.assingRefsBuilder([forwardedRef, config.itemsRef])}
       tabIndex={-1}
       className={clsx('wheel-picker-items', className)}
     >
@@ -35,7 +35,7 @@ export const WheelPickerItems = forwardRef(function WheelPickerItems({
           ))}
         </WheelPickerLoopPreview>
       )}
-      {options.map((option) => (
+      {config.options.map((option) => (
         <WheelPickerOption key={option.id} option={option} />
       ))}
       {isLooping && (

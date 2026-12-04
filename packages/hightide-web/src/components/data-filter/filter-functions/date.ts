@@ -3,6 +3,13 @@ import type { FilterOperator } from '../filter-operator'
 import { OPERATORS_WITHOUT_PARAMETERS } from '../filter-operator'
 import type { FilterFn, FilterParameter } from './types'
 
+export function isDateRangeInverted(parameter: FilterParameter): boolean {
+  const minDate = DateUtils.tryParseDate(parameter.dateMin)
+  const maxDate = DateUtils.tryParseDate(parameter.dateMax)
+  if (!minDate || !maxDate) return false
+  return DateUtils.toOnlyDate(minDate).getTime() > DateUtils.toOnlyDate(maxDate).getTime()
+}
+
 export function isDateParameterValid(operator: FilterOperator, parameter: FilterParameter): boolean {
   if (OPERATORS_WITHOUT_PARAMETERS.includes(operator)) {
     return true
@@ -11,7 +18,7 @@ export function isDateParameterValid(operator: FilterOperator, parameter: Filter
     const minDate = DateUtils.tryParseDate(parameter.dateMin)
     const maxDate = DateUtils.tryParseDate(parameter.dateMax)
     if (!minDate || !maxDate) return false
-    return DateUtils.toOnlyDate(minDate).getTime() <= DateUtils.toOnlyDate(maxDate).getTime()
+    return !isDateRangeInverted(parameter)
   }
   return DateUtils.tryParseDate(parameter.dateValue) != null
 }

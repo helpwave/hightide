@@ -19,7 +19,7 @@ export const multiSelectProperty: Story = {
     name: 'Fruits',
     isRequired: false,
     value: options.slice(3, 5),
-    isReadOnly: false,
+    interactionMode: 'editable',
     options: options.map(option => ({
       value: option,
       label: option,

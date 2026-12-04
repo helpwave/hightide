@@ -271,6 +271,8 @@
   "entriesPerPage": "Itens por página",
   "equals": "Igual a",
   "filter": "Filtro",
+  "filterWillNotBeSaved": "Este filtro não será salvo",
+  "swapDates": "Trocar datas",
   "filterNonWhitespace": "Não vazio",
   "greaterThan": "Maior que",
   "greaterThanOrEqual": "Maior ou igual a",

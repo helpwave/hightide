@@ -14,7 +14,7 @@ export const DateTimePickerDialogHeader = forwardRef<HTMLDivElement, DateTimePic
   forwardedRef
 ) {
   const translation = useHightideTranslation()
-  const { state, dispatch, config } = useDateTimePickerDialogContext()
+  const { state, events, config } = useDateTimePickerDialogContext()
 
   return (
     <div
@@ -32,7 +32,10 @@ export const DateTimePickerDialogHeader = forwardRef<HTMLDivElement, DateTimePic
           variant="foreground"
           size="sm"
           icon={Trash}
-          onClick={() => dispatch({ type: 'commit', value: null })}
+          onClick={() => {
+            events.changeValue(null)
+            events.interactionEnd()
+          }}
         />
       </Visibility>
     </div>

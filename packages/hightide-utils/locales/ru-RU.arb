@@ -271,6 +271,8 @@
   "entriesPerPage": "Записей на странице",
   "equals": "Равно",
   "filter": "Фильтр",
+  "filterWillNotBeSaved": "Этот фильтр не будет сохранён",
+  "swapDates": "Поменять даты",
   "filterNonWhitespace": "Непустое",
   "greaterThan": "Больше",
   "greaterThanOrEqual": "Больше или равно",

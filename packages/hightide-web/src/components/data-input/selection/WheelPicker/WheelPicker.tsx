@@ -23,13 +23,12 @@ function WheelPickerComponent<T>({
   value,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onEvent,
+  onInteractionEnd,
   onLoop,
   options,
+  interactionMode,
   isInvalid,
-  isDisabled,
-  isReadOnly,
   isRequired,
   id,
   isLooping,
@@ -47,13 +46,12 @@ function WheelPickerComponent<T>({
       value={value}
       initialValue={initialValue}
       onValueChange={onValueChange}
-      onStateChange={onStateChange}
-      onStateEvent={onStateEvent}
+      onEvent={onEvent}
+      onInteractionEnd={onInteractionEnd}
       onLoop={onLoop}
       options={options}
+      interactionMode={interactionMode}
       isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
       isRequired={isRequired}
       id={id}
       isLooping={isLooping}

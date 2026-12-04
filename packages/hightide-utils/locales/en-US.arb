@@ -292,6 +292,8 @@
   "entriesPerPage": "Entries per page",
   "equals": "Equals",
   "filter": "Filter",
+  "filterWillNotBeSaved": "This filter will not be saved",
+  "swapDates": "Swap dates",
   "filterNonWhitespace": "Non-whitespace",
   "greaterThan": "Greater than",
   "greaterThanOrEqual": "Greater than or equal",

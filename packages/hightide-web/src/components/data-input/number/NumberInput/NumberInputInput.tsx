@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import type { CSSProperties, InputHTMLAttributes } from 'react'
 import { forwardRef } from 'react'
-import { MathUtil } from '@helpwave/hightide-utils/utils'
 import { PropsUtil } from '../../../../utils/propsUtil'
 import { useNumberInputContext } from './NumberInputContext'
 
@@ -10,16 +9,16 @@ export type NumberInputInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 
 export const NumberInputInput = forwardRef<HTMLInputElement, NumberInputInputProps>(function NumberInputInput({
   ...props
 }, forwardedRef) {
+  const { state, events, config, constraints } = useNumberInputContext()
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
   const {
-    state,
-    dispatch,
-    config,
-    minimum,
-    maximum,
+    isInvalid,
+    isRequired,
     approximateMaxCharacters,
     formatDisplayedValue,
     parseDisplayedValue,
-  } = useNumberInputContext()
+  } = config
   const displayed = Number.isFinite(state.value)
     ? (formatDisplayedValue?.(Math.round(state.value)) ?? String(Math.round(state.value)))
     : ''
@@ -31,33 +30,35 @@ export const NumberInputInput = forwardRef<HTMLInputElement, NumberInputInputPro
       type="text"
       inputMode="numeric"
       value={displayed}
-      id={config.id ?? props.id}
-      disabled={config.isDisabled}
-      readOnly={config.isReadOnly}
-      required={config.isRequired}
-      min={minimum}
-      max={maximum}
-      onChange={(event) => {
-        props.onChange?.(event)
-        const parsed = parseDisplayedValue?.(event.target.value) ?? Number(event.target.value)
-        dispatch({ type: 'change', value: MathUtil.clamp(parsed, minimum, maximum) })
-      }}
+      id={config.inputId ?? props.id}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      required={isRequired}
+      min={constraints.minimum}
+      max={constraints.maximum}
       onBlur={(event) => {
         props.onBlur?.(event)
-        dispatch({ type: 'commit', value: state.value })
+        events.interactionEnd()
+      }}
+      onChange={(event) => {
+        props.onChange?.(event)
+        if (constraints.interactionMode === 'editable') {
+          const parsed = parseDisplayedValue?.(event.target.value) ?? Number(event.target.value)
+          events.changeValue(parsed)
+        }
       }}
       data-value={PropsUtil.dataAttributes.bool(Number.isFinite(state.value))}
       {...PropsUtil.dataAttributes.interactionStates({
-        disabled: config.isDisabled,
-        invalid: config.isInvalid,
-        readOnly: config.isReadOnly,
-        required: config.isRequired,
+        disabled: isDisabled,
+        invalid: isInvalid,
+        readOnly: isReadOnly,
+        required: isRequired,
       })}
       {...PropsUtil.aria.interactionStates({
-        disabled: config.isDisabled,
-        invalid: config.isInvalid,
-        readOnly: config.isReadOnly,
-        required: config.isRequired,
+        disabled: isDisabled,
+        invalid: isInvalid,
+        readOnly: isReadOnly,
+        required: isRequired,
       }, props)}
       className={clsx('input-element number-input', props.className)}
       style={{

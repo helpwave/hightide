@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef, useEffect, useRef } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { useFileInputContext } from './FileInputContext'
+import { useFileInputController } from './FileInputContext'
 import { createFileInputItemsFromFileList, normalizeFileInputAccept, resolveFileInputMaxFiles } from './fileInputItem'
 
 export type FileInputInputProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'accept' | 'multiple' | 'disabled' | 'hidden' | 'onChange'>
@@ -10,33 +10,35 @@ export const FileInputInput = forwardRef<HTMLInputElement, FileInputInputProps>(
   props,
   forwardedRef
 ) {
-  const context = useFileInputContext()
+  const { state, events, config, constraints } = useFileInputController()
   const inputRef = useRef<HTMLInputElement>(null)
-  const seenPickerRequestRef = useRef(context.nativePickerRequest)
-  const maxFileCount = resolveFileInputMaxFiles(context.maxFiles)
+  const seenPickerRequestRef = useRef(config.nativePickerRequest)
+  const maxFileCount = resolveFileInputMaxFiles(constraints.maxFiles)
   const isSingleFile = maxFileCount === 1
-  const remainingFileSlots = Math.max(maxFileCount - context.files.length, 0)
+  const remainingFileSlots = Math.max(maxFileCount - state.value.length, 0)
+  const isDisabled = constraints.interactionMode === 'disabled'
+  const isReadOnly = constraints.interactionMode === 'readonly'
 
   useEffect(() => {
-    if (context.nativePickerRequest === seenPickerRequestRef.current) {
+    if (config.nativePickerRequest === seenPickerRequestRef.current) {
       return
     }
-    seenPickerRequestRef.current = context.nativePickerRequest
+    seenPickerRequestRef.current = config.nativePickerRequest
     inputRef.current?.click()
-  }, [context.nativePickerRequest])
+  }, [config.nativePickerRequest])
 
   return (
     <input
       {...props}
       ref={ReactUtils.assingRefsBuilder([forwardedRef, inputRef])}
       type="file"
-      accept={normalizeFileInputAccept(context.accept).join(',') || undefined}
+      accept={normalizeFileInputAccept(constraints.accept).join(',') || undefined}
       multiple={remainingFileSlots > 1}
       hidden={true}
       tabIndex={-1}
-      disabled={context.isDisabled || context.isReadOnly || (!isSingleFile && !context.canAddFiles)}
+      disabled={isDisabled || isReadOnly || (!isSingleFile && remainingFileSlots === 0)}
       onChange={(event) => {
-        context.addFiles(createFileInputItemsFromFileList(event.target.files))
+        events.addFiles(createFileInputItemsFromFileList(event.target.files))
         event.target.value = ''
       }}
     />

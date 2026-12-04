@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { dateInputConfig } from '../useDateStateMachine'
-import { DateTimeWheelPickerContext, type DateTimeWheelPickerContextConfig } from './DateTimeWheelPickerContext'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
+import { DateTimeWheelPickerContext } from './DateTimeWheelPickerContext'
+import type { DateTimeWheelPickerController } from './DateTimeWheelPickerController'
 import {
   dateTimeWheelPickerStateTransition,
   type DateTimeWheelPickerEvent,
@@ -15,16 +15,15 @@ export type DateTimeWheelPickerStateManagerProps =
   DateTimeWheelPickerOptions
 
 export function DateTimeWheelPickerStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
+  onInteractionEnd,
+  interactionMode = 'editable',
+  isInvalid = false,
+  isRequired = false,
   id,
   start,
   end,
@@ -34,35 +33,72 @@ export function DateTimeWheelPickerStateManager({
   minuteIncrement,
   secondIncrement,
   millisecondIncrement,
-  precision,
+  dayPrecision = 'day',
+  timePrecision = 'minute',
   children,
 }: DateTimeWheelPickerStateManagerProps) {
-  const config = useMemo<DateTimeWheelPickerContextConfig>(() => ({
-    ...dateInputConfig({ isInvalid, isDisabled, isReadOnly, isRequired, id }),
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? new Date(),
+    onValueChange,
+  })
+
+  const state = useMemo<DateTimeWheelPickerController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<DateTimeWheelPickerController['constraints']>(() => ({
+    interactionMode,
     start,
     end,
-    isLooping,
-    loopingBehaviour,
     is24HourFormat,
+    loopingBehaviour,
+    dayPrecision,
+    timePrecision,
+  }), [dayPrecision, end, interactionMode, is24HourFormat, loopingBehaviour, start, timePrecision])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<DateTimeWheelPickerController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    isLooping,
     minuteIncrement,
     secondIncrement,
     millisecondIncrement,
-    precision,
-  }), [end, is24HourFormat, isDisabled, isInvalid, isLooping, isReadOnly, isRequired, loopingBehaviour, millisecondIncrement, minuteIncrement, precision, secondIncrement, start, id])
-  const machine = useInputStateManager({
+  }), [generatedId, id, isInvalid, isLooping, isRequired, millisecondIncrement, minuteIncrement, secondIncrement])
+
+  const events = useMemo<DateTimeWheelPickerController['events']>(() => {
+    const run = (event: DateTimeWheelPickerEvent) => {
+      const nextState = dateTimeWheelPickerStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next: Date) => {
+        run({ type: 'changeValue', value: next })
+      },
+      setValue: (next: Date) => {
+        run({ type: 'setValue', value: next })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<DateTimeWheelPickerController>(() => ({
     state,
-    value,
-    onValueChange,
-    initialState: { value: initialValue ?? value ?? new Date() },
-    transition: dateTimeWheelPickerStateTransition,
-    onStateChange,
-    onStateEvent,
-  })
-  const contextValue = useMemo(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <DateTimeWheelPickerContext.Provider value={contextValue}>

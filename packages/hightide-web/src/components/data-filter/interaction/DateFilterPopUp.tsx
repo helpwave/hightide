@@ -3,6 +3,7 @@ import { DateFilter } from '../data-input/DateFilter'
 import type { FilterInputValue } from '../data-input/filter-value'
 import type { FilterOperatorDate } from '../filter-operator'
 import { FilterOperatorUtils, operatorNeedsParameter } from '../filter-operator'
+import { isDateRangeInverted } from '../filter-functions'
 import { FilterPopUpShell } from './FilterBasePopUp'
 import type { FilterPopUpProps } from './FilterPopUpProps'
 
@@ -38,6 +39,7 @@ export const DateFilterPopUp = forwardRef<HTMLDivElement, FilterPopUpProps>(func
         name={name}
         onRemove={onRemove}
         noParameterRequired={!operatorNeedsParameter(operator)}
+        isInvalid={isDateRangeInverted(parameter)}
         operator={<DateFilter.Operator />}
       >
         <DateFilter.Parameter />

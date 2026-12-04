@@ -6,7 +6,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { IconButton } from '../../../interaction/IconButton'
 import { TextInput } from '../../text/TextInput'
-import { useComboboxContext } from './ComboboxContext'
+import { useComboboxController } from './ComboboxContext'
 import { useSelectionListKeyDown } from '../useSelectionListKeyDown'
 
 export type ComboboxSearchbarProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value'>
@@ -14,8 +14,8 @@ export type ComboboxSearchbarProps = Omit<InputHTMLAttributes<HTMLInputElement>,
 export const ComboboxSearchbar = forwardRef<HTMLInputElement, ComboboxSearchbarProps>(
   function ComboboxSearchbar(props, ref: ForwardedRef<HTMLInputElement>) {
     const translation = useHightideTranslation()
-    const context = useComboboxContext()
-    const { setIds } = context.config
+    const { state, events, config, constraints } = useComboboxController()
+    const { setTriggerId } = config
     const {
       id,
       disabled,
@@ -29,59 +29,60 @@ export const ComboboxSearchbar = forwardRef<HTMLInputElement, ComboboxSearchbarP
     } = props
 
     useEffect(() => {
-      if (id) setIds((prev) => ({ ...prev, trigger: id }))
-    }, [id, setIds])
+      if (id) setTriggerId(id)
+    }, [id, setTriggerId])
 
     const keyHandler = useSelectionListKeyDown({
       isSearchVisible: true,
-      highlightedId: context.highlightedId,
-      highlightNext: context.highlightNext,
-      highlightPrevious: context.highlightPrevious,
-      highlightFirst: context.highlightFirst,
-      highlightLast: context.highlightLast,
-      onConfirm: context.selectOption,
+      highlightedId: state.highlightedId,
+      highlightNext: events.highlightNext,
+      highlightPrevious: events.highlightPrevious,
+      highlightFirst: events.highlightFirst,
+      highlightLast: events.highlightLast,
+      onConfirm: events.select,
       confirmOnSpace: false,
     })
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(event)
       if (event.key === 'Escape') {
-        context.setIsOpen(false)
+        events.setIsOpen(false)
         event.preventDefault()
         return
       }
       keyHandler(event)
     }
 
-    const isDisabled = disabled ?? context.isDisabled
-    const isReadOnly = readOnly ?? context.isReadOnly
-    const showClear = context.config.hasClearIcon && !isDisabled && !isReadOnly && (context.search.searchQuery.length > 0 || context.value !== null)
+    const isDisabled = disabled ?? constraints.interactionMode === 'disabled'
+    const isReadOnly = readOnly ?? false
+    const canEdit = !isDisabled && !isReadOnly && constraints.interactionMode === 'editable'
+    const showClear = config.hasClearIcon && canEdit && (state.searchQuery.length > 0 || state.value !== null)
+    const interactionMode = isDisabled ? 'disabled' : isReadOnly ? 'readonly' : 'editable'
 
     return (
       <div className="combobox-control">
         <TextInput
-          id={context.config.ids.trigger}
-          inputRef={ReactUtils.assingRefsBuilder([context.layout.searchbarRef, ref])}
-          value={context.search.searchQuery}
-          onValueChange={context.search.setSearchQuery}
-          isInvalid={context.isInvalid}
-          isDisabled={isDisabled}
-          isReadOnly={isReadOnly}
-          isRequired={required ?? context.isRequired}
+          id={config.ids.trigger}
+          inputRef={ReactUtils.assingRefsBuilder([config.searchbarRef, ref])}
+          value={state.searchQuery}
+          onValueChange={events.setSearchQuery}
+          interactionMode={interactionMode}
+          isInvalid={config.isInvalid}
+          isRequired={required ?? config.isRequired}
           inputProps={{
             ...inputProps,
-            'id': context.config.ids.trigger,
+            'id': config.ids.trigger,
             'onKeyDown': handleKeyDown,
             'onFocus': (event) => {
               onFocus?.(event)
-              if (!context.isDisabled && !context.isReadOnly) context.setIsOpen(true)
+              if (!isDisabled) events.setIsOpen(true)
             },
             'placeholder': placeholder ?? translation('search'),
             'role': 'combobox',
-            'aria-expanded': context.config.isInline || context.isOpen,
-            'aria-controls': context.config.ids.listbox,
-            'aria-activedescendant': context.highlightedId
-              ? context.config.ids.listbox + '-' + context.highlightedId
+            'aria-expanded': config.isInline || state.isOpen,
+            'aria-controls': config.ids.listbox,
+            'aria-activedescendant': state.highlightedId
+              ? config.ids.listbox + '-' + state.highlightedId
               : undefined,
             'aria-autocomplete': 'list',
             'className': clsx('combobox-input', className),
@@ -100,7 +101,7 @@ export const ComboboxSearchbar = forwardRef<HTMLInputElement, ComboboxSearchbarP
             }}
             onClick={(event) => {
               event.stopPropagation()
-              context.clear()
+              events.clear()
             }}
           />
         )}

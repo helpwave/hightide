@@ -1,5 +1,5 @@
-import type { ComponentRef, Ref } from 'react'
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import { type ComponentRef, type Ref } from 'react'
+import type { DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
 import type {
@@ -9,7 +9,7 @@ import type {
 } from '../TimePicker'
 import type { DateWheelPickerLayout, DateWheelPickerLayoutProps } from '../DateWheelPicker'
 import type { TimeWheelPickerLayout, TimeWheelPickerLayoutProps } from '../TimeWheelPicker'
-import { DateTimeWheelPickerContext } from './DateTimeWheelPickerContext'
+import { DateTimeWheelPickerContext, useDateTimeWheelPickerContext } from './DateTimeWheelPickerContext'
 import { DateTimeWheelPickerLayout, type DateTimeWheelPickerLayoutProps } from './DateTimeWheelPickerLayout'
 import { DateTimeWheelPickerWheels } from './DateTimeWheelPickerWheels'
 import { DateTimeWheelPickerStateManager, type DateTimeWheelPickerStateManagerProps } from './DateTimeWheelPickerStateManager'
@@ -23,7 +23,8 @@ export type DateTimeWheelPickerProps = Omit<DateTimeWheelPickerStateManagerProps
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
-  precision?: DateTimePrecision,
+  dayPrecision?: DayPrecision,
+  timePrecision?: TimePrecision,
   layoutRef?: Ref<ComponentRef<typeof DateTimeWheelPickerLayout>>,
   layoutProps?: DateTimeWheelPickerLayoutProps,
   dateWheelPickerRef?: Ref<ComponentRef<typeof DateWheelPickerLayout>>,
@@ -33,53 +34,17 @@ export type DateTimeWheelPickerProps = Omit<DateTimeWheelPickerStateManagerProps
 }
 
 const DateTimeWheelPickerComponent = ({
-  value,
-  initialValue = new Date(),
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  start,
-  end,
-  isLooping,
-  loopingBehaviour,
-  is24HourFormat,
-  minuteIncrement,
-  secondIncrement,
-  millisecondIncrement,
-  precision,
   layoutRef,
   layoutProps,
   dateWheelPickerRef,
   dateWheelPickerProps,
   timeWheelPickerRef,
   timeWheelPickerProps,
+  ...props
 }: DateTimeWheelPickerProps) => {
 
   return (
-    <DateTimeWheelPickerStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-      start={start}
-      end={end}
-      isLooping={isLooping}
-      loopingBehaviour={loopingBehaviour}
-      is24HourFormat={is24HourFormat}
-      minuteIncrement={minuteIncrement}
-      secondIncrement={secondIncrement}
-      millisecondIncrement={millisecondIncrement}
-      precision={precision}
-    >
+    <DateTimeWheelPickerStateManager {...props}>
       <DateTimeWheelPickerLayout
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
         {...layoutProps}
@@ -102,4 +67,5 @@ export const DateTimeWheelPicker = Object.assign(DateTimeWheelPickerComponent, {
   Context: DateTimeWheelPickerContext,
   Provider: DateTimeWheelPickerContext.Provider,
   Consumer: DateTimeWheelPickerContext.Consumer,
+  useContext: useDateTimeWheelPickerContext
 })

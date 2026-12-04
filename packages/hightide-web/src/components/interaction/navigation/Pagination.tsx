@@ -68,7 +68,7 @@ export const Pagination = ({
       <div className="flex-row-2 min-w-56 items-center justify-center mx-2 text-center">
         <TextInput
           value={value}
-          isDisabled={noPages}
+          interactionMode={noPages ? 'disabled' : 'editable'}
           onValueChange={next => {
             const nextValue = next
               ? MathUtil.clamp(Number(next), 1, pageCount).toString()

@@ -1,3 +1,4 @@
+import type { InputInteractionMode } from '@helpwave/hightide-utils/interfaces'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { Select } from '../../data-input/selection/Select/Select'
 import type { FilterOperator } from '../filter-operator'
@@ -8,8 +9,7 @@ export type FilterOperatorSelectProps<O extends FilterOperator> = {
   value: O,
   onValueChange: (operator: O) => void,
   operators: readonly O[],
-  isDisabled?: boolean,
-  isReadOnly?: boolean,
+  interactionMode?: InputInteractionMode,
   isInvalid?: boolean,
   isRequired?: boolean,
 }
@@ -18,8 +18,7 @@ export function FilterOperatorSelect<O extends FilterOperator>({
   value,
   onValueChange,
   operators,
-  isDisabled,
-  isReadOnly,
+  interactionMode,
   isInvalid,
   isRequired,
 }: FilterOperatorSelectProps<O>) {
@@ -28,12 +27,11 @@ export function FilterOperatorSelect<O extends FilterOperator>({
   return (
     <Select<string>
       value={value}
-      onValueChange={(newOperator) => {
+      onValueChange={(newOperator: string | null) => {
         if (newOperator == null) return
         onValueChange(newOperator as O)
       }}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
+      interactionMode={interactionMode}
       isInvalid={isInvalid}
       isRequired={isRequired}
       triggerProps={{

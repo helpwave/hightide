@@ -14,7 +14,7 @@ export const SearchBarSearchButton = forwardRef<HTMLButtonElement, SearchBarSear
   forwardedRef
 ) {
   const translation = useHightideTranslation()
-  const { state, dispatch } = useSearchBarContext()
+  const { state, events } = useSearchBarContext()
 
   return (
     <IconButton
@@ -26,7 +26,8 @@ export const SearchBarSearchButton = forwardRef<HTMLButtonElement, SearchBarSear
       variant="foreground"
       onClick={(event) => {
         props.onClick?.(event)
-        dispatch({ type: 'commit', value: state.value })
+        events.search(state.value)
+        events.interactionEnd()
       }}
       className={clsx('search-bar-icon-button', props.className)}
     >

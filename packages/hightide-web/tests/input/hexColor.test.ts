@@ -1,4 +1,13 @@
-import { colorInputStateFromHex, colorInputStateTransition } from '../../src/components/data-input/color/ColorInput/ColorInputState'
+import {
+  colorInputStateFromHex,
+  colorInputStateTransition,
+  type ColorInputConstraints
+} from '../../src/components/data-input/color/ColorInput/ColorInputState'
+
+const editableAlpha: ColorInputConstraints = {
+  interactionMode: 'editable',
+  hasAlpha: true,
+}
 import {
   clampUnit,
   expandHexInput,
@@ -54,44 +63,45 @@ describe('color position', () => {
 describe('color input state', () => {
   test('commits a complete hex while typing and expands shorthand on commit', () => {
     const initial = colorInputStateFromHex('#000000', true)
-    const partial = colorInputStateTransition(initial, { type: 'textChange', text: 'ab' })
+    const partial = colorInputStateTransition(initial, editableAlpha, { type: 'textChange', text: 'ab' })
     expect(partial.value).toBe('#000000ff')
     expect(partial.text).toBe('#ab')
 
-    const shorthand = colorInputStateTransition(partial, { type: 'commitText' })
+    const shorthand = colorInputStateTransition(partial, editableAlpha, { type: 'blur' })
     expect(shorthand.value).toBe('#000000ff')
 
     const three = colorInputStateTransition(
       { ...initial, text: '#abc' },
-      { type: 'commitText' }
+      editableAlpha,
+      { type: 'blur' }
     )
     expect(three.value).toBe('#aabbccff')
     expect(three.text).toBe('#aabbccff')
 
-    const complete = colorInputStateTransition(initial, { type: 'textChange', text: '#112233ff' })
+    const complete = colorInputStateTransition(initial, editableAlpha, { type: 'textChange', text: '#112233ff' })
     expect(complete.value).toBe('#112233ff')
   })
 
   test('expands shorthand onto an alpha value', () => {
     const initial = colorInputStateFromHex('#000000ff', true)
-    const fromOne = colorInputStateTransition({ ...initial, text: '#a' }, { type: 'blur' })
+    const fromOne = colorInputStateTransition({ ...initial, text: '#a' }, editableAlpha, { type: 'blur' })
     expect(fromOne.value).toBe('#aaaaaaaa')
 
-    const fromThree = colorInputStateTransition({ ...initial, text: '#abc' }, { type: 'commitText' })
+    const fromThree = colorInputStateTransition({ ...initial, text: '#abc' }, editableAlpha, { type: 'blur' })
     expect(fromThree.value).toBe('#aabbccff')
 
-    const fromFour = colorInputStateTransition({ ...initial, text: '#abcd' }, { type: 'commitText' })
+    const fromFour = colorInputStateTransition({ ...initial, text: '#abcd' }, editableAlpha, { type: 'blur' })
     expect(fromFour.value).toBe('#aabbccdd')
 
-    const fromSix = colorInputStateTransition({ ...initial, text: '#ff0000' }, { type: 'commitText' })
+    const fromSix = colorInputStateTransition({ ...initial, text: '#ff0000' }, editableAlpha, { type: 'blur' })
     expect(fromSix.value).toBe('#ff0000ff')
   })
 
   test('maps the square to white on the left, dark on the bottom, and saturated on the top right', () => {
     const initial = colorInputStateFromHex('#112233', true)
-    const left = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 0, valueLevel: 1 })
-    const bottom = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 1, valueLevel: 0 })
-    const topRight = colorInputStateTransition(initial, { type: 'pickSaturation', saturation: 1, valueLevel: 1 })
+    const left = colorInputStateTransition(initial, editableAlpha, { type: 'pickSaturation', saturation: 0, valueLevel: 1 })
+    const bottom = colorInputStateTransition(initial, editableAlpha, { type: 'pickSaturation', saturation: 1, valueLevel: 0 })
+    const topRight = colorInputStateTransition(initial, editableAlpha, { type: 'pickSaturation', saturation: 1, valueLevel: 1 })
 
     expect(left.value).toBe('#ffffffff')
     expect(bottom.value).toBe('#000000ff')
@@ -101,19 +111,19 @@ describe('color input state', () => {
 
   test('resets alpha to fully opaque', () => {
     const initial = colorInputStateFromHex('#11223380', true)
-    const reset = colorInputStateTransition(initial, { type: 'resetAlpha' })
+    const reset = colorInputStateTransition(initial, editableAlpha, { type: 'resetAlpha' })
     expect(reset.value).toBe('#112233ff')
     expect(reset.alphaLevel).toBe(1)
-    expect(colorInputStateTransition(reset, { type: 'resetAlpha' })).toBe(reset)
+    expect(colorInputStateTransition(reset, editableAlpha, { type: 'resetAlpha' })).toBe(reset)
   })
 
   test('stores the hue edge instead of jumping back to the start', () => {
     const initial = colorInputStateFromHex('#000000', true)
-    const picked = colorInputStateTransition(initial, { type: 'pickHue', hue: 1 })
+    const picked = colorInputStateTransition(initial, editableAlpha, { type: 'pickHue', hue: 1 })
     expect(picked.hue).toBe(1)
     expect(picked.hue).not.toBe(0)
 
-    const saturated = colorInputStateTransition(picked, {
+    const saturated = colorInputStateTransition(picked, editableAlpha, {
       type: 'pickSaturation',
       saturation: 1.4,
       valueLevel: -1,

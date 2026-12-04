@@ -271,6 +271,8 @@
   "entriesPerPage": "Entradas por página",
   "equals": "Igual a",
   "filter": "Filtro",
+  "filterWillNotBeSaved": "Este filtro no se guardará",
+  "swapDates": "Intercambiar fechas",
   "filterNonWhitespace": "No vacío",
   "greaterThan": "Mayor que",
   "greaterThanOrEqual": "Mayor o igual que",

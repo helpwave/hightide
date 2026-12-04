@@ -16,7 +16,7 @@ export const calendarDatePicker: Story = {
     initialValue: new Date(),
     start: DateUtils.subtractDuration(new Date(), { years: 50 }),
     end: DateUtils.addDuration(new Date(), { years: 50 }),
-    initialDisplay: 'day',
+    initialDisplayMode: 'day',
     yearMonthPickerProps: {},
     calendarDayPickerProps: {},
     onValueChange: action('onValueChange'),

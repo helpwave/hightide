@@ -6,7 +6,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import { useFormFieldContext } from './FormFieldContext'
 
 export type FormFieldErrorProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
-  children?: (error: FormError) => ReactNode,
+  errorRenderer?: (error: FormError) => ReactNode,
 }
 
 const translateFormError = (
@@ -24,14 +24,14 @@ const translateFormError = (
 }
 
 export const FormFieldError = forwardRef<HTMLDivElement, FormFieldErrorProps>(function FormFieldError({
-  children,
+  errorRenderer,
   ...props
 }, forwardedRef) {
   const { ids, errors } = useFormFieldContext()
   const translation = useHightideTranslation()
   if (errors.length === 0) return null
 
-  const renderError = children ?? ((error: FormError) => translateFormError(translation, error))
+  const renderError = errorRenderer ?? ((error: FormError) => translateFormError(translation, error))
 
   return (
     <div

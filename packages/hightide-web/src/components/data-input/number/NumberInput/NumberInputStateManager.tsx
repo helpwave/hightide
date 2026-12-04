@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { NumberInputContext, type NumberInputContextValue } from './NumberInputContext'
+import { NumberInputContext } from './NumberInputContext'
+import type { NumberInputController } from './NumberInputController'
 import { numberInputStateTransition, type NumberInputEvent, type NumberInputState } from './NumberInputState'
 
 export type NumberInputStateManagerProps = DOMInputStateManagerProps<NumberInputState, NumberInputEvent> & {
@@ -13,15 +14,14 @@ export type NumberInputStateManagerProps = DOMInputStateManagerProps<NumberInput
 }
 
 export function NumberInputStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   minimum,
@@ -31,41 +31,60 @@ export function NumberInputStateManager({
   parseDisplayedValue,
   children,
 }: NumberInputStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? 0,
     onValueChange,
-    initialState: { value: initialValue ?? value ?? 0 },
-    transition: numberInputStateTransition,
-    onStateChange,
-    onStateEvent,
   })
-  const config = useMemo(() => ({
+
+  const state = useMemo<NumberInputController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
+
+  const constraints = useMemo<NumberInputController['constraints']>(() => ({
+    interactionMode,
+    minimum,
+    maximum,
+  }), [interactionMode, maximum, minimum])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<NumberInputController['config']>(() => ({
+    inputId: id ?? generatedId,
     isInvalid,
-    isDisabled,
-    isReadOnly,
     isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
-  const contextValue = useMemo<NumberInputContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
-    config,
-    minimum,
-    maximum,
     approximateMaxCharacters,
     formatDisplayedValue,
     parseDisplayedValue,
-  }), [
-    approximateMaxCharacters,
+  }), [approximateMaxCharacters, formatDisplayedValue, generatedId, id, isInvalid, isRequired, parseDisplayedValue])
+
+  const events = useMemo<NumberInputController['events']>(() => {
+    const run = (event: NumberInputEvent) => {
+      const nextState = numberInputStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next: number) => {
+        run({ type: 'changeValue', value: next })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<NumberInputController>(() => ({
+    state,
     config,
-    formatDisplayedValue,
-    machine.dispatch,
-    machine.state,
-    maximum,
-    minimum,
-    parseDisplayedValue,
-  ])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <NumberInputContext.Provider value={contextValue}>

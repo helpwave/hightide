@@ -13,13 +13,12 @@ type Story = StoryObj<typeof meta>
 export const fileInput: Story = {
   args: {
     initialValue: [],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     maxFiles: undefined,
     maxVisualFiles: undefined,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }
 
@@ -31,26 +30,24 @@ export const fileInputWithFiles: Story = {
       createFileInputItem({ name: 'consent.pdf' }),
       createFileInputItem({ name: 'scan.png' }),
     ],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     maxFiles: 6,
     maxVisualFiles: 2,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }
 
 export const fileInputSingleFile: Story = {
   args: {
     initialValue: [],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     maxFiles: 1,
     accept: ['.pdf', 'image/png'],
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }
 
@@ -60,13 +57,12 @@ export const fileInputLimited: Story = {
       createFileInputItem({ name: 'lab-results.pdf' }),
       createFileInputItem({ name: 'referral.docx' }),
     ],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     maxFiles: 3,
     accept: ['.pdf', '.docx', '.png'],
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
 }
 
@@ -77,23 +73,21 @@ export const fileInputComposed: Story = {
       createFileInputItem({ name: 'referral.docx' }),
       createFileInputItem({ name: 'consent.pdf' }),
     ],
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     maxFiles: 4,
     maxVisualFiles: 2,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: (args) => (
     <FileInput.StateManager
       initialValue={args.initialValue}
-      isDisabled={args.isDisabled}
+      interactionMode={args.interactionMode}
       isInvalid={args.isInvalid}
-      isReadOnly={args.isReadOnly}
       maxFiles={args.maxFiles}
       onValueChange={args.onValueChange}
-      onStateEvent={args.onStateEvent}
+      onInteractionEnd={args.onInteractionEnd}
     >
       <FileInput.Layout>
         <FileInput.Input />

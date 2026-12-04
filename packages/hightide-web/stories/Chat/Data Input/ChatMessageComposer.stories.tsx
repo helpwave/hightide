@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { action } from 'storybook/actions'
-import { useControllableStateStore } from '@helpwave/hightide-utils/hooks'
 import { Camera, Paperclip } from 'lucide-react'
 import {
   ChatMessageComposer,
   type ChatMessageComposerState
 } from '../../../src/components/chat/data-input/ChatMessageComposer'
+import { chatMessageComposerStateTransition } from '../../../src/components/chat/data-input/ChatMessageComposer/ChatMessageComposerState'
 import { IconButton } from '../../../src/components/interaction/IconButton'
 
 const meta: Meta<typeof ChatMessageComposer> = {
@@ -39,7 +39,7 @@ const composerActions = (
 
 export const chatMessageComposer: Story = {
   args: {
-    isDisabled: false,
+    interactionMode: 'editable',
     onSend: action('onSend'),
     textareaProps: {
       placeholder: 'Nachricht an Dr. med. Sophie Vogt schreiben',
@@ -76,7 +76,8 @@ export const withoutActions: Story = {
 export const composed: Story = {
   args: {
     onSend: action('onSend'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
+    interactionMode: 'editable',
     textareaProps: {
       placeholder: 'Nachricht schreiben',
     },
@@ -86,27 +87,20 @@ export const composed: Story = {
     actions: composerActions,
   },
   render: function Composed(args) {
+    const interactionMode = args.interactionMode ?? 'editable'
     const [state, setState] = useState<ChatMessageComposerState>({
       value: args.initialValue ?? '',
-    })
-    const controlled = useControllableStateStore({
-      state,
-      onStateChange: (next) => {
-        action('onStateChange')(next)
-        setState(next)
-      },
     })
 
     return (
       <div className="w-150 max-w-full">
         <ChatMessageComposer.StateManager
-          state={controlled.store}
-          onStateChange={controlled.onStateChange}
-          onStateEvent={args.onStateEvent}
+          state={state}
+          onEvent={(event) => setState((current) => chatMessageComposerStateTransition(current, { interactionMode }, event))}
+          onInteractionEnd={args.onInteractionEnd}
           onSend={args.onSend}
           isInvalid={args.isInvalid}
-          isDisabled={args.isDisabled}
-          isReadOnly={args.isReadOnly}
+          interactionMode={interactionMode}
           isRequired={args.isRequired}
           id={args.id}
         >

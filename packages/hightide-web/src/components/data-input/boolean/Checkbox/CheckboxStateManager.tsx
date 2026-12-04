@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { useInputStateManager } from '@helpwave/hightide-utils/hooks'
-import { CheckboxContext, type CheckboxContextValue, type CheckboxSize } from './CheckboxContext'
+import { CheckboxContext } from './CheckboxContext'
+import type { CheckboxController, CheckboxSize } from './CheckboxController'
 import { checkboxStateTransition, type CheckboxEvent, type CheckboxState } from './CheckboxState'
 
 export type CheckboxStateManagerProps = DOMInputStateManagerProps<CheckboxState, CheckboxEvent> & {
@@ -10,46 +11,74 @@ export type CheckboxStateManagerProps = DOMInputStateManagerProps<CheckboxState,
 }
 
 export function CheckboxStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   size = 'md',
   isIndeterminate = false,
   children,
 }: CheckboxStateManagerProps) {
-  const machine = useInputStateManager({
-    state,
-    value,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState({
+    value: controlledValue,
+    initialValue: initialValue ?? false,
     onValueChange,
-    initialState: { value: initialValue ?? value ?? false },
-    transition: checkboxStateTransition,
-    onStateChange,
-    onStateEvent,
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id])
+  const state = useMemo<CheckboxController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return {
+      value,
+    }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<CheckboxContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
-    config,
+  const constraints = useMemo<CheckboxController['constraints']>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<CheckboxController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
     size,
     isIndeterminate,
-  }), [config, isIndeterminate, machine.dispatch, machine.state, size])
+  }), [generatedId, id, isIndeterminate, isInvalid, isRequired, size])
+
+  const events = useMemo<CheckboxController['events']>(() => {
+    const run = (event: CheckboxEvent) => {
+      const nextState = checkboxStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    }
+    return {
+      changeValue: (next) => {
+        run({ type: 'changeValue', value: next })
+      },
+      toggle: () => {
+        run({ type: 'toggle' })
+      },
+      interactionEnd: onInteractionEndStable,
+    }
+  }, [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<CheckboxController>(() => ({
+    state,
+    config,
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <CheckboxContext.Provider value={contextValue}>

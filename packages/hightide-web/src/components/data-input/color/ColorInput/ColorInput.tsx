@@ -1,6 +1,6 @@
 import type { ComponentRef, Ref } from 'react'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
-import { ColorInputContext } from './ColorInputContext'
+import { ColorInputContext, useColorInputContext } from './ColorInputContext'
 import { ColorInputControl, type ColorInputControlProps } from './ColorInputControl'
 import { ColorInputDialog } from './ColorInputDialog'
 import { ColorInputField, type ColorInputFieldProps } from './ColorInputField'
@@ -9,8 +9,6 @@ import { ColorInputStateManager, type ColorInputStateManagerProps } from './Colo
 import { ColorInputSwatch } from './ColorInputSwatch'
 
 export type ColorInputProps = Omit<ColorInputStateManagerProps, 'children'> & {
-  hasAlpha?: boolean,
-  isCapitalized?: boolean,
   layoutRef?: Ref<ComponentRef<typeof ColorInputLayout>>,
   layoutProps?: ColorInputLayoutProps,
   controlRef?: Ref<ComponentRef<typeof ColorInputControl>>,
@@ -20,38 +18,16 @@ export type ColorInputProps = Omit<ColorInputStateManagerProps, 'children'> & {
 }
 
 const ColorInputComponent = ({
-  value,
-  initialValue,
-  onValueChange,
-  onStateEvent,
-  isInvalid,
-  isDisabled,
-  isReadOnly,
-  isRequired,
-  id,
-  hasAlpha = false,
-  isCapitalized = false,
   layoutRef,
   layoutProps,
   controlRef,
   controlProps,
   inputRef,
   inputProps,
+  ...props
 }: ColorInputProps) => {
   return (
-    <ColorInputStateManager
-      value={value}
-      initialValue={initialValue}
-      onValueChange={onValueChange}
-      hasAlpha={hasAlpha}
-      isCapitalized={isCapitalized}
-      onStateEvent={onStateEvent}
-      isInvalid={isInvalid}
-      isDisabled={isDisabled}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      id={id}
-    >
+    <ColorInputStateManager {...props}>
       <ColorInputLayout
         {...layoutProps}
         ref={ReactUtils.assingRefsBuilder([layoutRef])}
@@ -82,4 +58,5 @@ export const ColorInput = Object.assign(ColorInputComponent, {
   Context: ColorInputContext,
   Provider: ColorInputContext.Provider,
   Consumer: ColorInputContext.Consumer,
+  useContext: useColorInputContext,
 })

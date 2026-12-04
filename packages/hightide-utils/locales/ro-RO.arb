@@ -271,6 +271,8 @@
   "entriesPerPage": "Intrări pe pagină",
   "equals": "Egal cu",
   "filter": "Filtru",
+  "filterWillNotBeSaved": "Acest filtru nu va fi salvat",
+  "swapDates": "Inversează datele",
   "filterNonWhitespace": "Fără spații goale",
   "greaterThan": "Mai mare decât",
   "greaterThanOrEqual": "Mai mare sau egal cu",

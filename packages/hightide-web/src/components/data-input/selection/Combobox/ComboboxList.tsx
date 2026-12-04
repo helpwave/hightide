@@ -6,7 +6,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { Icon } from '../../../visualization/Icon'
 import { useSelectionListKeyDown } from '../useSelectionListKeyDown'
-import { useComboboxContext } from './ComboboxContext'
+import { useComboboxController } from './ComboboxContext'
 import { ComboboxListItemElement, type ComboboxListElementProps } from './ComboboxListItemElement'
 
 export type { ComboboxListElementProps } from './ComboboxListItemElement'
@@ -28,32 +28,32 @@ const ComboboxListImpl = forwardRef<HTMLUListElement, ComboboxListProps<unknown>
   ...props
 }: ComboboxListProps<T>, ref: ForwardedRef<HTMLUListElement>) {
   const translation = useHightideTranslation()
-  const context = useComboboxContext<T>()
+  const { state, events, config, constraints } = useComboboxController<T>()
 
-  const { newValueId, isAllowingNewValue } = context.config
-  const newValue = context.search.searchQuery.trim()
-  const showNewValue = isAllowingNewValue && context.visibleOptionIds.includes(newValueId) && newValue.length > 0
-  const isNewValueHighlighted = context.highlightedId === newValueId
-  const count = context.visibleOptionIds.filter((id) => id !== newValueId).length
+  const { newValueId, isAllowingNewValue } = constraints
+  const newValue = state.searchQuery.trim()
+  const showNewValue = isAllowingNewValue && state.visibleOptionIds.includes(newValueId) && newValue.length > 0
+  const isNewValueHighlighted = state.highlightedId === newValueId
+  const count = state.visibleOptionIds.filter((optionId) => optionId !== newValueId).length
   const keyHandler = useSelectionListKeyDown({
     isSearchVisible: false,
-    highlightedId: context.highlightedId,
-    highlightNext: context.highlightNext,
-    highlightPrevious: context.highlightPrevious,
-    highlightFirst: context.highlightFirst,
-    highlightLast: context.highlightLast,
-    onConfirm: context.selectOption,
+    highlightedId: state.highlightedId,
+    highlightNext: events.highlightNext,
+    highlightPrevious: events.highlightPrevious,
+    highlightFirst: events.highlightFirst,
+    highlightLast: events.highlightLast,
+    onConfirm: events.select,
     confirmOnSpace: true,
   })
   const Row = listElement ?? ComboboxListItemElement
-  const visibleIds = new Set(context.visibleOptionIds)
-  const newValueRef = context.optionRefs[newValueId]
+  const visibleIds = new Set(state.visibleOptionIds)
+  const newValueRef = config.optionRefs[newValueId]
 
   return (
     <ul
       {...props}
-      ref={ReactUtils.assingRefsBuilder([context.layout.listRef, ref])}
-      id={context.config.ids.listbox}
+      ref={ReactUtils.assingRefsBuilder([config.listRef, ref])}
+      id={config.ids.listbox}
       role="listbox"
       aria-label={translation('filterOptions')}
       tabIndex={-1}
@@ -63,18 +63,18 @@ const ComboboxListImpl = forwardRef<HTMLUListElement, ComboboxListProps<unknown>
       }}
       className={clsx('combobox-list', props.className)}
     >
-      {context.options.map((option) => {
+      {constraints.options.map((option) => {
         const isVisible = visibleIds.has(option.id)
         if (!isVisible) return null
-        const optionRef = context.optionRefs[option.id]
+        const optionRef = config.optionRefs[option.id]
         if (!optionRef) return null
         return (
           <Row
             key={option.id}
             option={option}
             optionRef={optionRef}
-            isSelected={context.value !== null && option.value === context.value}
-            isHighlighted={context.highlightedId === option.id}
+            isSelected={state.value !== null && option.value === state.value}
+            isHighlighted={state.highlightedId === option.id}
             isVisible={isVisible}
           />
         )
@@ -82,13 +82,13 @@ const ComboboxListImpl = forwardRef<HTMLUListElement, ComboboxListProps<unknown>
       {showNewValue && newValueRef && (
         <li
           ref={newValueRef}
-          id={context.config.ids.listbox + '-' + newValueId}
+          id={config.ids.listbox + '-' + newValueId}
           role="option"
           aria-selected={isNewValueHighlighted}
           data-highlighted={isNewValueHighlighted ? '' : undefined}
           className="combobox-option combobox-new-value"
-          onMouseEnter={() => context.highlightItem(newValueId)}
-          onClick={() => context.addNewValue()}
+          onMouseEnter={() => events.highlight(newValueId)}
+          onClick={() => events.addNewValue()}
         >
           <Icon icon={Plus} size="sm" aria-hidden={true} />
           <span>{`Add "${newValue}"`}</span>

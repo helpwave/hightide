@@ -3,5 +3,6 @@ export type { SearchBarStateManager, SearchBarStateManagerProps } from './Search
 export type { SearchBarLayout, SearchBarLayoutProps } from './SearchBarLayout'
 export type { SearchBarField, SearchBarFieldProps } from './SearchBarField'
 export type { SearchBarSearchButton, SearchBarSearchButtonProps } from './SearchBarSearchButton'
-export type { SearchBarContext, SearchBarContextValue } from './SearchBarContext'
+export type { SearchBarContext } from './SearchBarContext'
+export type { SearchBarController } from './SearchBarController'
 export type { SearchBarEvent, SearchBarState } from './SearchBarState'

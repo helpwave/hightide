@@ -3,7 +3,6 @@ import { ColorInputField } from './ColorInputField'
 import { ComboboxField } from './ComboboxField'
 import { DateTimeInputField } from './DateTimeInputField'
 import { FileInputField } from './FileInputField'
-import { FlexibleDateTimeInputField } from './FlexibleDateTimeInputField'
 import { InsideLabelInputField } from './InsideLabelInputField'
 import { MultiSelectField } from './MultiSelectField'
 import { NumberInputField } from './NumberInputField'
@@ -26,6 +25,5 @@ export const FormInputField = {
   Combobox: ComboboxField,
   ColorInput: ColorInputField,
   DateTimeInput: DateTimeInputField,
-  FlexibleDateTimeInput: FlexibleDateTimeInputField,
   FileInput: FileInputField,
 }

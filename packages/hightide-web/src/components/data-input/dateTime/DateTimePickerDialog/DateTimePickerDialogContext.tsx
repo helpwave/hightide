@@ -1,15 +1,10 @@
-import { createContext, useContext } from 'react'
 import type { RefObject } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
-import type { DateTimePickerDialogEvent, DateTimePickerDialogOptions, DateTimePickerDialogState } from './DateTimePickerDialogState'
+import { createContext, useContext } from 'react'
+import type { DateTimePickerDialogController } from './DateTimePickerDialogController'
 
-export interface DateTimePickerDialogContextConfig extends DateTimePickerDialogOptions, DOMInputConfig {}
+export const DateTimePickerDialogContext = createContext<DateTimePickerDialogController | null>(null)
 
-export type DateTimePickerDialogContextValue = DOMInputContextValue<DateTimePickerDialogState, DateTimePickerDialogEvent, DateTimePickerDialogContextConfig>
-
-export const DateTimePickerDialogContext = createContext<DateTimePickerDialogContextValue | null>(null)
-
-export function useDateTimePickerDialogContext(): DateTimePickerDialogContextValue {
+export function useDateTimePickerDialogContext(): DateTimePickerDialogController {
   const context = useContext(DateTimePickerDialogContext)
   if (!context) throw new Error('useDateTimePickerDialogContext must be used inside a DateTimePickerDialog.StateManager')
   return context

@@ -116,6 +116,7 @@ export interface FilterPopUpShellProps extends PopUpPanelProps {
   name?: ReactNode,
   onRemove: () => void,
   noParameterRequired?: boolean,
+  isInvalid?: boolean,
   operator?: ReactNode,
 }
 
@@ -124,6 +125,7 @@ export const FilterPopUpShell = forwardRef<HTMLDivElement, FilterPopUpShellProps
   name,
   onRemove,
   noParameterRequired = false,
+  isInvalid = false,
   operator,
   ...props
 }: FilterPopUpShellProps, ref) {
@@ -156,6 +158,7 @@ export const FilterPopUpShell = forwardRef<HTMLDivElement, FilterPopUpShellProps
             variant="foreground"
             size="sm"
             icon={Check}
+            disabled={isInvalid}
           />
         </div>
       </div>

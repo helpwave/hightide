@@ -1,24 +1,21 @@
-import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
+import type { TimePrecision } from '@helpwave/hightide-utils/utils'
 import type {
   TimePickerMillisecondIncrement,
   TimePickerMinuteIncrement,
   TimePickerSecondIncrement
 } from './TimePickerOptions'
+import type { TimePickerController } from './TimePickerController'
 
-export type TimePickerState = {
-  value: Date,
-}
+export type TimePickerState = TimePickerController['state']
+export type TimePickerConstraints = TimePickerController['constraints']
 
 export type TimePickerEvent =
+  | { type: 'changeValue', value: Date }
   | { type: 'setHours', hour: number }
   | { type: 'setMinutes', minute: number }
   | { type: 'setSeconds', second: number }
   | { type: 'setMilliseconds', millisecond: number }
   | { type: 'setPeriod', period: 'am' | 'pm' }
-
-export type TimePickerTransitionOptions = {
-  is24HourFormat: boolean,
-}
 
 const withDate = (value: Date, update: (date: Date) => void) => {
   const next = new Date(value)
@@ -28,15 +25,19 @@ const withDate = (value: Date, update: (date: Date) => void) => {
 
 export const timePickerStateTransition = (
   state: TimePickerState,
-  event: TimePickerEvent,
-  options: TimePickerTransitionOptions
+  constraints: TimePickerConstraints,
+  event: TimePickerEvent
 ): TimePickerState => {
+  if (constraints.interactionMode !== 'editable') return state
+
   const isPM = state.value.getHours() > 11
   switch (event.type) {
+  case 'changeValue':
+    return { value: event.value }
   case 'setHours':
     return {
       value: withDate(state.value, (date) => {
-        date.setHours(event.hour + (!options.is24HourFormat && isPM ? 12 : 0))
+        date.setHours(event.hour + (!constraints.is24HourFormat && isPM ? 12 : 0))
       }),
     }
   case 'setMinutes':
@@ -60,7 +61,7 @@ export const timePickerStateTransition = (
 
 export type TimePickerColumnUnit = 'hour' | 'minute' | 'second' | 'millisecond'
 
-export const defaultTimePickerPrecision: DateTimePrecision = 'minute'
+export const defaultTimePickerPrecision: TimePrecision = 'minute'
 export const defaultTimePickerMinuteIncrement: TimePickerMinuteIncrement = '5min'
 export const defaultTimePickerSecondIncrement: TimePickerSecondIncrement = '5s'
 export const defaultTimePickerMillisecondIncrement: TimePickerMillisecondIncrement = '100ms'

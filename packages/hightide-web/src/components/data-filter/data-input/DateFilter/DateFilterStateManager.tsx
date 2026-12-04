@@ -1,52 +1,80 @@
-import { useMemo } from 'react'
-import { DateFilterContext, type DateFilterContextValue } from './DateFilterContext'
+import { useId, useMemo } from 'react'
+import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { FilterOperatorDate } from '../../filter-operator'
-import { useFilterState, type FilterStateManagerProps } from '../filter-value'
+import {
+  filterStateTransition,
+  type FilterConstraints,
+  type FilterEvent,
+  type FilterInputValue,
+  type FilterStateManagerProps
+} from '../filter-value'
+import { DateFilterContext, type DateFilterController } from './DateFilterContext'
 
 export type DateFilterStateManagerProps = FilterStateManagerProps<FilterOperatorDate>
 
+const defaultValue: FilterInputValue<FilterOperatorDate> = {
+  operator: 'between',
+  parameter: {},
+}
+
 export function DateFilterStateManager({
-  state,
-  value,
+  state: controlledState,
+  onEvent,
+  value: controlledValue,
   initialValue,
   onValueChange,
-  onStateChange,
-  onStateEvent,
+  onInteractionEnd,
+  interactionMode = 'editable',
   isInvalid = false,
-  isDisabled = false,
-  isReadOnly = false,
   isRequired = false,
   id,
   operatorOverrides,
   children,
 }: DateFilterStateManagerProps) {
-  const machine = useFilterState({
-    state,
-    value,
-    initialValue,
+  const generatedId = useId()
+  const onInteractionEndStable = useStableEvent(onInteractionEnd)
+  const onEventStable = useStableEvent(onEvent)
+
+  const [value, setValue] = useControllableState<FilterInputValue<FilterOperatorDate>>({
+    value: controlledValue,
+    initialValue: initialValue ?? defaultValue,
     onValueChange,
-    onStateChange,
-    onStateEvent,
-    defaultValue: {
-      operator: 'between',
-      parameter: {},
-    },
   })
 
-  const config = useMemo(() => ({
-    isInvalid,
-    isDisabled,
-    isReadOnly,
-    isRequired,
-    id,
-    operatorOverrides,
-  }), [isDisabled, isInvalid, isReadOnly, isRequired, id, operatorOverrides])
+  const state = useMemo<DateFilterController['state']>(() => {
+    if (controlledState !== undefined) return controlledState
+    return { value }
+  }, [controlledState, value])
+  const stateRef = useUpdatingValueRef(state)
 
-  const contextValue = useMemo<DateFilterContextValue>(() => ({
-    state: machine.state,
-    dispatch: machine.dispatch,
+  const constraints = useMemo<FilterConstraints>(() => ({
+    interactionMode,
+  }), [interactionMode])
+  const constraintsRef = useUpdatingValueRef(constraints)
+
+  const config = useMemo<DateFilterController['config']>(() => ({
+    inputId: id ?? generatedId,
+    isInvalid,
+    isRequired,
+    operatorOverrides,
+  }), [generatedId, id, isInvalid, isRequired, operatorOverrides])
+
+  const events = useMemo<DateFilterController['events']>(() => ({
+    changeValue: (nextValue: FilterInputValue<FilterOperatorDate>) => {
+      const event: FilterEvent<FilterOperatorDate> = { type: 'changeValue', value: nextValue }
+      const nextState = filterStateTransition(stateRef.current, constraintsRef.current, event)
+      setValue(nextState.value)
+      onEventStable(event)
+    },
+    interactionEnd: onInteractionEndStable,
+  }), [constraintsRef, onEventStable, setValue, stateRef, onInteractionEndStable])
+
+  const contextValue = useMemo<DateFilterController>(() => ({
+    state,
     config,
-  }), [config, machine.dispatch, machine.state])
+    constraints,
+    events,
+  }), [config, constraints, events, state])
 
   return (
     <DateFilterContext.Provider value={contextValue}>

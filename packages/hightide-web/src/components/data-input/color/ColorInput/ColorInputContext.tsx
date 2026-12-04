@@ -1,20 +1,9 @@
-import type { RefObject } from 'react'
 import { createContext, useContext } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../domInput'
-import type { ColorInputEvent, ColorInputState } from './ColorInputState'
+import type { ColorInputController } from './ColorInputController'
 
-export type ColorInputConfig = DOMInputConfig & {
-  isCapitalized: boolean,
-}
+export const ColorInputContext = createContext<ColorInputController | null>(null)
 
-export type ColorInputContextValue = DOMInputContextValue<ColorInputState, ColorInputEvent, ColorInputConfig> & {
-  popupId: string,
-  anchorRef: RefObject<HTMLDivElement | null>,
-}
-
-export const ColorInputContext = createContext<ColorInputContextValue | null>(null)
-
-export function useColorInputContext(): ColorInputContextValue {
+export function useColorInputContext(): ColorInputController {
   const context = useContext(ColorInputContext)
   if (!context) throw new Error('useColorInputContext must be used inside a ColorInput.StateManager')
   return context

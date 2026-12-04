@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { useEffect, useState } from 'react'
-import { FlexibleDateTimeInput } from '../../../src/components/data-input/dateTime/FlexibleDateTimeInput'
+import { DateTimeInput } from '../../../src/components/data-input/dateTime/DateTimeInput'
 import { TimeDisplay } from '../../../src/components/visualization/TimeDisplay'
 import { LocalizationContext } from '../../../src/global-contexts/localization/forward-exports'
 
 const timeZones = ['', 'UTC', 'America/New_York', 'Europe/Berlin', 'Asia/Tokyo', 'Pacific/Kiritimati']
 
-const meta: Meta<typeof FlexibleDateTimeInput> = {
-  component: FlexibleDateTimeInput,
+const meta: Meta<typeof DateTimeInput> = {
+  component: DateTimeInput,
   argTypes: {
     timeZone: {
       control: 'select',
@@ -24,11 +24,10 @@ type Story = StoryObj<typeof meta>;
 export const flexibleDateTimeInput: Story = {
   args: {
     defaultMode: 'date',
-    isDisabled: false,
+    interactionMode: 'editable',
     isInvalid: false,
-    isReadOnly: false,
     isRequired: false,
-    precision: 'minute',
+    timePrecision: 'minute',
     minuteIncrement: '5min',
     secondIncrement: '1s',
     millisecondIncrement: '100ms',
@@ -37,7 +36,7 @@ export const flexibleDateTimeInput: Story = {
     initialValue: null,
     value: undefined,
     onValueChange: action('onValueChange'),
-    onStateEvent: action('onStateEvent'),
+    onInteractionEnd: action('onInteractionEnd'),
   },
   render: ({ is24HourFormat, timeZone, ...args }) => {
     const [value, setValue] = useState<Date | null>(args.initialValue ?? null)
@@ -63,16 +62,17 @@ export const flexibleDateTimeInput: Story = {
         isInitialized: true,
       }}>
         <div className="flex-col-2 w-full max-w-md">
-          <FlexibleDateTimeInput
+          <DateTimeInput
             {...args}
+            actions={[
+              <DateTimeInput.DateModeActionButton key="mode" />,
+              <DateTimeInput.ClearActionButton key="clear" />,
+              <DateTimeInput.PickerPopUpActionButton key="picker" />,
+            ]}
             value={value}
             onValueChange={(next) => {
               args.onValueChange?.(next)
               setValue(next)
-            }}
-            onStateEvent={(event) => {
-              args.onStateEvent?.(event)
-              if (event.type === 'commit') setValue(event.value)
             }}
           />
           <div className="flex-col-1 text-sm text-description">

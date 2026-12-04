@@ -1,18 +1,11 @@
 import { createContext, useContext } from 'react'
-import type { DOMInputConfig, DOMInputContextValue } from '../../../data-input/domInput'
-import type { ChatMessageComposerEvent, ChatMessageComposerState } from './ChatMessageComposerState'
+import type { ChatMessageComposerController } from './ChatMessageComposerController'
 
-export type ChatMessageComposerContextValue = DOMInputContextValue<
-  ChatMessageComposerState,
-  ChatMessageComposerEvent,
-  DOMInputConfig
-> & {
-  onSend: (value: string) => void,
-}
+export type ChatMessageComposerContextValue = ChatMessageComposerController
 
-export const ChatMessageComposerContext = createContext<ChatMessageComposerContextValue | null>(null)
+export const ChatMessageComposerContext = createContext<ChatMessageComposerController | null>(null)
 
-export function useChatMessageComposerContext(): ChatMessageComposerContextValue {
+export function useChatMessageComposerContext(): ChatMessageComposerController {
   const context = useContext(ChatMessageComposerContext)
   if (!context) {
     throw new Error('useChatMessageComposerContext must be used inside a ChatMessageComposer.StateManager')

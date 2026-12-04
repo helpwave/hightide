@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import { TextInput, type TextInputProps } from '../../text/TextInput'
-import { useMultiSelectContext } from './MultiSelectContext'
+import { useMultiSelectController } from './MultiSelectContext'
 import { useSelectionListKeyDown } from '../useSelectionListKeyDown'
 
 export type MultiSelectSearchbarProps = Omit<TextInputProps, 'value' | 'onValueChange'>
@@ -14,36 +14,41 @@ export const MultiSelectSearchbar = forwardRef<HTMLInputElement, MultiSelectSear
   ref: ForwardedRef<HTMLInputElement>
 ) {
   const translation = useHightideTranslation()
-  const context = useMultiSelectContext()
-  const showSearch = context.search.hasSearch
+  const { state, events, config, constraints } = useMultiSelectController()
+  const showSearch = config.hasSearch
   const keyHandler = useSelectionListKeyDown({
     isSearchVisible: showSearch,
-    highlightedId: context.highlightedId,
-    highlightNext: context.highlightNext,
-    highlightPrevious: context.highlightPrevious,
-    highlightFirst: context.highlightFirst,
-    highlightLast: context.highlightLast,
-    onConfirm: context.toggleSelection,
-    onTypeahead: context.handleTypeaheadKey,
+    highlightedId: state.highlightedId,
+    highlightNext: events.highlightNext,
+    highlightPrevious: events.highlightPrevious,
+    highlightFirst: events.highlightFirst,
+    highlightLast: events.highlightLast,
+    onConfirm: events.toggle,
+    onTypeahead: events.typeahead,
     confirmOnSpace: true,
   })
 
   if (!showSearch) return null
 
+  const searchMode = props.interactionMode
+    ?? (constraints.interactionMode === 'disabled' ? 'disabled' : 'editable')
+
   return (
     <TextInput
-      value={context.search.searchQuery ?? ''}
-      onValueChange={context.search.setSearchQuery}
+      value={state.searchQuery}
+      onValueChange={events.setSearchQuery}
+      interactionMode={searchMode}
       isInvalid={props.isInvalid}
-      isDisabled={props.isDisabled}
-      isReadOnly={props.isReadOnly}
       isRequired={props.isRequired}
       initialValue={props.initialValue}
-      onStateEvent={props.onStateEvent}
+      state={props.state}
+      onEvent={props.onEvent}
+      onInteractionEnd={props.onInteractionEnd}
+      id={props.id}
       inputRef={ReactUtils.assingRefsBuilder([ref, props.inputRef])}
       inputProps={{
         ...props.inputProps,
-        'id': context.config.ids.searchInput,
+        'id': config.ids.searchInput,
         'onKeyDown': (event) => {
           props.inputProps?.onKeyDown?.(event)
           keyHandler(event)
@@ -51,10 +56,10 @@ export const MultiSelectSearchbar = forwardRef<HTMLInputElement, MultiSelectSear
         'placeholder': props.inputProps?.placeholder ?? translation('filterOptions'),
         'role': 'combobox',
         'aria-autocomplete': 'list',
-        'aria-expanded': context.isOpen,
-        'aria-controls': context.config.ids.listbox,
-        'aria-activedescendant': context.highlightedId
-          ? context.config.ids.listbox + '-' + context.highlightedId
+        'aria-expanded': state.isOpen,
+        'aria-controls': config.ids.listbox,
+        'aria-activedescendant': state.highlightedId
+          ? config.ids.listbox + '-' + state.highlightedId
           : undefined,
         'aria-label': props.inputProps?.['aria-label'] ?? translation('filterOptions'),
         'className': clsx('mx-2 mt-2 shrink-0', props.inputProps?.className),

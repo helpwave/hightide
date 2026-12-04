@@ -7,7 +7,7 @@ export const DateTimeInputField = createFormInputField<Date | null, Omit<DateTim
     {...extra}
     {...bindState(field)}
     onValueChange={field.onValueChange}
-    controlRef={elementRef(field.ref)}
-    controlProps={mergeBlur({ ...ariaProps(field as FormFieldInputProps<unknown>), ...extra.controlProps }, field.onInteracted)}
+    containerRef={elementRef(field.ref)}
+    containerProps={mergeBlur({ ...ariaProps(field as FormFieldInputProps<unknown>), ...extra.containerProps }, field.onInteracted)}
   />
 ))
