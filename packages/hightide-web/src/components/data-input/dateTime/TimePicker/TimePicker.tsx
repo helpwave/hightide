@@ -14,7 +14,6 @@ import type {
 import { TimePickerStateManager, type TimePickerStateManagerProps } from './TimePickerStateManager'
 
 export type TimePickerProps = Omit<TimePickerStateManagerProps, 'children'> & {
-  is24HourFormat?: boolean,
   timePrecision?: TimePrecision,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,

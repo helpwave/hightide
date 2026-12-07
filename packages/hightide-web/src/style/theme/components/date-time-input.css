@@ -20,10 +20,18 @@
 
   .date-time-segment-input {
     @apply flex-row-0 items-center min-w-0 grow overflow-hidden;
+
+    &[data-value] .date-time-segment:not([data-disabled]) {
+      @apply text-input-text;
+    }
+  }
+
+  .date-time-input[data-invalid][data-value] .date-time-segment:not([data-disabled]) {
+    @apply text-negative;
   }
 
   .date-time-segment {
-    @apply appearance-none box-content border-0 bg-transparent rounded-sm px-0.5 py-0 text-center font-mono tabular-nums leading-none cursor-text outline-none focus-style-none;
+    @apply appearance-none box-content border-0 bg-transparent rounded-sm px-0.5 py-0.5 text-center font-mono tabular-nums leading-none cursor-text outline-none focus-style-none;
     width: calc(var(--segment-length, 2) * 1ch + var(--spacing) * 0.5);
     min-width: calc(var(--segment-length, 2) * 1ch + var(--spacing) * 0.5);
 
@@ -32,8 +40,13 @@
       @apply bg-primary/40;
     }
 
-    &[data-placeholder] {
-      @apply text-placeholder;
+    &[data-placeholder]:not([data-disabled]) {
+      @apply text-description;
+    }
+
+    &[data-active]:not([data-disabled]),
+    &:not([data-placeholder]):not([data-disabled]) {
+      @apply text-input-text;
     }
 
     &:disabled {

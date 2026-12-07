@@ -17,7 +17,7 @@
   }
 
   .horizontal-navigation-bar-dropdown {
-    @apply flex-col-0 p-1 min-w-max rounded-md bg-surface text-on-surface shadow-side shadow-hw-bottom;
+    @apply flex-col-0 p-1 min-w-max rounded-md bg-surface text-on-surface shadow-md;
   }
 
   .horizontal-navigation-bar-dropdown-list {

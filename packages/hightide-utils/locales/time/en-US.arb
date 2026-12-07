@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Week} other{Weeks}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Hour} other{Hours}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Tomorrow",
   "in": "in",
   "ago": "ago",
+  "relativeFuture": "in {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "{count} {unit} ago",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "in {days} days",
   "@inDays": {
     "placeholders": {

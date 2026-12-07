@@ -153,11 +153,7 @@
   }
 
   &[data-elevated] {
-    @apply shadow-around;
-  }
-
-  &[data-coloring-mode="interactive"][data-elevated]:not([data-disabled]):hover {
-    @apply shadow-around-md;
+    @apply shadow;
   }
   }
 

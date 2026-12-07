@@ -2,8 +2,8 @@ export * from './LocalizationProvider'
 export {
   LocalizationContext,
   useLocalization,
-  useTimeZone,
   useDateTimeFormat,
+  useLocalizedDateTimeFormatter,
   type LocalizationContextValue,
   type LocaleInformation,
   type LocalizationConfig,

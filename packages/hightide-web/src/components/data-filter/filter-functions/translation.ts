@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { DateUtils } from '@helpwave/hightide-utils/utils'
-import { useLocalization } from '../../../global-contexts/localization/forward-exports'
+import { DateUtils, type DateTimeFormattingFunction } from '@helpwave/hightide-utils/utils'
+import { useLocalizedDateTimeFormatter } from '../../../global-contexts/localization/forward-exports'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import type { FilterValue } from './types'
 
@@ -10,11 +10,10 @@ export type FilterValueTranslationOptions = {
 
 function formatDateParam(
   dateParam: Date | string | number | undefined | null,
-  locale: string,
-  format: 'date' | 'dateTime'
+  format: DateTimeFormattingFunction
 ): string {
   const d = DateUtils.tryParseDate(dateParam)
-  return d ? DateUtils.formatAbsolute(d, locale, format) : ''
+  return d ? format(d) : ''
 }
 
 function tagToLabel(tags: ReadonlyArray<{ tag: string, label: string }> | undefined, value: unknown): string {
@@ -25,17 +24,18 @@ function tagToLabel(tags: ReadonlyArray<{ tag: string, label: string }> | undefi
 
 export function useFilterValueTranslation(): (value: FilterValue, options?: FilterValueTranslationOptions) => string {
   const translation = useHightideTranslation()
-  const { locale } = useLocalization()
+  const formatDate = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'date' })
+  const formatDateTime = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'dateTime' })
 
   return useCallback((value: FilterValue, options?: FilterValueTranslationOptions): string => {
     const p = value.parameter
     const tags = options?.tags
-    const dateFormat = value.dataType === 'dateTime' ? 'dateTime' as const : 'date' as const
+    const format = value.dataType === 'dateTime' ? formatDateTime : formatDate
 
     switch (value.operator) {
     case 'equals':
       if (value.dataType === 'date' || value.dataType === 'dateTime') {
-        return translation('rEquals', { value: formatDateParam(p.dateValue, locale, dateFormat) ?? '-' })
+        return translation('rEquals', { value: formatDateParam(p.dateValue, format) ?? '-' })
       }
       if (value.dataType === 'singleTag') {
         return translation('rEquals', { value: tagToLabel(tags, p.uuidValue) })
@@ -47,7 +47,7 @@ export function useFilterValueTranslation(): (value: FilterValue, options?: Filt
       return translation('rEquals', { value: String(p.stringValue ?? p.numberValue ?? '') })
     case 'notEquals':
       if (value.dataType === 'date' || value.dataType === 'dateTime') {
-        return translation('rNotEquals', { value: formatDateParam(p.dateValue, locale, dateFormat) })
+        return translation('rNotEquals', { value: formatDateParam(p.dateValue, format) })
       }
       if (value.dataType === 'singleTag') {
         return translation('rNotEquals', { value: tagToLabel(tags, p.uuidValue) })
@@ -80,32 +80,32 @@ export function useFilterValueTranslation(): (value: FilterValue, options?: Filt
     case 'greaterThan':
       return translation('rGreaterThan', {
         value: value.dataType === 'date' || value.dataType === 'dateTime'
-          ? formatDateParam(p.dateValue, locale, dateFormat) ?? '-'
+          ? formatDateParam(p.dateValue, format) ?? '-'
           : String(p.numberValue ?? '-'),
       })
     case 'greaterThanOrEqual':
       return translation('rGreaterThanOrEqual', {
         value: value.dataType === 'date' || value.dataType === 'dateTime'
-          ? formatDateParam(p.dateValue, locale, dateFormat) ?? '-'
+          ? formatDateParam(p.dateValue, format) ?? '-'
           : String(p.numberValue ?? '-'),
       })
     case 'lessThan':
       return translation('rLessThan', {
         value: value.dataType === 'date' || value.dataType === 'dateTime'
-          ? formatDateParam(p.dateValue, locale, dateFormat) ?? '-'
+          ? formatDateParam(p.dateValue, format) ?? '-'
           : String(p.numberValue ?? '-'),
       })
     case 'lessThanOrEqual':
       return translation('rLessThanOrEqual', {
         value: value.dataType === 'date' || value.dataType === 'dateTime'
-          ? formatDateParam(p.dateValue, locale, dateFormat) ?? '-'
+          ? formatDateParam(p.dateValue, format) ?? '-'
           : String(p.numberValue ?? '-'),
       })
     case 'between':
       if (value.dataType === 'date' || value.dataType === 'dateTime') {
         return translation('rBetween', {
-          value1: formatDateParam(p.dateMin, locale, dateFormat) ?? '-',
-          value2: formatDateParam(p.dateMax, locale, dateFormat) ?? '-',
+          value1: formatDateParam(p.dateMin, format) ?? '-',
+          value2: formatDateParam(p.dateMax, format) ?? '-',
         })
       }
       return translation('rBetween', {
@@ -115,8 +115,8 @@ export function useFilterValueTranslation(): (value: FilterValue, options?: Filt
     case 'notBetween':
       if (value.dataType === 'date' || value.dataType === 'dateTime') {
         return translation('rNotBetween', {
-          value1: formatDateParam(p.dateMin, locale, dateFormat) ?? '-',
-          value2: formatDateParam(p.dateMax, locale, dateFormat) ?? '-',
+          value1: formatDateParam(p.dateMin, format) ?? '-',
+          value2: formatDateParam(p.dateMax, format) ?? '-',
         })
       }
       return translation('rNotBetween', {
@@ -134,5 +134,5 @@ export function useFilterValueTranslation(): (value: FilterValue, options?: Filt
     default:
       return ''
     }
-  }, [translation, locale])
+  }, [formatDate, formatDateTime, translation])
 }

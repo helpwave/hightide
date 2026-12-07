@@ -34,7 +34,6 @@ export type DateTimeWheelPickerOptions = {
   end?: Date,
   isLooping?: boolean,
   loopingBehaviour?: WheelLoopingBehaviour,
-  is24HourFormat?: boolean,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,

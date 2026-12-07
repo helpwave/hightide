@@ -69,10 +69,14 @@ const mergeSupportedLocalesConfig = (
   const result: SupportedLocalesConfig = { ...config }
   for (const locale of Object.keys(overwrite)) {
     const info = overwrite[locale]
+    const previous = result[locale]
+    const dateOrder = info?.dateTimeFormat?.dateOrder ?? previous?.dateTimeFormat?.dateOrder
+    const hourCycle = info?.dateTimeFormat?.hourCycle ?? previous?.dateTimeFormat?.hourCycle
     result[locale] = {
-      ...(result[locale] ?? {}),
+      ...(previous ?? {}),
       ...info,
-      localeName: info?.localeName ?? result[locale]?.localeName ?? locale,
+      localeName: info?.localeName ?? previous?.localeName ?? locale,
+      dateTimeFormat: dateOrder && hourCycle ? { dateOrder, hourCycle } : undefined,
     }
   }
   return result

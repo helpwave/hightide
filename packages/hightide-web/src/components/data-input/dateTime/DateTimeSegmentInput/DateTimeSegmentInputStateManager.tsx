@@ -1,11 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import type { DateTimeFormat, DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
+import { hourCycleOf, type DateTimeMode, type DayPrecision, type TimePrecision } from '@helpwave/hightide-utils/utils'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
-import { useLocalization } from '../../../../global-contexts/localization/forward-exports'
+import { useLocalization, useLocalizedDateTimeFormatter } from '../../../../global-contexts/localization/forward-exports'
 import { SafeGlobals } from '../../../../utils/safeGlobals'
 import {
   buildSegmentLayout,
+  clampSegmentDay,
   clearSegment,
   composeDate,
   decomposeDate,
@@ -54,8 +55,7 @@ export type DateTimeSegmentInputStateManagerProps = DOMInputStateManagerProps<Da
   initialSelectedSegment?: DateTimeSegmentType | null,
   onSelectedSegmentChange?: (selectedSegment: DateTimeSegmentType | null) => void,
   locale?: string,
-  is24HourFormat?: boolean,
-  mode?: DateTimeFormat,
+  mode?: DateTimeMode,
   dayPrecision?: DayPrecision,
   timePrecision?: TimePrecision,
 }
@@ -78,7 +78,6 @@ export function DateTimeSegmentInputStateManager({
   isRequired = false,
   id,
   locale: localeOverride,
-  is24HourFormat: is24HourFormatOverride,
   mode = 'date',
   dayPrecision = 'day',
   timePrecision = 'minute',
@@ -97,12 +96,13 @@ export function DateTimeSegmentInputStateManager({
   })
   const onInteractionEndStable = useStableEvent(onInteractionEnd)
   const onEventStable = useStableEvent(onEvent)
-  const { locale: contextLocale, is24HourFormat: contextIs24HourFormat } = useLocalization()
+  const { locale: contextLocale } = useLocalization()
   const locale = localeOverride ?? contextLocale
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat ?? true
+  const timeFormat = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
   const segmentLayout = useMemo(
-    () => buildSegmentLayout({ locale, mode, dayPrecision, timePrecision, is24HourFormat }),
-    [dayPrecision, is24HourFormat, locale, mode, timePrecision]
+    () => buildSegmentLayout({ locale, mode, dayPrecision, timePrecision, timeFormat }),
+    [dayPrecision, locale, mode, timeFormat, timePrecision]
   )
   const segments = useMemo(() => editableTypesOf(segmentLayout), [segmentLayout])
   const resolvedInitialValue = initialValue ?? controlledValue ?? null
@@ -311,7 +311,8 @@ export function DateTimeSegmentInputStateManager({
           const layout = segmentLayoutRef.current
           const { mode: currentMode } = configRef.current
           const { is24HourFormat: currentIs24HourFormat } = constraintsRef.current
-          const composed = composeDate(current.editValue.values, layout, currentMode, currentIs24HourFormat, current.value ?? undefined)
+          const validatedValues = clampSegmentDay(current.editValue.values)
+          const composed = composeDate(validatedValues, layout, currentMode, currentIs24HourFormat, current.value ?? undefined)
           if (composed) {
             run({
               type: 'setSegment',
@@ -320,7 +321,10 @@ export function DateTimeSegmentInputStateManager({
               isManualEdit: false,
             })
           } else {
-            run({ type: 'setSegment', edit: current.editValue, value: current.value, isManualEdit: false })
+            const edit = sameSegmentValues(validatedValues, current.editValue.values)
+              ? current.editValue
+              : { values: validatedValues, buffer: null }
+            run({ type: 'setSegment', edit, value: current.value, isManualEdit: false })
           }
           run({ type: 'changeSelectedSegment', selectedSegment: null })
           onInteractionEndStable()
@@ -339,16 +343,21 @@ export function DateTimeSegmentInputStateManager({
     }
   }, [state.selectedSegment])
 
+  const controlledValueTime = controlledValue === undefined ? undefined : controlledValue?.getTime() ?? null
+  const previousControlledValueTimeRef = useRef(controlledValueTime)
+
   useEffect(() => {
+    const timeChanged = !Object.is(previousControlledValueTimeRef.current, controlledValueTime)
+    previousControlledValueTimeRef.current = controlledValueTime
+    if (!timeChanged) return
+    if (controlledState !== undefined || controlledEditValue !== undefined) return
+    if (controlledValue === undefined) return
     const current = stateRef.current
-    const { mode: currentMode } = config
     if (current.editValue.buffer) return
-    const shown = composeDate(current.editValue.values, segmentLayout, currentMode, is24HourFormat, current.value ?? undefined)
-    if ((shown?.getTime() ?? null) === (current.value?.getTime() ?? null)) return
-    const values = current.value ? decomposeDate(current.value, segmentLayout, is24HourFormat) : {}
+    const values = controlledValue ? decomposeDate(controlledValue, segmentLayout, is24HourFormat) : {}
     if (sameSegmentValues(current.editValue.values, values)) return
-    events.sync(current.value, { values, buffer: null })
-  }, [config, events, is24HourFormat, segmentLayout, state.value, stateRef])
+    events.sync(controlledValue, { values, buffer: null })
+  }, [controlledEditValue, controlledState, controlledValue, controlledValueTime, events, is24HourFormat, segmentLayout, stateRef])
 
   const contextValue = useMemo<DateTimeSegmentInputController>(() => ({
     state,

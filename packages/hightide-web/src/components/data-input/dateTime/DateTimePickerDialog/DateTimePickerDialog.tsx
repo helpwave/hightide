@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, type Ref } from 'react'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import type { DateWheelPickerLayoutProps } from '../DateWheelPicker'
 import type { DateWheelPickerLayout } from '../DateWheelPicker/DateWheelPickerLayout'
@@ -19,14 +19,13 @@ import { DateTimePickerDialogStateManager, type DateTimePickerDialogStateManager
 
 export type DateTimePickerDialogProps = Omit<DateTimePickerDialogStateManagerProps, 'children'> & {
   allowRemove?: boolean,
-  mode?: DateTimeFormat,
+  mode?: DateTimeMode,
   start?: Date,
   end?: Date,
   weekStart?: Weekday,
   markToday?: boolean,
   isLooping?: boolean,
   loopingBehaviour?: WheelLoopingBehaviour,
-  is24HourFormat?: boolean,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,

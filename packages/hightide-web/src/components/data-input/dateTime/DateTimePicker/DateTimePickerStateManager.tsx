@@ -1,8 +1,8 @@
 import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import { hourCycleOf, type DateTimeMode, type DayPrecision, type TimePrecision, type Weekday } from '@helpwave/hightide-utils/utils'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
-import { useDateTimeFormat, useLocalization } from '../../../../global-contexts/localization/forward-exports'
+import { useLocalization, useLocalizedDateTimeFormatter } from '../../../../global-contexts/localization/forward-exports'
 import type { CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
   TimePickerMillisecondIncrement,
@@ -18,12 +18,11 @@ import {
 } from './DateTimePickerState'
 
 export type DateTimePickerStateManagerProps = DOMInputStateManagerProps<DateTimePickerState, DateTimePickerEvent> & {
-  mode?: DateTimeFormat,
+  mode?: DateTimeMode,
   start?: Date,
   end?: Date,
   weekStart?: Weekday,
   markToday?: boolean,
-  is24HourFormat?: boolean,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
@@ -48,7 +47,6 @@ export function DateTimePickerStateManager({
   end,
   weekStart,
   markToday,
-  is24HourFormat: is24HourFormatOverride,
   minuteIncrement,
   secondIncrement,
   millisecondIncrement,
@@ -61,8 +59,8 @@ export function DateTimePickerStateManager({
   const onInteractionEndStable = useStableEvent(onInteractionEnd)
   const onEventStable = useStableEvent(onEvent)
   const { locale } = useLocalization()
-  const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
+  const timeFormat = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
 
   const [value, setValue] = useControllableState({
     value: controlledValue,

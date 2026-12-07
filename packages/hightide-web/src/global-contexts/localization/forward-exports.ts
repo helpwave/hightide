@@ -1,8 +1,10 @@
 export {
   LocalizationContext,
   useLocalization,
-  useTimeZone,
   useDateTimeFormat,
+  useLocalizedDateTimeFormatter,
+  useDateTimeTranslator,
+  hightideDateTimeTranslator,
   type LocalizationContextValue,
   type LocaleInformation,
   type SupportedLocalesConfig,

@@ -1,4 +1,4 @@
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import type { CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
   TimePickerMillisecondIncrement,
@@ -30,7 +30,7 @@ export function dateTimePickerStateTransition(
 }
 
 export type DateTimePickerOptions = {
-  mode: DateTimeFormat,
+  mode: DateTimeMode,
   start?: Date,
   end?: Date,
   weekStart?: Weekday,

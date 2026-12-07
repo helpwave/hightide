@@ -9,7 +9,7 @@
 
 @layer components {
   .tooltip {
-    @apply absolute px-2 py-1 rounded shadow-around-md;
+    @apply absolute px-2 py-1 rounded shadow;
     @apply text-xs font-semibold text-tooltip-text bg-tooltip-background truncate;
     @apply pointer-events-none touch-none;
 

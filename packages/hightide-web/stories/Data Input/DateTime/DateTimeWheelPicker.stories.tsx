@@ -13,7 +13,6 @@ type Story = StoryObj<typeof meta>
 export const dateTimeWheelPicker: Story = {
   args: {
     initialValue: new Date(),
-    is24HourFormat: false,
     isLooping: true,
     loopingBehaviour: 'update',
     timePrecision: 'minute',

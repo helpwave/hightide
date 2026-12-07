@@ -8,13 +8,9 @@ import { TranslationProvider } from '../../src/global-contexts/translation/forwa
 export const TestHightideProvider = ({
   children,
   locale = 'en-US',
-  is24HourFormat,
-  timeZone,
 }: {
   children: ReactNode,
   locale?: string,
-  is24HourFormat?: boolean,
-  timeZone?: string,
 }) => {
   const store = useMemoryKeyValueStore()
 
@@ -23,8 +19,6 @@ export const TestHightideProvider = ({
       <LocalizationProvider
         store={store}
         locale={locale}
-        is24HourFormat={is24HourFormat}
-        timeZone={timeZone}
       >
         <TranslationProvider translation={hightideTranslation}>
           {children}

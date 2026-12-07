@@ -1,8 +1,7 @@
 import { useMemo, type HTMLAttributes, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { Check, CheckCheck, Clock } from 'lucide-react'
-import { DateUtils } from '@helpwave/hightide-utils/utils'
-import { useDateTimeFormat, useLocalization } from '../../../global-contexts/localization/forward-exports'
+import { useLocalizedDateTimeFormatter } from '../../../global-contexts/localization/forward-exports'
 import { Icon } from '../../visualization/Icon'
 import { ColoringUtils } from '../../../utils/coloring'
 
@@ -37,13 +36,12 @@ export const ChatMessageBubble = ({
   className,
   ...props
 }: ChatMessageBubbleProps) => {
-  const { locale } = useLocalization()
-  const { is24HourFormat, timeZone } = useDateTimeFormat()
+  const formatTime = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
   const formattedTimestamp = useMemo(() => (
     timestamp === undefined
       ? undefined
-      : DateUtils.formatAbsolute(timestamp, locale, 'time', { timeZone, is24HourFormat })
-  ), [timestamp, locale, timeZone, is24HourFormat])
+      : formatTime(timestamp)
+  ), [formatTime, timestamp])
   const hasMetaData = formattedTimestamp != null || status != null
 
   return (

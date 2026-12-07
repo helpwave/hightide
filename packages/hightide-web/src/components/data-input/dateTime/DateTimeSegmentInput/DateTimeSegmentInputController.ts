@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import type { InputController } from '@helpwave/hightide-utils/interfaces'
-import type { DateTimeFormat, DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
 import type { DateTimeSegment, DateTimeSegmentType, SegmentEditState } from '../dateTimeSegments'
 
 export interface DateTimeSegmentInputController extends InputController<Date | null, {
@@ -27,7 +27,7 @@ export interface DateTimeSegmentInputController extends InputController<Date | n
   config: InputController<Date | null>['config'] & {
     inputId: string,
     locale: string,
-    mode: DateTimeFormat,
+    mode: DateTimeMode,
     segmentLayout: DateTimeSegment[],
     segmentRefs: RefObject<Record<DateTimeSegmentType, HTMLElement | null>>,
   },

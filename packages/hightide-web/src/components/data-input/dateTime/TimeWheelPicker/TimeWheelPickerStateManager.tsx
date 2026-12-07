@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { range, type TimePrecision } from '@helpwave/hightide-utils/utils'
-import { useDateTimeFormat } from '../../../../global-contexts/localization/forward-exports'
+import { hourCycleOf, range, type TimePrecision } from '@helpwave/hightide-utils/utils'
+import { useLocalizedDateTimeFormatter } from '../../../../global-contexts/localization/forward-exports'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type {
   TimePickerMillisecondIncrement,
@@ -28,7 +28,6 @@ import {
 const stepped = (length: number, step: number) => range(length).filter((value) => value % step === 0)
 
 export type TimeWheelPickerStateManagerProps = DOMInputStateManagerProps<TimeWheelPickerState, TimeWheelPickerEvent> & {
-  is24HourFormat?: boolean,
   isLooping?: boolean,
   loopingBehaviour?: WheelLoopingBehaviour,
   timePrecision?: TimePrecision,
@@ -48,7 +47,6 @@ export function TimeWheelPickerStateManager({
   isInvalid = false,
   isRequired = false,
   id,
-  is24HourFormat: is24HourFormatOverride,
   isLooping = true,
   loopingBehaviour = defaultWheelLoopingBehaviour,
   timePrecision = defaultTimeWheelPrecision,
@@ -60,8 +58,8 @@ export function TimeWheelPickerStateManager({
   const generatedId = useId()
   const onInteractionEndStable = useStableEvent(onInteractionEnd)
   const onEventStable = useStableEvent(onEvent)
-  const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
+  const timeFormat = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
 
   const [value, setValue] = useControllableState({
     value: controlledValue,

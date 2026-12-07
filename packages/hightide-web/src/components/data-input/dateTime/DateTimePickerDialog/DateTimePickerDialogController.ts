@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { InputController } from '@helpwave/hightide-utils/interfaces'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
 import type {
   TimePickerMillisecondIncrement,
@@ -26,7 +26,7 @@ export interface DateTimePickerDialogController extends InputController<Date | n
   },
   config: InputController<Date | null>['config'] & {
     inputId: string,
-    mode: DateTimeFormat,
+    mode: DateTimeMode,
     allowRemove: boolean,
     label?: ReactNode,
     labelId?: string,
@@ -36,7 +36,6 @@ export interface DateTimePickerDialogController extends InputController<Date | n
     markToday?: boolean,
     isLooping?: boolean,
     loopingBehaviour?: WheelLoopingBehaviour,
-    is24HourFormat?: boolean,
     minuteIncrement?: TimePickerMinuteIncrement,
     secondIncrement?: TimePickerSecondIncrement,
     millisecondIncrement?: TimePickerMillisecondIncrement,

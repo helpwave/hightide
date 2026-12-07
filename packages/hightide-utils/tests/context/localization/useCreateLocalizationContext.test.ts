@@ -113,12 +113,10 @@ describe('useCreateLocalizationContext', () => {
         localeName: 'English (US)',
         defaultStartingWeekday: 'sunday',
         defaultCalendarType: 'Gregorian',
-        defaultIs24HourFormat: false,
       },
       'de-DE': {
         localeName: 'Deutsch',
         defaultStartingWeekday: 'monday',
-        defaultIs24HourFormat: true,
       },
     }
 
@@ -129,7 +127,6 @@ describe('useCreateLocalizationContext', () => {
     }))
 
     expect(result.current.startingWeekday).toBe('sunday')
-    expect(result.current.is24HourFormat).toBe(false)
   })
 
   test('prefers stored starting weekday over locale default', () => {

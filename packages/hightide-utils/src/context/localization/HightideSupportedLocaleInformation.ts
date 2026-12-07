@@ -1,76 +1,77 @@
 import type { LocaleInformation } from './LocalizationContext'
+import { hightideLocaleDateTimeFormats } from '../../utils/dateTimeFormat'
 
 export const HightideSupportedLocaleInformation: Record<string, LocaleInformation> = {
   'de-DE': {
     localeName: 'Deutsch',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['de-DE'],
   },
   'en-US': {
     localeName: 'English (US)',
-    defaultIs24HourFormat: false,
     defaultStartingWeekday: 'sunday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['en-US'],
   },
   'pt-BR': {
     localeName: 'Português (Brasil)',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'sunday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['pt-BR'],
   },
   'es-ES': {
     localeName: 'Español',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['es-ES'],
   },
   'fr-FR': {
     localeName: 'Français',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['fr-FR'],
   },
   'nl-NL': {
     localeName: 'Nederlands',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['nl-NL'],
   },
   'it-IT': {
     localeName: 'Italiano',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['it-IT'],
   },
   'pl-PL': {
     localeName: 'Polski',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['pl-PL'],
   },
   'tr-TR': {
     localeName: 'Türkçe',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['tr-TR'],
   },
   'ro-RO': {
     localeName: 'Română',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['ro-RO'],
   },
   'el-GR': {
     localeName: 'Ελληνικά',
-    defaultIs24HourFormat: false,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['el-GR'],
   },
   'ru-RU': {
     localeName: 'Русский',
-    defaultIs24HourFormat: true,
     defaultStartingWeekday: 'monday',
     defaultCalendarType: 'Gregorian',
+    dateTimeFormat: hightideLocaleDateTimeFormats['ru-RU'],
   },
 }

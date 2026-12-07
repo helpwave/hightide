@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { range, type TimePrecision } from '@helpwave/hightide-utils/utils'
-import { useDateTimeFormat } from '../../../../global-contexts/localization/forward-exports'
+import { hourCycleOf, range, type TimePrecision } from '@helpwave/hightide-utils/utils'
+import { useLocalizedDateTimeFormatter } from '../../../../global-contexts/localization/forward-exports'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import { TimePickerContext } from './TimePickerContext'
 import type { TimePickerController } from './TimePickerController'
@@ -50,7 +50,6 @@ const millisecondStep: Record<TimePickerMillisecondIncrement, number> = {
 }
 
 export type TimePickerStateManagerProps = DOMInputStateManagerProps<TimePickerState, TimePickerEvent> & {
-  is24HourFormat?: boolean,
   timePrecision?: TimePrecision,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
@@ -68,7 +67,6 @@ export function TimePickerStateManager({
   isInvalid = false,
   isRequired = false,
   id,
-  is24HourFormat: is24HourFormatOverride,
   timePrecision = defaultTimePickerPrecision,
   minuteIncrement = defaultTimePickerMinuteIncrement,
   secondIncrement = defaultTimePickerSecondIncrement,
@@ -78,8 +76,8 @@ export function TimePickerStateManager({
   const generatedId = useId()
   const onInteractionEndStable = useStableEvent(onInteractionEnd)
   const onEventStable = useStableEvent(onEvent)
-  const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
+  const timeFormat = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
 
   const [value, setValue] = useControllableState({
     value: controlledValue,

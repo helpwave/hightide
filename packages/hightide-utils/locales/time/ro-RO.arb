@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Săptămână} other{Săptămâni}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Oră} other{Ore}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Mâine",
   "in": "peste",
   "ago": "acum",
+  "relativeFuture": "peste {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "acum {count} {unit}",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "peste {days} zile",
   "@inDays": {
     "placeholders": {

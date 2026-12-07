@@ -1,10 +1,11 @@
-import { useId, useMemo, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import { DateUtils, type DateTimeFormat, type DayPrecision, type TimePrecision } from '@helpwave/hightide-utils/utils'
+import { DateUtils, hourCycleOf, type DateTimeFormattingFunction, type DateTimeMode, type DayPrecision, type TimePrecision } from '@helpwave/hightide-utils/utils'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
-import { useDateTimeFormat, useLocalization } from '../../../../global-contexts/localization/forward-exports'
+import { useLocalization, useLocalizedDateTimeFormatter } from '../../../../global-contexts/localization/forward-exports'
 import {
   buildSegmentLayout,
+  clampSegmentDay,
   composeDate,
   decomposeDate,
   type SegmentEditState,
@@ -18,6 +19,46 @@ import {
   type DateTimeInputState
 } from './DateTimeInputState'
 
+const sameSegmentEdit = (left: SegmentEditState, right: SegmentEditState): boolean => {
+  if (left.buffer?.type !== right.buffer?.type || left.buffer?.text !== right.buffer?.text) return false
+  const keys = new Set<keyof SegmentValues>([
+    ...Object.keys(left.values),
+    ...Object.keys(right.values),
+  ] as (keyof SegmentValues)[])
+  for (const key of keys) {
+    if (left.values[key] !== right.values[key]) return false
+  }
+  return true
+}
+
+const editStateForDate = (
+  date: Date | null,
+  nextMode: DateTimeMode,
+  options: {
+    locale: string,
+    dayPrecision: DayPrecision,
+    timePrecision: TimePrecision,
+    timeFormat: DateTimeFormattingFunction,
+    is24HourFormat: boolean,
+  }
+): SegmentEditState => {
+  if (!date) return { values: {}, buffer: null }
+  return {
+    values: decomposeDate(
+      date,
+      buildSegmentLayout({
+        locale: options.locale,
+        mode: nextMode,
+        dayPrecision: options.dayPrecision,
+        timePrecision: options.timePrecision,
+        timeFormat: options.timeFormat,
+      }),
+      options.is24HourFormat
+    ),
+    buffer: null,
+  }
+}
+
 export type DateTimeInputStateManagerProps = DOMInputStateManagerProps<DateTimeInputState, DateTimeInputEvent> & {
   dialogValue?: Date | null,
   initialDialogValue?: Date | null,
@@ -25,18 +66,15 @@ export type DateTimeInputStateManagerProps = DOMInputStateManagerProps<DateTimeI
   isOpen?: boolean,
   initialIsOpen?: boolean,
   onIsOpenChange?: (isOpen: boolean) => void,
-  mode?: DateTimeFormat,
-  initialMode?: DateTimeFormat,
-  onModeChange?: (mode: DateTimeFormat) => void,
-  defaultMode?: DateTimeFormat,
+  mode?: DateTimeMode,
+  initialMode?: DateTimeMode,
+  onModeChange?: (mode: DateTimeMode) => void,
+  defaultMode?: DateTimeMode,
   editValue?: SegmentEditState,
   initialEditValue?: SegmentEditState,
   onEditValueChange?: (editValue: SegmentEditState) => void,
   dayPrecision?: DayPrecision,
   timePrecision?: TimePrecision,
-  timeZone?: string,
-  is24HourFormat?: boolean,
-  fixedTime?: Date | null,
 }
 
 export function DateTimeInputStateManager({
@@ -65,9 +103,6 @@ export function DateTimeInputStateManager({
   onEditValueChange,
   dayPrecision = 'day',
   timePrecision = 'minute',
-  timeZone: timeZoneOverride,
-  is24HourFormat: is24HourFormatOverride,
-  fixedTime: fixedTimeOverride,
   children,
 }: DateTimeInputStateManagerProps) {
   const generatedId = useId()
@@ -75,27 +110,21 @@ export function DateTimeInputStateManager({
   const onEventStable = useStableEvent(onEvent)
   const onModeChangeStable = useStableEvent(onModeChange)
   const onEditValueChangeStable = useStableEvent(onEditValueChange)
-  const { locale, timeZone: contextTimeZone } = useLocalization()
-  const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
-  const timeZone = timeZoneOverride ?? contextTimeZone
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
+  const { locale } = useLocalization()
+  const timeFormat = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
   const anchorRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
   const ids = useMemo<DateTimeInputIds>(() => ({
     popup: `date-time-input-popup-${generatedId}`,
     label: `date-time-input-label-${generatedId}`,
   }), [generatedId])
-  const fixedTime = useMemo(
-    () => fixedTimeOverride ?? new Date(1970, 0, 1, 23, 59, 59, 999),
-    [fixedTimeOverride]
-  )
-  const inferredMode = useMemo<DateTimeFormat>(() => {
+  const inferredMode = useMemo<DateTimeMode>(() => {
     if (initialMode) return initialMode
     if (!initialValue) return defaultMode
-    const zoned = DateUtils.toZonedDate(initialValue, timeZone)
-    const matchesFixedTime = DateUtils.sameTime(zoned, fixedTime, true, true)
-    return matchesFixedTime ? defaultMode : 'dateTime'
-  }, [defaultMode, fixedTime, initialMode, initialValue, timeZone])
+    if (DateUtils.hasFixedTime(initialValue)) return 'date'
+    return 'dateTime'
+  }, [defaultMode, initialMode, initialValue])
 
   const [value, setValue] = useControllableState<Date | null>({
     value: controlledValue,
@@ -106,12 +135,12 @@ export function DateTimeInputStateManager({
     if (initialEditValue) return initialEditValue
     const source = initialValue ?? controlledValue ?? null
     if (!source) return { values: {}, buffer: null }
-    const layout = buildSegmentLayout({ locale, mode: inferredMode, dayPrecision, timePrecision, is24HourFormat })
+    const layout = buildSegmentLayout({ locale, mode: inferredMode, dayPrecision, timePrecision, timeFormat })
     return {
-      values: decomposeDate(DateUtils.toZonedDate(source, timeZone), layout, is24HourFormat),
+      values: decomposeDate(source, layout, is24HourFormat),
       buffer: null,
     }
-  }, [controlledValue, dayPrecision, inferredMode, initialEditValue, initialValue, is24HourFormat, locale, timePrecision, timeZone])
+  }, [controlledValue, dayPrecision, inferredMode, initialEditValue, initialValue, is24HourFormat, locale, timeFormat, timePrecision])
   const [editValue, setEditValue] = useControllableState<SegmentEditState>({
     value: controlledEditValue,
     initialValue: seededEditValue,
@@ -127,7 +156,7 @@ export function DateTimeInputStateManager({
     initialValue: initialIsOpen ?? false,
     onValueChange: onIsOpenChange,
   })
-  const [mode, setMode] = useControllableState<DateTimeFormat>({
+  const [mode, setMode] = useControllableState<DateTimeMode>({
     value: controlledMode,
     initialValue: inferredMode,
     onValueChange: onModeChangeStable,
@@ -156,19 +185,16 @@ export function DateTimeInputStateManager({
     inputId: id ?? generatedId,
     isInvalid,
     isRequired,
-    timeZone,
     is24HourFormat,
-    fixedTime,
     ids,
     anchorRef,
     actionsRef,
-  }), [actionsRef, anchorRef, fixedTime, generatedId, id, ids, is24HourFormat, isInvalid, isRequired, timeZone])
+  }), [actionsRef, anchorRef, generatedId, id, ids, is24HourFormat, isInvalid, isRequired])
 
   const events = useMemo<DateTimeInputController['events']>(() => {
-    const pinDate = (next: Date | null, nextMode: DateTimeFormat): Date | null => {
+    const pinDate = (next: Date | null, nextMode: DateTimeMode): Date | null => {
       if (next == null || nextMode !== 'date') return next
-      const zoned = DateUtils.toZonedDate(next, timeZone)
-      return DateUtils.fromZonedDate(DateUtils.withTime(zoned, fixedTime), timeZone)
+      return DateUtils.withFixedTime(next)
     }
     const sameDate = (left: Date | null, right: Date | null): boolean => {
       if (left === right) return true
@@ -187,36 +213,35 @@ export function DateTimeInputStateManager({
         && left.buffer?.text === right.buffer?.text
         && sameValues(left.values, right.values)
     }
-    const layoutFor = (nextMode: DateTimeFormat) => buildSegmentLayout({
+    const layoutFor = (nextMode: DateTimeMode) => buildSegmentLayout({
       locale,
       mode: nextMode,
       dayPrecision,
       timePrecision,
-      is24HourFormat,
+      timeFormat,
     })
-    const editValueFromDate = (date: Date | null, nextMode: DateTimeFormat): SegmentEditState => {
+    const editValueFromDate = (date: Date | null, nextMode: DateTimeMode): SegmentEditState => {
       if (!date) return { values: {}, buffer: null }
       return {
-        values: decomposeDate(DateUtils.toZonedDate(date, timeZone), layoutFor(nextMode), is24HourFormat),
+        values: decomposeDate(date, layoutFor(nextMode), is24HourFormat),
         buffer: null,
       }
     }
-    const dateFromEdit = (edit: SegmentEditState, current: Date | null, nextMode: DateTimeFormat): Date | null => {
+    const dateFromEdit = (edit: SegmentEditState, current: Date | null, nextMode: DateTimeMode): Date | null => {
       const { values } = edit
       const hasDate = values.year !== undefined || values.month !== undefined || values.day !== undefined
       const hasTime = values.hour !== undefined || values.minute !== undefined || values.dayPeriod !== undefined
       if (!hasDate && !hasTime) return null
-      const zoned = current ? DateUtils.toZonedDate(current, timeZone) : null
-      const seeded = zoned ? decomposeDate(zoned, layoutFor(nextMode), is24HourFormat) : {}
+      const seeded = current ? decomposeDate(current, layoutFor(nextMode), is24HourFormat) : {}
       const merged: SegmentValues = hasDate ? { ...values } : {
         ...seeded,
         hour: values.hour ?? seeded.hour,
         minute: values.minute ?? seeded.minute,
         dayPeriod: values.dayPeriod ?? seeded.dayPeriod,
       }
-      if (zoned) {
-        if (merged.second === undefined) merged.second = zoned.getSeconds()
-        if (merged.millisecond === undefined) merged.millisecond = zoned.getMilliseconds()
+      if (current) {
+        if (merged.second === undefined) merged.second = current.getSeconds()
+        if (merged.millisecond === undefined) merged.millisecond = current.getMilliseconds()
       }
       if (hasDate && nextMode !== 'date') {
         if (merged.hour === undefined) {
@@ -225,13 +250,16 @@ export function DateTimeInputStateManager({
         }
         if (merged.minute === undefined) merged.minute = 0
       }
-      const wall = composeDate(merged, layoutFor(nextMode), nextMode, is24HourFormat, zoned ?? new Date())
+      const wall = composeDate(clampSegmentDay(merged), layoutFor(nextMode), nextMode, is24HourFormat, current ?? new Date())
       if (!wall) return null
-      return pinDate(DateUtils.fromZonedDate(wall, timeZone), nextMode)
+      return pinDate(wall, nextMode)
     }
     const run = (event: DateTimeInputEvent) => {
       const current = stateRef.current
-      const nextState = dateTimeInputStateTransition(current, constraintsRef.current, event)
+      const transitioned = dateTimeInputStateTransition(current, constraintsRef.current, event)
+      const nextState = event.type === 'changeMode' && transitioned !== current
+        ? { ...transitioned, editValue: editValueFromDate(transitioned.value, transitioned.mode) }
+        : transitioned
       if (!sameDate(nextState.value, current.value)) setValue(nextState.value)
       if (!sameEdit(nextState.editValue, current.editValue)) setEditValue(nextState.editValue)
       if (!sameDate(nextState.dialogValue, current.dialogValue)) setDialogValue(nextState.dialogValue)
@@ -254,9 +282,8 @@ export function DateTimeInputStateManager({
       close: () => {
         run({ type: 'close' })
       },
-      changeMode: (nextMode: DateTimeFormat, next: Date | null) => {
-        const pinned = pinDate(next, nextMode)
-        run({ type: 'changeMode', mode: nextMode, value: pinned, editValue: editValueFromDate(pinned, nextMode) })
+      changeMode: (nextMode: DateTimeMode) => {
+        run({ type: 'changeMode', mode: nextMode })
       },
       interactionEnd: () => {
         const current = stateRef.current
@@ -266,7 +293,29 @@ export function DateTimeInputStateManager({
         onInteractionEndStable()
       },
     }
-  }, [constraintsRef, dayPrecision, fixedTime, is24HourFormat, locale, onEventStable, onInteractionEndStable, setDialogValue, setEditValue, setIsOpen, setMode, setValue, stateRef, timePrecision, timeZone])
+  }, [constraintsRef, dayPrecision, is24HourFormat, locale, onEventStable, onInteractionEndStable, setDialogValue, setEditValue, setIsOpen, setMode, setValue, stateRef, timeFormat, timePrecision])
+
+  const controlledValueTime = controlledValue === undefined ? undefined : controlledValue?.getTime() ?? null
+  const previousControlledValueTimeRef = useRef(controlledValueTime)
+
+  useEffect(() => {
+    const timeChanged = !Object.is(previousControlledValueTimeRef.current, controlledValueTime)
+    previousControlledValueTimeRef.current = controlledValueTime
+    if (!timeChanged) return
+    if (controlledState !== undefined || controlledEditValue !== undefined) return
+    if (controlledValue === undefined) return
+    const current = stateRef.current
+    if (current.editValue.buffer) return
+    const nextEdit = editStateForDate(controlledValue, current.mode, {
+      locale,
+      dayPrecision,
+      timePrecision,
+      is24HourFormat,
+      timeFormat,
+    })
+    if (sameSegmentEdit(nextEdit, current.editValue)) return
+    setEditValue(nextEdit)
+  }, [controlledEditValue, controlledState, controlledValue, controlledValueTime, dayPrecision, is24HourFormat, locale, setEditValue, stateRef, timeFormat, timePrecision])
 
   const contextValue = useMemo<DateTimeInputController>(() => ({
     state,

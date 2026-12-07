@@ -1,34 +1,23 @@
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
-import {
-  useDateTimeFormat,
-  useLocalization
-} from '../../global-contexts/localization/forward-exports'
-import { DateUtils } from '@helpwave/hightide-utils/utils'
+import { useLocalizedDateTimeFormatter } from '../../global-contexts/localization/forward-exports'
 
 type TimeDisplayMode = 'daysFromToday' | 'date' | 'time'
 
 type TimeDisplayProps = {
   date: Date,
   mode?: TimeDisplayMode,
-  is24HourFormat?: boolean,
-  timeZone?: string,
 }
+
+const startOfLocalDay = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate())
 
 export const TimeDisplay = ({
   date,
   mode = 'daysFromToday',
-  is24HourFormat: is24HourFormatOverride,
-  timeZone: timeZoneOverride,
 }: TimeDisplayProps) => {
   const translation = useHightideTranslation()
-  const { locale } = useLocalization()
-  const { is24HourFormat: contextIs24HourFormat, timeZone: contextTimeZone } = useDateTimeFormat()
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
-  const timeZone = timeZoneOverride ?? contextTimeZone
+  const formatTime = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
 
-  const zonedDate = DateUtils.toZonedDate(date, timeZone)
-  const zonedNow = DateUtils.toZonedDate(new Date(), timeZone)
-  const difference = new Date(zonedNow).setHours(0, 0, 0, 0).valueOf() - new Date(zonedDate).setHours(0, 0, 0, 0).valueOf()
+  const difference = startOfLocalDay(new Date()).valueOf() - startOfLocalDay(date).valueOf()
   const isBefore = difference > 0
   const differenceInDays = Math.floor(Math.abs(difference) / (1000 * 3600 * 24))
 
@@ -55,12 +44,7 @@ export const TimeDisplay = ({
     11: translation('time.december')
   } as const
 
-  const timeString = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: is24HourFormat ? 'h23' : 'h12',
-    timeZone,
-  }).format(date)
+  const timeString = formatTime(date)
 
   let fullString
   if (mode === 'daysFromToday') {
@@ -68,7 +52,7 @@ export const TimeDisplay = ({
   } else if (mode === 'time') {
     fullString = timeString
   } else {
-    fullString = `${zonedDate.getDate()}. ${monthToTranslation[zonedDate.getMonth()]} ${zonedDate.getFullYear()}`
+    fullString = `${date.getDate()}. ${monthToTranslation[date.getMonth()]} ${date.getFullYear()}`
   }
 
   return (<span>{fullString}</span>)

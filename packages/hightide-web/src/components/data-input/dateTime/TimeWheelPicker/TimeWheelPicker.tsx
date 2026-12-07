@@ -15,7 +15,6 @@ import { TimeWheelPickerStateManager, type TimeWheelPickerStateManagerProps } fr
 import type { WheelLoopingBehaviour } from './TimeWheelPickerState'
 
 export type TimeWheelPickerProps = Omit<TimeWheelPickerStateManagerProps, 'children'> & {
-  is24HourFormat?: boolean,
   isLooping?: boolean,
   loopingBehaviour?: WheelLoopingBehaviour,
   timePrecision?: TimePrecision,

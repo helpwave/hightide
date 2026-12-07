@@ -1,5 +1,5 @@
 import { type ComponentRef, type Ref } from 'react'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 import type { CalendarDatePickerLayout, CalendarDatePickerLayoutProps, CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
@@ -16,12 +16,11 @@ import { DateTimePickerTime } from './DateTimePickerTime'
 import { DateTimePickerStateManager, type DateTimePickerStateManagerProps } from './DateTimePickerStateManager'
 
 export type DateTimePickerProps = Omit<DateTimePickerStateManagerProps, 'children'> & {
-  mode?: DateTimeFormat,
+  mode?: DateTimeMode,
   start?: Date,
   end?: Date,
   weekStart?: Weekday,
   markToday?: boolean,
-  is24HourFormat?: boolean,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,

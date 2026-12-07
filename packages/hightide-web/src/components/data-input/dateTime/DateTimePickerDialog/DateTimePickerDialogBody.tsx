@@ -67,7 +67,6 @@ export const DateTimePickerDialogBody = forwardRef<HTMLDivElement, DateTimePicke
           isRequired={config.isRequired}
           isLooping={config.isLooping}
           loopingBehaviour={config.loopingBehaviour}
-          is24HourFormat={config.is24HourFormat}
           minuteIncrement={config.minuteIncrement}
           secondIncrement={config.secondIncrement}
           millisecondIncrement={config.millisecondIncrement}

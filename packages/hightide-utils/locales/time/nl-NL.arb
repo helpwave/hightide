@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Week} other{Weken}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Uur} other{Uren}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Morgen",
   "in": "over",
   "ago": "geleden",
+  "relativeFuture": "over {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "{count} {unit} geleden",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "over {days} dagen",
   "@inDays": {
     "placeholders": {

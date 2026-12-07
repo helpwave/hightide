@@ -17,7 +17,6 @@ export const dateTimePicker: Story = {
     mode: 'dateTime',
     start: DateUtils.subtractDuration(new Date(), { years: 50 }),
     end: DateUtils.addDuration(new Date(), { years: 50 }),
-    is24HourFormat: true,
     minuteIncrement: '5min',
     weekStart: 'monday',
     markToday: true,

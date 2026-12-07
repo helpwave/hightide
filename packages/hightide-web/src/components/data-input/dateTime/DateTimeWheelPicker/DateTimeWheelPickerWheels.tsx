@@ -52,7 +52,6 @@ export function DateTimeWheelPickerWheels({
         interactionMode={constraints.interactionMode}
         isInvalid={config.isInvalid}
         isRequired={config.isRequired}
-        is24HourFormat={constraints.is24HourFormat}
         isLooping={config.isLooping}
         loopingBehaviour={constraints.loopingBehaviour}
         minuteIncrement={config.minuteIncrement}

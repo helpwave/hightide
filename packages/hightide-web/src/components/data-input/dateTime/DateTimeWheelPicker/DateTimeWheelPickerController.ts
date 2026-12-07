@@ -15,7 +15,6 @@ export interface DateTimeWheelPickerController extends InputController<Date, {
   constraints: InputController<Date>['constraints'] & {
     start?: Date,
     end?: Date,
-    is24HourFormat?: boolean,
     loopingBehaviour?: WheelLoopingBehaviour,
     dayPrecision: DayPrecision,
     timePrecision: TimePrecision,

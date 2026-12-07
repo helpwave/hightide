@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Εβδομάδα} other{Εβδομάδες}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Ώρα} other{Ώρες}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Αύριο",
   "in": "σε",
   "ago": "πριν",
+  "relativeFuture": "σε {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "πριν από {count} {unit}",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "σε {days} ημέρες",
   "@inDays": {
     "placeholders": {

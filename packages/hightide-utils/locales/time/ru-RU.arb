@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Неделя} =2{Недели} few{Недели} many{Недель} other{Недели}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Час} =2{Часа} few{Часа} many{Часов} other{Часа}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Завтра",
   "in": "через",
   "ago": "назад",
+  "relativeFuture": "через {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "{count} {unit} назад",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "через {days} дн.",
   "@inDays": {
     "placeholders": {

@@ -196,6 +196,34 @@ describe('DateTimeSegmentInput', () => {
     }
   })
 
+  test('keeps February 31 visible and commits it only after the segments blur', () => {
+    const frames: FrameRequestCallback[] = []
+    const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    try {
+      const { onValueChange } = renderField({ initialValue: new Date(2023, 0, 31) })
+      const [day, month] = screen.getAllByRole('spinbutton')
+
+      act(() => month.focus())
+      typeInto(month, '02')
+
+      expect([segmentValue(day), segmentValue(month)]).toEqual(['31', '02'])
+      expect(onValueChange).not.toHaveBeenCalled()
+
+      act(() => (document?.activeElement as HTMLElement | null)?.blur())
+      expect(onValueChange).not.toHaveBeenCalled()
+      act(() => frames.forEach(frame => frame(0)))
+
+      expect(segmentValue(screen.getAllByRole('spinbutton')[0])).toBe('28')
+      const committed = onValueChange.mock.calls.at(-1)![0] as Date
+      expect([committed.getFullYear(), committed.getMonth(), committed.getDate()]).toEqual([2023, 1, 28])
+    } finally {
+      raf.mockRestore()
+    }
+  })
+
   test('clears the value when all segments are emptied', () => {
     const { onValueChange } = renderField({ initialValue: new Date(2026, 5, 15) })
     const [day, month, year] = screen.getAllByRole('spinbutton')
@@ -266,6 +294,25 @@ describe('DateTimeInput controlled value', () => {
 })
 
 describe('DateTimeInput hour format', () => {
+  test('en-US shows the PM segment and de-DE shows hour 15', () => {
+    const { unmount } = render(
+      <TestHightideProvider locale="en-US">
+        <DateTimeInput mode="time" initialValue={new Date(2024, 0, 1, 15, 5)} />
+      </TestHightideProvider>
+    )
+
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['03', '05', 'PM'])
+    unmount()
+
+    render(
+      <TestHightideProvider locale="de-DE">
+        <DateTimeInput mode="time" initialValue={new Date(2024, 0, 1, 15, 5)} />
+      </TestHightideProvider>
+    )
+
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['15', '05'])
+  })
+
   test('uses the 12 hour locale default for en-US', () => {
     render(
       <TestHightideProvider locale="en-US">
@@ -286,57 +333,21 @@ describe('DateTimeInput hour format', () => {
     expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['18', '30'])
   })
 
-  test('uses a 12 hour clock when the context opts out', () => {
-    render(
-      <TestHightideProvider locale="de-DE" is24HourFormat={false}>
-        <DateTimeInput mode="time" initialValue={new Date(2024, 0, 1, 18, 30)} />
-      </TestHightideProvider>
-    )
-
-    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['06', '30', 'PM'])
-  })
-
-  test('an explicit is24HourFormat prop overrides the context', () => {
-    render(
-      <TestHightideProvider locale="en-US" is24HourFormat={false}>
-        <DateTimeInput mode="time" is24HourFormat={true} initialValue={new Date(2024, 0, 1, 18, 30)} />
-      </TestHightideProvider>
-    )
-
-    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['18', '30'])
-  })
 })
 
-describe('DateTimeInput time zone', () => {
-  test('reads the display zone from the locale context', () => {
+describe('DateTimeInput local fields', () => {
+  test('shows the local year, month, day, and time', () => {
     render(
-      <TestHightideProvider locale="en-US" timeZone="America/New_York">
+      <TestHightideProvider locale="en-US">
         <DateTimeInput
           mode="dateTime"
-          is24HourFormat={true}
-          initialValue={new Date(Date.UTC(2024, 5, 1, 2, 30))}
+          initialValue={new Date(2024, 5, 1, 2, 30)}
         />
       </TestHightideProvider>
     )
 
     expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment)))
-      .toEqual(['05', '31', '2024', '22', '30'])
-  })
-
-  test('an explicit timeZone prop overrides the context', () => {
-    render(
-      <TestHightideProvider locale="en-US" timeZone="America/New_York">
-        <DateTimeInput
-          mode="dateTime"
-          is24HourFormat={true}
-          timeZone="UTC"
-          initialValue={new Date(Date.UTC(2024, 5, 1, 2, 30))}
-        />
-      </TestHightideProvider>
-    )
-
-    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment)))
-      .toEqual(['06', '01', '2024', '02', '30'])
+      .toEqual(['06', '01', '2024', '02', '30', 'AM'])
   })
 })
 

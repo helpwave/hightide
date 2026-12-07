@@ -55,6 +55,14 @@
       }
     }
   },
+  "week": "{count, plural, =1{Hafta} other{Hafta}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hour": "{count, plural, =1{Saat} other{Saat}}",
   "@hour": {
     "placeholders": {
@@ -108,6 +116,28 @@
   "tomorrow": "Yarın",
   "in": "içinde",
   "ago": "önce",
+  "relativeFuture": "{count} {unit} içinde",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "{count} {unit} önce",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "{days} gün içinde",
   "@inDays": {
     "placeholders": {

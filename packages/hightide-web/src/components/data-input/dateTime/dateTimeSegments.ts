@@ -1,4 +1,4 @@
-import type { DateTimeFormat, DayPrecision, SegmentedDateTimeValue, TimePrecision } from '@helpwave/hightide-utils/utils'
+import { hourCycleOf, type DateTimeFormattingFunction, type DateTimeMode, type DayPrecision, type SegmentedDateTimeValue, type TimePrecision } from '@helpwave/hightide-utils/utils'
 import { DateUtils } from '@helpwave/hightide-utils/utils'
 
 export const dateTimeSegmentTypes = [
@@ -38,10 +38,10 @@ export type SegmentBounds = {
 
 export type SegmentLayoutOptions = {
   locale: string,
-  mode: DateTimeFormat,
+  mode: DateTimeMode,
   dayPrecision: DayPrecision,
   timePrecision: TimePrecision,
-  is24HourFormat: boolean,
+  timeFormat: DateTimeFormattingFunction,
 }
 
 const dayPeriodPm = 1
@@ -77,10 +77,15 @@ const maxDayFor = (values: SegmentValues): number => {
   return DateUtils.daysInMonth(values.year ?? 2000, values.month - 1)
 }
 
+export const clampSegmentDay = (values: SegmentValues): SegmentValues => {
+  if (values.day === undefined || values.day <= maxDayFor(values)) return values
+  return { ...values, day: maxDayFor(values) }
+}
+
 export const segmentBounds = (type: EditableSegmentType, values: SegmentValues, is24HourFormat: boolean): SegmentBounds => {
   switch (type) {
   case 'day':
-    return { min: 1, max: maxDayFor(values) }
+    return { min: 1, max: 31 }
   case 'month':
     return { min: 1, max: 12 }
   case 'year':
@@ -156,7 +161,8 @@ const buildTimeSegments = (locale: string, timePrecision: TimePrecision, is24Hou
   })
 }
 
-export const buildSegmentLayout = ({ locale, mode, dayPrecision, timePrecision, is24HourFormat }: SegmentLayoutOptions): DateTimeSegment[] => {
+export const buildSegmentLayout = ({ locale, mode, dayPrecision, timePrecision, timeFormat }: SegmentLayoutOptions): DateTimeSegment[] => {
+  const is24HourFormat = hourCycleOf(timeFormat) === '24h'
   switch (mode) {
   case 'date':
     return buildDateSegments(locale, dayPrecision)
@@ -290,7 +296,7 @@ export const segmentedFromSegmentValues = (values: SegmentValues, is24HourFormat
 export const composeDate = (
   values: SegmentValues,
   layout: DateTimeSegment[],
-  mode: DateTimeFormat,
+  mode: DateTimeMode,
   is24HourFormat: boolean,
   reference: Date = new Date()
 ): Date | null => {
@@ -303,7 +309,9 @@ export const composeDate = (
 
   const year = hasDate ? values.year! : reference.getFullYear()
   const monthIndex = (hasDate ? values.month! : reference.getMonth() + 1) - 1
-  const day = Math.min(hasDate ? values.day! : reference.getDate(), DateUtils.daysInMonth(year, monthIndex))
+  const maxDay = DateUtils.daysInMonth(year, monthIndex)
+  const day = hasDate && values.day !== undefined ? values.day : Math.min(reference.getDate(), maxDay)
+  if (day < 1 || day > maxDay) return null
 
   let hour = 0
   if (hasTime) {
@@ -324,12 +332,6 @@ const setSegment = (values: SegmentValues, type: EditableSegmentType, value: num
     delete next[type]
   } else {
     next[type] = value
-  }
-  if (next.day !== undefined) {
-    const maxDay = maxDayFor(next)
-    if (next.day > maxDay) {
-      next.day = maxDay
-    }
   }
   return next
 }

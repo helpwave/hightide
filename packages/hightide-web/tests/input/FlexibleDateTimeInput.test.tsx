@@ -58,14 +58,19 @@ describe('DateTimeInput date mode toggle', () => {
   })
 
   test('date to date time with a value seeds the current time', () => {
-    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(2026, 5, 15, 23, 59, 59, 999) })
+    const initialValue = new Date(Date.UTC(2026, 5, 15, 23, 59, 59, 999))
+    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue })
     expect(segmentCount()).toBe(3)
 
     toggleMode()
 
     expect(segmentCount()).toBe(5)
     const committed = lastValue(onValueChange)
-    expect([committed.getFullYear(), committed.getMonth(), committed.getDate()]).toEqual([2026, 5, 15])
+    expect([committed.getFullYear(), committed.getMonth(), committed.getDate()]).toEqual([
+      initialValue.getFullYear(),
+      initialValue.getMonth(),
+      initialValue.getDate(),
+    ])
     expect(committed.getHours()).toBe(new Date().getHours())
   })
 
@@ -86,11 +91,12 @@ describe('DateTimeInput date mode toggle', () => {
 
     expect(segmentCount()).toBe(3)
     const committed = lastValue(onValueChange)
-    expect([committed.getHours(), committed.getMinutes(), committed.getSeconds(), committed.getMilliseconds()]).toEqual([23, 59, 59, 999])
+    expect([committed.getUTCHours(), committed.getUTCMinutes(), committed.getUTCSeconds(), committed.getUTCMilliseconds()]).toEqual([23, 59, 59, 999])
+    expect([committed.getUTCFullYear(), committed.getUTCMonth(), committed.getUTCDate()]).toEqual([2026, 5, 15])
   })
 
   test('lets a full year be typed over an existing value without snapping to the 1900s', () => {
-    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(2026, 0, 1, 23, 59, 59, 999) })
+    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(Date.UTC(2026, 0, 1, 23, 59, 59, 999)) })
     const year = screen.getAllByRole('spinbutton')[2]
 
     act(() => year.focus())

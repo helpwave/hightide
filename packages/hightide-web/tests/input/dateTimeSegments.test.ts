@@ -1,5 +1,7 @@
+import { createDateTimeFormat, hightideLocaleDateTimeFormats, type DateTimeTranslator } from '@helpwave/hightide-utils/utils'
 import {
   buildSegmentLayout,
+  clampSegmentDay,
   composeDate,
   decomposeDate,
   editableTypesOf,
@@ -11,9 +13,12 @@ import {
   type SegmentEditState
 } from '../../src/components/data-input/dateTime/dateTimeSegments'
 
-const dateLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'date', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: true })
-const dateTimeLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'dateTime', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: true })
-const twelveHourTimeLayout = buildSegmentLayout({ locale: 'en-US', mode: 'time', dayPrecision: 'day', timePrecision: 'minute', is24HourFormat: false })
+const dayPeriodTranslator = ((key: string) => key === 'dayPeriod' ? 'AM/PM' : '') as DateTimeTranslator
+const germanTime = createDateTimeFormat(hightideLocaleDateTimeFormats['de-DE'], dayPeriodTranslator).absolute.time
+const englishTime = createDateTimeFormat(hightideLocaleDateTimeFormats['en-US'], dayPeriodTranslator).absolute.time
+const dateLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'date', dayPrecision: 'day', timePrecision: 'minute', timeFormat: germanTime })
+const dateTimeLayout = buildSegmentLayout({ locale: 'de-DE', mode: 'dateTime', dayPrecision: 'day', timePrecision: 'minute', timeFormat: germanTime })
+const twelveHourTimeLayout = buildSegmentLayout({ locale: 'en-US', mode: 'time', dayPrecision: 'day', timePrecision: 'minute', timeFormat: englishTime })
 
 const empty: SegmentEditState = { values: {}, buffer: null }
 
@@ -87,13 +92,17 @@ describe('dateTimeSegments typing', () => {
     expect(state.values.month).toBe(12)
   })
 
-  test('clamps the day when the month and year make it invalid', () => {
+  test('keeps an invalid day until it is clamped', () => {
     let state = typeSequence(empty, 'day', [3, 1])
     expect(state.values.day).toBe(31)
     state = typeSequence(state, 'month', [2])
-    expect(state.values.day).toBe(29)
+    expect(state.values.day).toBe(31)
     state = typeSequence(state, 'year', [2, 0, 2, 3])
-    expect(state.values.day).toBe(28)
+    expect(state.values.day).toBe(31)
+    expect(composeDate(state.values, dateLayout, 'date', true)).toBeNull()
+    expect(clampSegmentDay(state.values).day).toBe(28)
+    expect(clampSegmentDay({ day: 29, month: 2, year: 2024 }).day).toBe(29)
+    expect(composeDate({ day: 29, month: 2, year: 2024 }, dateLayout, 'date', true)?.getDate()).toBe(29)
   })
 })
 

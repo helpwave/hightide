@@ -1,8 +1,8 @@
 import { equalSizeGroups, range } from './array'
 import type { DurationJSON } from './duration'
 
-const DateTimeFormat = ['date', 'time', 'dateTime'] as const
-export type DateTimeFormat = typeof DateTimeFormat[number]
+const dateTimeModes = ['date', 'time', 'dateTime'] as const
+export type DateTimeMode = typeof dateTimeModes[number]
 
 export type DayPrecision = 'year' | 'month' | 'day'
 export type TimePrecision = 'hour' | 'minute' | 'second' | 'millisecond'
@@ -195,88 +195,24 @@ const withTime = (datePart: Date, timePart: Date): Date => {
   return out
 }
 
-type ZonedParts = {
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-  second: number,
-  millisecond: number,
+const fixedTime = new Date(Date.UTC(1970, 0, 1, 23, 59, 59, 999))
+
+const hasFixedTime = (date: Date): boolean => {
+  return date.getUTCHours() === fixedTime.getUTCHours()
+    && date.getUTCMinutes() === fixedTime.getUTCMinutes()
+    && date.getUTCSeconds() === fixedTime.getUTCSeconds()
+    && date.getUTCMilliseconds() === fixedTime.getUTCMilliseconds()
 }
 
-const zonedPartsFormatterCache = new Map<string, Intl.DateTimeFormat>()
-
-const zonedPartsFormatter = (timeZone: string): Intl.DateTimeFormat => {
-  let formatter = zonedPartsFormatterCache.get(timeZone)
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
-    zonedPartsFormatterCache.set(timeZone, formatter)
-  }
-  return formatter
-}
-
-const zonedParts = (date: Date, timeZone: string): ZonedParts => {
-  const parts: Record<string, string> = {}
-  for (const part of zonedPartsFormatter(timeZone).formatToParts(date)) {
-    if (part.type !== 'literal') {
-      parts[part.type] = part.value
-    }
-  }
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    hour: Number(parts.hour) % 24,
-    minute: Number(parts.minute),
-    second: Number(parts.second),
-    millisecond: date.getMilliseconds(),
-  }
-}
-
-const zoneOffsetMs = (date: Date, timeZone: string): number => {
-  const parts = zonedParts(date, timeZone)
-  const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, parts.millisecond)
-  return asUtc - date.getTime()
-}
-
-function toZonedDate(date: Date, timeZone?: string): Date
-function toZonedDate(date: null, timeZone?: string): null
-function toZonedDate(date: Date | null, timeZone?: string): Date | null
-function toZonedDate(date: Date | null, timeZone?: string): Date | null {
-  if (!date || !timeZone) {
-    return date
-  }
-  const parts = zonedParts(date, timeZone)
-  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, parts.millisecond)
-}
-
-function fromZonedDate(date: Date, timeZone?: string): Date
-function fromZonedDate(date: null, timeZone?: string): null
-function fromZonedDate(date: Date | null, timeZone?: string): Date | null
-function fromZonedDate(date: Date | null, timeZone?: string): Date | null {
-  if (!date || !timeZone) {
-    return date
-  }
-  const asUtc = Date.UTC(
-    date.getFullYear(), date.getMonth(), date.getDate(),
-    date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()
+const withFixedTime = (date: Date): Date => {
+  const next = new Date(date)
+  next.setUTCHours(
+    fixedTime.getUTCHours(),
+    fixedTime.getUTCMinutes(),
+    fixedTime.getUTCSeconds(),
+    fixedTime.getUTCMilliseconds()
   )
-  let offset = zoneOffsetMs(new Date(asUtc), timeZone)
-  const refined = zoneOffsetMs(new Date(asUtc - offset), timeZone)
-  if (refined !== offset) {
-    offset = refined
-  }
-  return new Date(asUtc - offset)
+  return next
 }
 
 const weeksForCalenderMonth = (date: Date, weekStart: Weekday, weeks: number = 6) => {
@@ -301,62 +237,7 @@ const weeksForCalenderMonth = (date: Date, weekStart: Weekday, weeks: number = 6
   return equalSizeGroups(dayList, 7)
 }
 
-type FormatAbsoluteOptions = {
-  timeZone?: string,
-  is24HourFormat?: boolean,
-}
-
-const formatAbsolute = (date: Date, locale: string, format: DateTimeFormat, { timeZone, is24HourFormat = true }: FormatAbsoluteOptions = {}) => {
-  let options: Intl.DateTimeFormatOptions
-
-  const timeOptions: Intl.DateTimeFormatOptions = {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: is24HourFormat ? 'h23' : 'h12',
-  }
-
-  switch (format) {
-  case 'date':
-    options = {
-      year: '2-digit',
-      month: '2-digit',
-      day: '2-digit',
-    }
-    break
-  case 'time':
-    options = {
-      ...timeOptions,
-    }
-    break
-  case 'dateTime':
-    options = {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      ...timeOptions,
-    }
-    break
-  }
-
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(date)
-}
-
-const formatRelative = (date: Date, locale: string) => {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  const now = new Date()
-  const diffInSeconds = (date.getTime() - now.getTime()) / 1000
-
-  if (Math.abs(diffInSeconds) < timesInSeconds.minute) return rtf.format(Math.round(diffInSeconds), 'second')
-  if (Math.abs(diffInSeconds) < timesInSeconds.hour) return rtf.format(Math.round(diffInSeconds / timesInSeconds.minute), 'minute')
-  if (Math.abs(diffInSeconds) < timesInSeconds.day) return rtf.format(Math.round(diffInSeconds / timesInSeconds.hour), 'hour')
-  if (Math.abs(diffInSeconds) < timesInSeconds.week) return rtf.format(Math.round(diffInSeconds / timesInSeconds.day), 'day')
-  if (Math.abs(diffInSeconds) < timesInSeconds.monthImprecise) return rtf.format(Math.round(diffInSeconds / timesInSeconds.week), 'week')
-  if (Math.abs(diffInSeconds) < timesInSeconds.yearImprecise) return rtf.format(Math.round(diffInSeconds / timesInSeconds.monthImprecise), 'month')
-
-  return rtf.format(Math.round(diffInSeconds / timesInSeconds.yearImprecise), 'year')
-}
-
-const toInputString = (date: Date, format: DateTimeFormat, timePrecision: TimePrecision = 'minute', isLocalTime: boolean = true) => {
+const toInputString = (date: Date, format: DateTimeMode, timePrecision: TimePrecision = 'minute', isLocalTime: boolean = true) => {
   const pad = (n: number, l = 2) => String(n).padStart(l, '0')
 
   const parts = isLocalTime
@@ -484,11 +365,9 @@ export const DateUtils = {
   yearsBetween,
   sameTime,
   withTime,
-  zonedParts,
-  toZonedDate,
-  fromZonedDate,
-  formatAbsolute,
-  formatRelative,
+  fixedTime,
+  hasFixedTime,
+  withFixedTime,
   addDuration,
   subtractDuration,
   between,

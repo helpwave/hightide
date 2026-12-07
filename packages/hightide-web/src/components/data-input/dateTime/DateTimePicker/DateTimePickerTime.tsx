@@ -23,7 +23,6 @@ export function DateTimePickerTime({
       interactionMode={constraints.interactionMode}
       isInvalid={config.isInvalid}
       isRequired={config.isRequired}
-      is24HourFormat={constraints.is24HourFormat}
       minuteIncrement={config.minuteIncrement}
       secondIncrement={config.secondIncrement}
       millisecondIncrement={config.millisecondIncrement}

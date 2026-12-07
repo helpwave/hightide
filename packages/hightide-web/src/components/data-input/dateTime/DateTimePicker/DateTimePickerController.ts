@@ -1,5 +1,5 @@
 import type { InputController } from '@helpwave/hightide-utils/interfaces'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import type { CalendarDisplayMode } from '../CalendarDatePicker'
 import type {
   TimePickerMillisecondIncrement,
@@ -21,7 +21,7 @@ export interface DateTimePickerController extends InputController<Date, {
   },
   config: InputController<Date>['config'] & {
     inputId: string,
-    mode: DateTimeFormat,
+    mode: DateTimeMode,
     weekStart?: Weekday,
     markToday?: boolean,
     minuteIncrement?: TimePickerMinuteIncrement,

@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import type { InputController } from '@helpwave/hightide-utils/interfaces'
-import type { DateTimeFormat, DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision } from '@helpwave/hightide-utils/utils'
 import type { SegmentEditState } from '../dateTimeSegments'
 
 export type DateTimeInputIds = {
@@ -13,14 +13,14 @@ export interface DateTimeInputController extends InputController<Date | null, {
   changeEdit: (editValue: SegmentEditState) => void,
   open: () => void,
   close: () => void,
-  changeMode: (mode: DateTimeFormat, value: Date | null) => void,
+  changeMode: (mode: DateTimeMode) => void,
   interactionEnd: () => void,
 }> {
   state: InputController<Date | null>['state'] & {
     editValue: SegmentEditState,
     dialogValue: Date | null,
     isOpen: boolean,
-    mode: DateTimeFormat,
+    mode: DateTimeMode,
   },
   constraints: InputController<Date | null>['constraints'] & {
     dayPrecision: DayPrecision,
@@ -28,9 +28,7 @@ export interface DateTimeInputController extends InputController<Date | null, {
   },
   config: InputController<Date | null>['config'] & {
     inputId: string,
-    timeZone: string | undefined,
     is24HourFormat: boolean,
-    fixedTime: Date,
     ids: DateTimeInputIds,
     anchorRef: RefObject<HTMLDivElement | null>,
     actionsRef: RefObject<HTMLDivElement | null>,

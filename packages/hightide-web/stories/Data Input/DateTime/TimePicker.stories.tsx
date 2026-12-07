@@ -12,7 +12,6 @@ type Story = StoryObj<typeof meta>;
 export const timePicker: Story = {
   args: {
     initialValue: new Date(),
-    is24HourFormat: true,
     minuteIncrement: '5min',
     onValueChange: action('onValueChange'),
   },

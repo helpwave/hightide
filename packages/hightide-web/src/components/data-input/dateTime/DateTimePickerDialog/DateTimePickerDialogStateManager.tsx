@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useId, useMemo, useRef } from 'react'
 import type { DOMInputStateManagerProps } from '../../domInput'
-import type { DateTimeFormat, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
+import type { DateTimeMode, DayPrecision, TimePrecision, Weekday } from '@helpwave/hightide-utils/utils'
 import { useControllableState, useStableEvent, useUpdatingValueRef } from '@helpwave/hightide-utils/hooks'
 import type { WheelLoopingBehaviour } from '../TimeWheelPicker'
 import type {
@@ -24,7 +24,7 @@ export type DateTimePickerDialogStateManagerProps = DOMInputStateManagerProps<Da
   step?: DateTimePickerDialogStep,
   initialStep?: DateTimePickerDialogStep,
   onStepChange?: (step: DateTimePickerDialogStep) => void,
-  mode?: DateTimeFormat,
+  mode?: DateTimeMode,
   allowRemove?: boolean,
   label?: ReactNode,
   labelId?: string,
@@ -34,7 +34,6 @@ export type DateTimePickerDialogStateManagerProps = DOMInputStateManagerProps<Da
   markToday?: boolean,
   isLooping?: boolean,
   loopingBehaviour?: WheelLoopingBehaviour,
-  is24HourFormat?: boolean,
   minuteIncrement?: TimePickerMinuteIncrement,
   secondIncrement?: TimePickerSecondIncrement,
   millisecondIncrement?: TimePickerMillisecondIncrement,
@@ -69,7 +68,6 @@ export function DateTimePickerDialogStateManager({
   markToday,
   isLooping,
   loopingBehaviour,
-  is24HourFormat,
   minuteIncrement,
   secondIncrement,
   millisecondIncrement,
@@ -129,11 +127,10 @@ export function DateTimePickerDialogStateManager({
     markToday,
     isLooping,
     loopingBehaviour,
-    is24HourFormat,
     minuteIncrement,
     secondIncrement,
     millisecondIncrement,
-  }), [allowRemove, end, generatedId, id, is24HourFormat, isInvalid, isLooping, isRequired, label, labelId, loopingBehaviour, markToday, millisecondIncrement, minuteIncrement, mode, secondIncrement, start, weekStart])
+  }), [allowRemove, end, generatedId, id, isInvalid, isLooping, isRequired, label, labelId, loopingBehaviour, markToday, millisecondIncrement, minuteIncrement, mode, secondIncrement, start, weekStart])
 
   const valueTime = controlledValue === undefined ? undefined : controlledValue === null ? null : controlledValue.getTime()
   const previousTimeRef = useRef<number | null | undefined>(valueTime)

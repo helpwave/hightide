@@ -20,7 +20,6 @@ export const dateTimePickerDialog: Story = {
     end: DateUtils.addDuration(new Date(), { years: 50 }),
     weekStart: 'monday',
     markToday: true,
-    is24HourFormat: true,
     timePrecision: 'minute',
     minuteIncrement: '5min',
     secondIncrement: '1s',
@@ -39,7 +38,6 @@ export const dateTimePickerDialog: Story = {
       <div
         className="date-time-input-dialog-popup"
         data-mode={args.mode}
-        data-time-format={args.is24HourFormat ? '24h' : '12h'}
       >
         <DateTimePickerDialog
           {...args}

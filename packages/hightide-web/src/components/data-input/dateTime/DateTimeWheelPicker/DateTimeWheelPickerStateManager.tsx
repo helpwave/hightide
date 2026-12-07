@@ -29,7 +29,6 @@ export function DateTimeWheelPickerStateManager({
   end,
   isLooping,
   loopingBehaviour,
-  is24HourFormat,
   minuteIncrement,
   secondIncrement,
   millisecondIncrement,
@@ -59,11 +58,10 @@ export function DateTimeWheelPickerStateManager({
     interactionMode,
     start,
     end,
-    is24HourFormat,
     loopingBehaviour,
     dayPrecision,
     timePrecision,
-  }), [dayPrecision, end, interactionMode, is24HourFormat, loopingBehaviour, start, timePrecision])
+  }), [dayPrecision, end, interactionMode, loopingBehaviour, start, timePrecision])
   const constraintsRef = useUpdatingValueRef(constraints)
 
   const config = useMemo<DateTimeWheelPickerController['config']>(() => ({
