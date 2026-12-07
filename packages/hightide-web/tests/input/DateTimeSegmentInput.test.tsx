@@ -37,10 +37,12 @@ const typeInto = (segment: HTMLElement, digits: string) => {
   }
 }
 
+const segmentValue = (segment: HTMLElement) => (segment as HTMLInputElement).value
+
 describe('DateTimeSegmentInput', () => {
   test('shows German placeholders in day month year order', () => {
     renderField()
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['TT', 'MM', 'JJJJ'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['TT', 'MM', 'JJJJ'])
   })
 
   test('commits a typed date and keeps the display in sync', () => {
@@ -53,7 +55,7 @@ describe('DateTimeSegmentInput', () => {
 
     const committed = onValueChange.mock.calls.at(-1)![0] as Date
     expect([committed.getDate(), committed.getMonth(), committed.getFullYear()]).toEqual([15, 5, 2026])
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['15', '06', '2026'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['15', '06', '2026'])
   })
 
   test('moves focus between segments with the arrow keys', () => {
@@ -68,13 +70,25 @@ describe('DateTimeSegmentInput', () => {
     expect(document?.activeElement).toBe(year)
   })
 
+  test('pads a single typed digit while the segment stays active', () => {
+    renderField()
+    const [day, month] = screen.getAllByRole('spinbutton')
+
+    act(() => day.focus())
+    fireEvent.keyDown(day, { key: '1' })
+
+    expect(segmentValue(day)).toBe('01')
+    expect(document?.activeElement).toBe(day)
+    expect(document?.activeElement).not.toBe(month)
+  })
+
   test('steps an empty segment to its lower bound on arrow up', () => {
     renderField()
     const [day] = screen.getAllByRole('spinbutton')
 
     fireEvent.keyDown(day, { key: 'ArrowUp' })
 
-    expect(day.textContent).toBe('01')
+    expect(segmentValue(day)).toBe('01')
   })
 
   test('keeps a partial value when focus moves between segments (tab/auto-advance)', () => {
@@ -94,7 +108,7 @@ describe('DateTimeSegmentInput', () => {
       expect(document?.activeElement).toBe(year)
       act(() => frames.forEach(frame => frame(0)))
 
-      expect(day.textContent).toBe('01')
+      expect(segmentValue(day)).toBe('01')
     } finally {
       raf.mockRestore()
     }
@@ -115,7 +129,7 @@ describe('DateTimeSegmentInput', () => {
       act(() => (document?.activeElement as HTMLElement | null)?.blur())
       act(() => frames.forEach(frame => frame(0)))
 
-      expect(screen.getAllByRole('spinbutton')[0].textContent).toBe('01')
+      expect(segmentValue(screen.getAllByRole('spinbutton')[0])).toBe('01')
     } finally {
       raf.mockRestore()
     }
@@ -175,7 +189,7 @@ describe('DateTimeSegmentInput', () => {
       act(() => (document?.activeElement as HTMLElement | null)?.blur())
       act(() => frames.forEach(frame => frame(0)))
 
-      expect(screen.getAllByRole('spinbutton')[2].textContent).toBe('1903')
+      expect(segmentValue(screen.getAllByRole('spinbutton')[2])).toBe('1903')
       expect((onValueChange.mock.calls.at(-1)![0] as Date).getFullYear()).toBe(1903)
     } finally {
       raf.mockRestore()
@@ -214,6 +228,26 @@ describe('DateTimeInput controlled value', () => {
     )
   }
 
+  test('waits for a second day digit when another digit is still valid', () => {
+    const onValueChange = jest.fn()
+    render(<StoryLike onValueChange={onValueChange} />)
+    const [month, day, year] = screen.getAllByRole('spinbutton')
+
+    act(() => month.focus())
+    fireEvent.keyDown(month, { key: '1' })
+    expect(segmentValue(month)).toBe('01')
+    expect(document?.activeElement).toBe(month)
+
+    act(() => day.focus())
+    fireEvent.keyDown(day, { key: '1' })
+    expect(segmentValue(day)).toBe('01')
+    expect(document?.activeElement).toBe(day)
+
+    fireEvent.keyDown(day, { key: '5' })
+    expect(segmentValue(day)).toBe('15')
+    expect(document?.activeElement).toBe(year)
+  })
+
   test('does not reset the input while typing into a controlled null value', () => {
     const onValueChange = jest.fn()
     render(<StoryLike onValueChange={onValueChange} />)
@@ -225,7 +259,7 @@ describe('DateTimeInput controlled value', () => {
     typeInto(day, '15')
     typeInto(year, '2026')
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['06', '15', '2026'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['06', '15', '2026'])
     const committed = onValueChange.mock.calls.at(-1)![0] as Date
     expect([committed.getMonth(), committed.getDate(), committed.getFullYear()]).toEqual([5, 15, 2026])
   })
@@ -239,7 +273,7 @@ describe('DateTimeInput hour format', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['06', '30', 'PM'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['06', '30', 'PM'])
   })
 
   test('uses the 24 hour locale default for de-DE', () => {
@@ -249,7 +283,7 @@ describe('DateTimeInput hour format', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['18', '30'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['18', '30'])
   })
 
   test('uses a 12 hour clock when the context opts out', () => {
@@ -259,7 +293,7 @@ describe('DateTimeInput hour format', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['06', '30', 'PM'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['06', '30', 'PM'])
   })
 
   test('an explicit is24HourFormat prop overrides the context', () => {
@@ -269,7 +303,7 @@ describe('DateTimeInput hour format', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent)).toEqual(['18', '30'])
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment))).toEqual(['18', '30'])
   })
 })
 
@@ -285,7 +319,7 @@ describe('DateTimeInput time zone', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent))
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment)))
       .toEqual(['05', '31', '2024', '22', '30'])
   })
 
@@ -301,7 +335,7 @@ describe('DateTimeInput time zone', () => {
       </TestHightideProvider>
     )
 
-    expect(screen.getAllByRole('spinbutton').map(segment => segment.textContent))
+    expect(screen.getAllByRole('spinbutton').map(segment => segmentValue(segment)))
       .toEqual(['06', '01', '2024', '02', '30'])
   })
 })

@@ -1,5 +1,7 @@
 export { DateTimeSegmentInput, type DateTimeSegmentInputProps } from './DateTimeSegmentInput'
 export type { DateTimeSegmentInputStateManagerProps } from './DateTimeSegmentInputStateManager'
 export type { DateTimeSegmentInputLayoutProps } from './DateTimeSegmentInputLayout'
+export type { DateTimeSegmentInputSegmentProps } from './DateTimeSegmentInputSegment'
+export type { DateTimeSegmentInputSeparatorProps } from './DateTimeSegmentInputSeparator'
 export type { DateTimeSegmentInputController } from './DateTimeSegmentInputController'
 export type { DateTimeSegmentInputConstraints, DateTimeSegmentInputEvent, DateTimeSegmentInputState } from './DateTimeSegmentInputState'

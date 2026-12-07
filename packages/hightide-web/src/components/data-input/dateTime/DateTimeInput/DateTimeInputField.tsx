@@ -3,7 +3,7 @@ import { DateUtils } from '@helpwave/hightide-utils/utils'
 import { DateTimeSegmentInput, type DateTimeSegmentInputProps } from '../DateTimeSegmentInput'
 import { useDateTimeInputContext } from './DateTimeInputContext'
 
-export type DateTimeInputFieldProps = Omit<DateTimeSegmentInputProps, 'value' | 'onValueChange' | 'onInteractionEnd' | 'interactionMode' | 'mode' | 'dayPrecision' | 'timePrecision' | 'is24HourFormat' | 'editValue' | 'onEditValueChange'> & {
+export type DateTimeInputFieldProps = Omit<DateTimeSegmentInputProps, 'value' | 'onValueChange' | 'onInteractionEnd' | 'interactionMode' | 'mode' | 'dayPrecision' | 'timePrecision' | 'is24HourFormat' | 'onEditValueChange'> & {
   fieldRef?: Ref<ComponentRef<typeof DateTimeSegmentInput.Layout>>,
 }
 
@@ -16,8 +16,7 @@ export function DateTimeInputField({ fieldRef, ...props }: DateTimeInputFieldPro
       {...props}
       layoutRef={fieldRef}
       value={zonedValue}
-      editValue={state.editValue}
-      onEditValueChange={(next) => events.changeEdit(next)}
+      onEditValueChange={events.changeEdit}
       mode={state.mode}
       dayPrecision={constraints.dayPrecision}
       timePrecision={constraints.timePrecision}

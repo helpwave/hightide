@@ -1,16 +1,17 @@
-import type { DateTimeFormat, SegmentedDateTimeValue } from '@helpwave/hightide-utils/utils'
+import type { DateTimeFormat } from '@helpwave/hightide-utils/utils'
+import type { SegmentEditState } from '../dateTimeSegments'
 import type { DateTimeInputController } from './DateTimeInputController'
 
 export type DateTimeInputState = DateTimeInputController['state']
 export type DateTimeInputConstraints = DateTimeInputController['constraints']
 
 export type DateTimeInputEvent =
-  | { type: 'change', value: Date | null, editValue: SegmentedDateTimeValue }
-  | { type: 'changeEdit', editValue: SegmentedDateTimeValue }
+  | { type: 'change', value: Date | null, editValue: SegmentEditState }
+  | { type: 'changeEdit', editValue: SegmentEditState }
   | { type: 'open' }
   | { type: 'close' }
-  | { type: 'changeMode', mode: DateTimeFormat, value: Date | null, editValue: SegmentedDateTimeValue }
-  | { type: 'syncFromEdit', value: Date | null, editValue: SegmentedDateTimeValue }
+  | { type: 'changeMode', mode: DateTimeFormat, value: Date | null, editValue: SegmentEditState }
+  | { type: 'syncFromEdit', value: Date | null, editValue: SegmentEditState }
 
 export function dateTimeInputStateTransition(
   state: DateTimeInputState,

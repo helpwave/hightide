@@ -175,6 +175,25 @@ export const editableTypesOf = (layout: DateTimeSegment[]): EditableSegmentType[
   return layout.flatMap(segment => segment.kind === 'editable' ? [segment.type] : [])
 }
 
+export const segmentIndexInLayout = (layout: DateTimeSegment[], type: DateTimeSegmentType): number => {
+  return layout.findIndex(segment => segment.kind === 'editable' && segment.type === type)
+}
+
+export const literalFollowingSegment = (layout: DateTimeSegment[], type: DateTimeSegmentType): { index: number, text: string } | null => {
+  const index = segmentIndexInLayout(layout, type)
+  if (index < 0) return null
+  let text = ''
+  let literalIndex = -1
+  for (let cursor = index + 1; cursor < layout.length; cursor++) {
+    const part = layout[cursor]
+    if (part.kind !== 'literal') break
+    if (literalIndex < 0) literalIndex = cursor
+    text += part.text
+  }
+  if (literalIndex < 0) return null
+  return { index: literalIndex, text }
+}
+
 const requiredTypesOf = (layout: DateTimeSegment[]): EditableSegmentType[] => {
   return editableTypesOf(layout).filter(type => type !== 'dayPeriod')
 }
@@ -442,15 +461,20 @@ export const formatSegment = (
   buffer: SegmentBuffer | null,
   locale: string
 ): string => {
-  if (buffer?.type === type) {
-    return buffer.text
-  }
-  const value = values[type]
-  if (value === undefined) {
-    return segmentPlaceholder(type, locale)
-  }
   if (type === 'dayPeriod') {
+    const value = values[type]
+    if (value === undefined) {
+      return segmentPlaceholder(type, locale)
+    }
     return formatDayPeriod(value, locale)
   }
-  return String(value).padStart(digitLength[type], '0')
+  const raw = buffer?.type === type
+    ? buffer.text
+    : values[type] === undefined
+      ? undefined
+      : String(values[type])
+  if (raw === undefined || raw.length === 0) {
+    return segmentPlaceholder(type, locale)
+  }
+  return raw.padStart(digitLength[type], '0')
 }

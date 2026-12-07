@@ -119,4 +119,14 @@ describe('dateTimeSegments formatting', () => {
     expect(formatSegment('day', { day: 5 }, null, 'de-DE')).toBe('05')
     expect(formatSegment('year', { year: 2026 }, null, 'de-DE')).toBe('2026')
   })
+
+  test('pads a partial buffer to the segment digit length', () => {
+    expect(formatSegment('day', { day: 1 }, { type: 'day', text: '1' }, 'de-DE')).toBe('01')
+    expect(formatSegment('month', { month: 6 }, { type: 'month', text: '6' }, 'de-DE')).toBe('06')
+    expect(formatSegment('hour', { hour: 3 }, { type: 'hour', text: '3' }, 'de-DE')).toBe('03')
+    expect(formatSegment('minute', { minute: 5 }, { type: 'minute', text: '5' }, 'de-DE')).toBe('05')
+    expect(formatSegment('second', { second: 9 }, { type: 'second', text: '9' }, 'de-DE')).toBe('09')
+    expect(formatSegment('millisecond', { millisecond: 7 }, { type: 'millisecond', text: '7' }, 'de-DE')).toBe('007')
+    expect(formatSegment('year', { year: 2 }, { type: 'year', text: '2' }, 'de-DE')).toBe('0002')
+  })
 })

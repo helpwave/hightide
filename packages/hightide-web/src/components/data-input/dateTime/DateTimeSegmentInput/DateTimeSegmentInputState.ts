@@ -34,12 +34,12 @@ export function dateTimeSegmentInputStateTransition(
     const following = current !== null && event.isManualEdit && finished
       ? nextSegment(constraints.segments, current)
       : null
-    const edit = finished && event.edit.buffer?.type === current
+    const editValue = finished && event.edit.buffer?.type === current
       ? { ...event.edit, buffer: null }
       : event.edit
     return {
       ...state,
-      edit,
+      editValue,
       value: event.value,
       selectedSegment: following ?? state.selectedSegment,
     }
@@ -48,6 +48,6 @@ export function dateTimeSegmentInputStateTransition(
     if (isDisabled) return state
     return { ...state, selectedSegment: event.selectedSegment }
   case 'sync':
-    return { ...state, value: event.value, edit: event.edit }
+    return { ...state, value: event.value, editValue: event.edit }
   }
 }

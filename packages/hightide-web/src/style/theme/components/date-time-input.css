@@ -23,14 +23,21 @@
   }
 
   .date-time-segment {
-    @apply rounded-sm px-0.5 text-center tabular-nums cursor-text focus-style-none;
+    @apply appearance-none box-content border-0 bg-transparent rounded-sm px-0.5 py-0 text-center font-mono tabular-nums leading-none cursor-text outline-none focus-style-none;
+    width: calc(var(--segment-length, 2) * 1ch + var(--spacing) * 0.5);
+    min-width: calc(var(--segment-length, 2) * 1ch + var(--spacing) * 0.5);
 
-    &:focus-visible {
-      @apply bg-primary/15;
+    &:focus,
+    &[data-active] {
+      @apply bg-primary/40;
     }
 
     &[data-placeholder] {
       @apply text-placeholder;
+    }
+
+    &:disabled {
+      @apply cursor-not-allowed;
     }
   }
 

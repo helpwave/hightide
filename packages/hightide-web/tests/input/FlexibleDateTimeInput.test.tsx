@@ -96,7 +96,7 @@ describe('DateTimeInput date mode toggle', () => {
     act(() => year.focus())
     typeInto(year, '2004')
 
-    expect(screen.getAllByRole('spinbutton')[2].textContent).toBe('2004')
+    expect((screen.getAllByRole('spinbutton')[2] as HTMLInputElement).value).toBe('2004')
     expect(lastValue(onValueChange).getFullYear()).toBe(2004)
   })
 
