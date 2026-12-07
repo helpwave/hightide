@@ -1,8 +1,5 @@
 import type React from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { resolveSetState } from '../utils/setStateUtils'
-import { useEventCallbackStabilizer } from './useEventCallbackStabelizer'
-import { useLogOnce } from './useLogOnce'
+import { useControllableState } from './useControllableState'
 
 export interface ControlledStateProps<T> {
   /**
@@ -23,41 +20,17 @@ export interface ControlledStateProps<T> {
   isControlled?: boolean,
 }
 
+/** @deprecated Use useControllableState instead removed in v0.25.0*/
 export const useControlledState = <T>({
-  value: controlledValue,
+  value,
   onValueChange,
   defaultValue,
-  isControlled: isEnforcingControlled
+  isControlled
 }: ControlledStateProps<T>) : [T, React.Dispatch<React.SetStateAction<T>>, boolean] => {
-  const [internalValue, setInternalValue] = useState(() => defaultValue)
-  const [isControlled] = useState(isEnforcingControlled || controlledValue !== undefined)
-
-  const onValueChangeStable = useEventCallbackStabilizer(onValueChange)
-
-  useLogOnce(
-    'useControlledState: Attempted to change from controlled to uncontrolled or vice versa.'
-    + 'For a controlled state: isControlled === true OR value !== undefined'
-    + 'For an uncontrolled state: isControlled === false OR value === undefined',
-    isControlled !== (isEnforcingControlled || controlledValue !== undefined),
-    { type: 'error' }
-  )
-
-  const lastValue = useRef(isControlled ? controlledValue : internalValue)
-
-  useEffect(() => {
-    lastValue.current = isControlled ? controlledValue : internalValue
-  }, [isControlled, controlledValue, internalValue])
-
-  const setState: React.Dispatch<React.SetStateAction<T>> = useCallback((action) => {
-    const resolved = resolveSetState(action, lastValue.current)
-    if(!isControlled)  {
-      lastValue.current = resolved
-      setInternalValue(resolved)
-    }
-    onValueChangeStable(resolved)
-  }, [onValueChangeStable, isControlled])
-
-  const value = isControlled ? controlledValue : internalValue
-
-  return [value, setState, isControlled]
+  return useControllableState({
+    value,
+    onValueChange,
+    initialValue: defaultValue,
+    isControlled
+  })
 }

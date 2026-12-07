@@ -1,13 +1,15 @@
 import { type HTMLAttributes, useCallback } from 'react'
 import type { FormFieldInteractionStates } from '../form/FieldLayout'
 import type { FormFieldDataHandling } from '../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useEventCallbackStabilizer } from '@helpwave/hightide-utils/hooks'
 import { PropsUtil } from '../../utils/propsUtil'
+import type { DataAttributes } from '../../utils'
 
 export type SwitchProps = HTMLAttributes<HTMLDivElement>
   & Partial<FormFieldInteractionStates>
   & Partial<FormFieldDataHandling<boolean>>
+  & DataAttributes
   & {
     initialValue?: boolean,
   }
@@ -36,10 +38,10 @@ export const Switch = ({
     onEditCompleteStable(!value)
   }, [onValueChangeStable, onEditCompleteStable])
 
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onChangeWrapper,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   return (

@@ -10,7 +10,7 @@
     "access": "public"
   },
   "license": "AGPL-3.0-only",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "type": "module",
   "files": [
     "dist",
@@ -47,6 +47,11 @@
       "require": "./dist/hooks/index.cjs",
       "import": "./dist/hooks/index.js"
     },
+    "./interfaces": {
+      "types": "./dist/interfaces/index.d.ts",
+      "require": "./dist/interfaces/index.cjs",
+      "import": "./dist/interfaces/index.js"
+    },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "require": "./dist/i18n/index.cjs",
@@ -56,7 +61,8 @@
       "types": "./dist/utils/index.d.ts",
       "require": "./dist/utils/index.cjs",
       "import": "./dist/utils/index.js"
-    }
+    },
+    "./locales/*": "./dist/locales/*"
   },
   "bin": {
     "barrel": "scripts/barrel.js"
@@ -65,7 +71,7 @@
     "clean": "rm -rf dist node_modules",
     "build-intl": "build-intl --force -i ./locales -o ./src/i18n/translations.ts -n hightideTranslation",
     "init": "pnpm run build-intl",
-    "build": "tsup",
+    "build": "tsup && cp -R locales dist/locales",
     "dev": "tsup --watch",
     "lint": "eslint .",
     "test": "jest"

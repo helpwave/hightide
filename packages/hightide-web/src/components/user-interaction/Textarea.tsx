@@ -5,12 +5,14 @@ import { useDelay, type UseDelayOptions } from '@helpwave/hightide-utils/hooks'
 import type { FormFieldInteractionStates } from '../form/FieldLayout'
 import type { FormFieldDataHandling } from '../form/FormField'
 import { PropsUtil } from '../../utils/propsUtil'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useEventCallbackStabilizer } from '@helpwave/hightide-utils/hooks'
+import type { DataAttributes } from '../../utils'
 
 export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value'>
   & Partial<FormFieldDataHandling<string>>
   & Partial<FormFieldInteractionStates>
+  & DataAttributes
   & {
     initialValue?: string,
     saveDelayOptions?: UseDelayOptions,
@@ -30,10 +32,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   saveDelayOptions,
   ...props
 }, ref) {
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const { restartTimer, clearTimer } = useDelay(saveDelayOptions)
 

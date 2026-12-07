@@ -1,13 +1,12 @@
 import type { InputHTMLAttributes } from 'react'
-import React, { forwardRef, useRef } from 'react'
+import { forwardRef, useRef } from 'react'
 import type { UseDelayOptionsResolved } from '@helpwave/hightide-utils/hooks'
 import { useDelay } from '@helpwave/hightide-utils/hooks'
 import { useFocusManagement } from '../../../hooks/focus/useFocusManagement'
 import type { FormFieldInteractionStates } from '../../form/FieldLayout'
 import type { FormFieldDataHandling } from '../../form/FormField'
-import { PropsUtil } from '../../../utils/propsUtil'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
+import { TextInput } from '../../data-input/text/TextInput'
 
 export type EditCompleteOptionsResolved = {
   onBlur: boolean,
@@ -34,24 +33,24 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value'>
   }
 
 /**
- * A Component for inputting text or other information
- *
- * Its state is managed must be managed by the parent
+ * @deprecated Use TextInput instead.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   value: controlledValue,
   initialValue,
   invalid = false,
+  required = false,
+  disabled = false,
+  readOnly = false,
   onValueChange,
   onEditComplete,
   editCompleteOptions,
+  id,
+  onBlur,
+  onChange,
+  onKeyDown,
   ...props
 }, forwardedRef) {
-  const [value, setValue] = useControlledState({
-    value: controlledValue,
-    onValueChange: onValueChange,
-    defaultValue: initialValue,
-  })
   const {
     onBlur: allowEditCompleteOnBlur,
     afterDelay,
@@ -62,52 +61,53 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   const {
     restartTimer,
     clearTimer
-  } = useDelay({ delay, disabled: !afterDelay || props.disabled || props.readOnly })
+  } = useDelay({ delay, disabled: !afterDelay || disabled || readOnly })
 
   const innerRef = useRef<HTMLInputElement>(null)
-
   const { focusNext } = useFocusManagement()
+  const interactionMode = disabled ? 'disabled' : readOnly ? 'readonly' : 'editable'
 
   return (
-    <input
-      {...props}
-      value={value}
-      ref={ReactUtils.assingRefsBuilder([innerRef, forwardedRef])}
-
-      onKeyDown={event => {
-        props.onKeyDown?.(event)
-        if (!allowEnterComplete) {
-          return
-        }
-        if (event.key === 'Enter' && !event.shiftKey) {
-          event.preventDefault()
-          innerRef.current?.blur()
-          onEditComplete?.((event.target as HTMLInputElement).value)
-          focusNext()
-        }
+    <TextInput
+      value={controlledValue}
+      initialValue={initialValue}
+      onValueChange={onValueChange}
+      interactionMode={interactionMode}
+      isInvalid={invalid}
+      isRequired={!!required}
+      id={id}
+      inputRef={ReactUtils.assingRefsBuilder([innerRef, forwardedRef])}
+      inputProps={{
+        ...props,
+        onKeyDown: (event) => {
+          onKeyDown?.(event)
+          if (!allowEnterComplete) {
+            return
+          }
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault()
+            innerRef.current?.blur()
+            onEditComplete?.(event.currentTarget.value)
+            focusNext()
+          }
+        },
+        onBlur: (event) => {
+          onBlur?.(event)
+          if (allowEditCompleteOnBlur) {
+            onEditComplete?.(event.currentTarget.value)
+            clearTimer()
+          }
+        },
+        onChange: (event) => {
+          onChange?.(event)
+          const nextValue = event.currentTarget.value
+          restartTimer(() => {
+            innerRef.current?.blur()
+            onEditComplete?.(nextValue)
+          })
+        },
+        'data-name': props['data-name'] ?? 'input',
       }}
-      onBlur={event => {
-        props.onBlur?.(event)
-        if (allowEditCompleteOnBlur) {
-          onEditComplete?.(event.target.value)
-          clearTimer()
-        }
-      }}
-      onChange={event => {
-        props.onChange?.(event)
-        const value = event.target.value
-        restartTimer(() => {
-          innerRef.current?.blur()
-          onEditComplete?.(value)
-        })
-        setValue(value)
-      }}
-
-      data-name={props['data-name'] ?? 'input'}
-      data-value={PropsUtil.dataAttributes.bool(!!value)}
-      {...PropsUtil.dataAttributes.interactionStates({ ...props, invalid })}
-
-      {...PropsUtil.aria.interactionStates({ ...props, invalid }, props)}
     />
   )
 })

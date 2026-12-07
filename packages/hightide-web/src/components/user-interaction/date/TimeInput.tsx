@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useCallback, useMemo, useRef } from 'react'
 import type { FormFieldDataHandling } from '../../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
 import { useDateTimeFormat } from '../../../global-contexts/localization/forward-exports'
 import { Visibility } from '../../layout/Visibility'
@@ -82,10 +82,10 @@ export const TimeInput = ({
 }: TimeInputProps) => {
   const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
   const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const valueRef = useRef(value)
   valueRef.current = value

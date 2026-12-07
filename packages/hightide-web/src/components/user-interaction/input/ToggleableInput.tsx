@@ -3,7 +3,7 @@ import { Pencil } from 'lucide-react'
 import clsx from 'clsx'
 import type { EditCompleteOptions, InputProps } from './Input'
 import { Input } from './Input'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 
 type ToggleableInputProps = InputProps & {
@@ -25,10 +25,10 @@ export const ToggleableInput = forwardRef<HTMLInputElement, ToggleableInputProps
   editCompleteOptions,
   ...props
 }, forwardedRef) {
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const [isEditing, setIsEditing] = useState(initialState !== 'display')
 

@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 import clsx from 'clsx'
 import { SendHorizontal } from 'lucide-react'
 import { IconButton } from '../user-interaction/IconButton'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useWindowResizeObserver } from '../../hooks/useWindowResizeObserver'
 
 const MAX_INPUT_LINES = 7
@@ -22,7 +22,7 @@ export type ChatMessageComposerProps = Omit<HTMLAttributes<HTMLDivElement>, 'onC
 
 export const ChatMessageComposer = ({
   value: controlledValue,
-  initialValue,
+  initialValue = '',
   onValueChange,
   onSend,
   placeholder,
@@ -32,10 +32,10 @@ export const ChatMessageComposer = ({
   ...props
 }: ChatMessageComposerProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue ?? '',
+    initialValue,
   })
 
   const syncTextareaHeight = useCallback(() => {

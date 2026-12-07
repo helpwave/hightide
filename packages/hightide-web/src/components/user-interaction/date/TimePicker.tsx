@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { closestMatch, range } from '@helpwave/hightide-utils/utils'
 import { Button } from '../Button'
 import type { FormFieldDataHandling } from '../../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import type { DateTimePrecision } from '@helpwave/hightide-utils/utils'
 import { Visibility } from '../../layout/Visibility'
 import { useDateTimeFormat } from '../../../global-contexts/localization/forward-exports'
@@ -37,10 +37,10 @@ export const TimePicker = ({
 }: TimePickerProps) => {
   const { is24HourFormat: contextIs24HourFormat } = useDateTimeFormat()
   const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const minuteRef = useRef<HTMLButtonElement>(null)
   const hourRef = useRef<HTMLButtonElement>(null)

@@ -1,4 +1,4 @@
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import type { PropsWithChildren, RefObject } from 'react'
 import { useId, useMemo, useState } from 'react'
 import { PopUpContext } from './PopUpContext'
@@ -22,10 +22,10 @@ export function PopUpRoot({
   const generatedPopUpId = useId()
   const generatedTriggerId = useId()
 
-  const [isOpen, setIsOpen] = useControlledState({
+  const [isOpen, setIsOpen] = useControllableState({
     value: controlledIsOpen,
     onValueChange: onIsOpenChange,
-    defaultValue: initialIsOpen,
+    initialValue: initialIsOpen,
   })
 
   const [triggerRef, setTriggerRef] = useState<RefObject<HTMLElement> | null>(null)

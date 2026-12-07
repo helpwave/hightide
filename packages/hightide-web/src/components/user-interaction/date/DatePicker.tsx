@@ -10,7 +10,7 @@ import { YearMonthPicker } from './YearMonthPicker'
 import { useLocalization } from '../../../global-contexts/localization/forward-exports'
 import { Button } from '../Button'
 import type { FormFieldDataHandling } from '../../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { IconButton } from '../IconButton'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 
@@ -45,10 +45,10 @@ export const DatePicker = ({
 }: DatePickerProps) => {
   const translation = useHightideTranslation()
   const { locale } = useLocalization()
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const [displayedMonth, setDisplayedMonth] = useState<Date>(new Date(value.getFullYear(), value.getMonth(), 1))
   const [displayMode, setDisplayMode] = useState<DisplayMode>(initialDisplay)

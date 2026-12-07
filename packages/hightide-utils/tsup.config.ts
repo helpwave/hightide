@@ -8,6 +8,7 @@ export default defineConfig({
     'context/theme/index': 'src/context/theme/index.ts',
     'context/debug/index': 'src/context/debug/index.ts',
     'hooks/index': 'src/hooks/index.ts',
+    'interfaces/index': 'src/interfaces/index.ts',
     'i18n/index': 'src/i18n/index.ts',
     'utils/index': 'src/utils/index.ts',
   },

@@ -5,7 +5,7 @@ import { useLocalization } from '../../../global-contexts/localization/forward-e
 import type { FormFieldDataHandling } from '../../form/FormField'
 import { PropsUtil } from '../../../utils/propsUtil'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 export type DayPickerProps = Partial<FormFieldDataHandling<Date>> & {
   initialValue?: Date,
@@ -39,15 +39,15 @@ export const DayPicker = ({
   const { locale, startingWeekday: contextStartingWeekday } = useLocalization()
   const weekStart = weekStartOverride ?? contextStartingWeekday
 
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
-  const [displayedMonth, setDisplayedMonth] = useControlledState({
+  const [displayedMonth, setDisplayedMonth] = useControllableState({
     value: controlledDisplayedMonth,
     onValueChange: changeDisplayedMonth,
-    defaultValue: initialDisplayedMonth ?? value,
+    initialValue: initialDisplayedMonth ?? value,
   })
 
   const month = displayedMonth.getMonth()

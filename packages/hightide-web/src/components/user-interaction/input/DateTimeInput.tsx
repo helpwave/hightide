@@ -8,7 +8,7 @@ import { useLocalization } from '../../../global-contexts/localization/forward-e
 import { Visibility } from '../../layout/Visibility'
 import type { FormFieldDataHandling } from '../../form/FormField'
 import { DateTimePickerDialog } from '../date/DateTimePickerDialog'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { PropsUtil } from '../../../utils/propsUtil'
 import type { FormFieldInteractionStates } from '../../form/FieldLayout'
 import { PopUp } from '../../layout/popup/PopUp'
@@ -69,10 +69,10 @@ export const DateTimeInput = forwardRef<HTMLDivElement, DateTimeInputProps>(func
   const { timeZone: contextTimeZone } = useLocalization()
   const timeZone = timeZoneOverride ?? contextTimeZone
   const [isOpen, setIsOpen] = useState(false)
-  const [state, setState] = useControlledState<Date | null>({
+  const [state, setState] = useControllableState<Date | null>({
     value,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const [dialogValue, setDialogValue] = useState<Date | null>(state)
 

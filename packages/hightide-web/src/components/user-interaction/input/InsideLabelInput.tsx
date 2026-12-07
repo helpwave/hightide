@@ -4,7 +4,7 @@ import { forwardRef, useState } from 'react'
 import clsx from 'clsx'
 import type { InputProps } from './Input'
 import { Input } from './Input'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 type InsideLabelInputProps = Omit<InputProps, 'aria-label' | 'aria-labelledby' | 'placeholder'> & {
   label: ReactNode,
@@ -23,10 +23,10 @@ export const InsideLabelInput = forwardRef<HTMLInputElement, InsideLabelInputPro
   label,
   ...props
 }, forwardedRef) {
-  const [value, setValue] = useControlledState<string>({
+  const [value, setValue] = useControllableState<string>({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const [isFocused, setIsFocused] = useState(false)
   const generatedId = useId()

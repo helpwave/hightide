@@ -5,7 +5,7 @@ import { Checkbox, type CheckboxProps } from './Checkbox'
 import { PropsUtil } from '../../utils/propsUtil'
 import type { FormFieldDataHandling } from '../form/FormField'
 import type { FormFieldInteractionStates } from '../form/FieldLayout'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useEventCallbackStabilizer } from '@helpwave/hightide-utils/hooks'
 
 type LabelledCheckboxCheckPosition = 'left' | 'right'
@@ -57,10 +57,10 @@ export const LabelledCheckbox = forwardRef<HTMLDivElement, LabelledCheckboxProps
     onEditCompleteStable(value)
   }, [onValueChangeStable, onEditCompleteStable])
 
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onChangeWrapper,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const toggle = useCallback(() => {

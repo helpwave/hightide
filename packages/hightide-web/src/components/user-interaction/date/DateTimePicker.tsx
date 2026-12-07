@@ -6,7 +6,7 @@ import { TimeInput } from './TimeInput'
 import type { DatePickerProps } from './DatePicker'
 import { DatePicker } from './DatePicker'
 import type { FormFieldDataHandling } from '../../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import clsx from 'clsx'
 
 export interface DateTimePickerProps extends
@@ -44,10 +44,10 @@ export const DateTimePicker = ({
 }: DateTimePickerProps) => {
   const useDate = mode === 'dateTime' || mode === 'date'
   const useTime = mode === 'dateTime' || mode === 'time'
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   let dateDisplay: ReactNode
   let timeDisplay: ReactNode

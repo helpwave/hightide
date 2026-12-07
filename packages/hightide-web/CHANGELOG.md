@@ -9,14 +9,21 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `TextInput` at `components/data-input/text/TextInput`, with state, element, and context parts
 - `Card in Card`, `Expandable in Expandable` and `Shadows` stories to showcase shadows for elevation indications. 
 - Shadow utility classes for changing the color strength of the normal shadow: `shadow-subtle`, `shadow-soft`, `shadow-normal` and `shadow-strong`
-
+- exporting `<locale>.arb` file at /locales
 
 ### Changed
 
+- `Input` is deprecated and now renders `TextInput`
 - Shadows are now provided soly by the hightide package and do not rely on tailwind anymore.
 - Shadows have different strength based on light and dark mode.
+- components using `useControllableState` instead of `useControlledState`
+
+### Fixed
+
+- imports for stories in storybook
 
 
 ## [0.19.0] - 2026-11-06

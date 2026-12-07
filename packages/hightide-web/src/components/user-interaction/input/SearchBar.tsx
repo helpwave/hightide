@@ -6,7 +6,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import type { HTMLAttributes } from 'react'
 import type { IconButtonProps } from '../IconButton'
 import { IconButton } from '../IconButton'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 export type SearchBarProps = Omit<InputProps, 'onValueChange' | 'onEditComplete'> & {
   onValueChange?: (value: string) => void,
@@ -25,10 +25,10 @@ export const SearchBar = ({
   ...inputProps
 }: SearchBarProps) => {
   const translation = useHightideTranslation()
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   return (
     <div {...containerProps} className={clsx('search-bar-container group/search-bar', containerProps?.className)}>

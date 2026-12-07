@@ -7,7 +7,7 @@ import { useHightideTranslation } from '@helpwave/hightide-utils/context/transla
 import type { FormFieldInteractionStates } from '../../form/FieldLayout'
 import type { FormFieldDataHandling } from '../../form/FormField'
 import { PropsUtil } from '../../../utils/propsUtil'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import type { ChangeRateCurveProps, StepperLoopEvent } from '@helpwave/hightide-utils/hooks'
 import { useStepperHold } from '@helpwave/hightide-utils/hooks'
 import { NumberInput } from './NumberInput'
@@ -70,10 +70,10 @@ export const NumberStepperInput = forwardRef<HTMLInputElement, NumberStepperInpu
   className,
   ...props
 }, forwardedRef) {
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
   const valueRef = useRef(value)
   valueRef.current = value

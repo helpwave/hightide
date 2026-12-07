@@ -1,7 +1,7 @@
 import type { FocusEvent, HTMLAttributes, KeyboardEvent } from 'react'
 import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useLocalization } from '../../../global-contexts/localization/forward-exports'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { PropsUtil } from '../../../utils/propsUtil'
@@ -58,10 +58,10 @@ export const DateTimeField = forwardRef<HTMLDivElement, DateTimeFieldProps>(func
   const { locale: contextLocale, is24HourFormat: contextIs24HourFormat } = useLocalization()
   const locale = localeOverride ?? contextLocale
 
-  const [value, setValue] = useControlledState<Date | null>({
+  const [value, setValue] = useControllableState<Date | null>({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const is24Hour = is24HourFormat ?? contextIs24HourFormat ?? true

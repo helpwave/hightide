@@ -4,7 +4,7 @@ import { Visibility } from '../layout/Visibility'
 import { PropsUtil } from '../../utils/propsUtil'
 import type { FormFieldInteractionStates } from '../form/FieldLayout'
 import type { FormFieldDataHandling } from '../form/FormField'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useEventCallbackStabilizer } from '@helpwave/hightide-utils/hooks'
 
 type CheckBoxSize = 'sm' | 'md' | 'lg' | null
@@ -48,10 +48,10 @@ export const Checkbox = ({
     onEditCompleteStable(value)
   }, [onValueChangeStable, onEditCompleteStable])
 
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onChangeWrapper,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const interactive = !disabled && !readOnly

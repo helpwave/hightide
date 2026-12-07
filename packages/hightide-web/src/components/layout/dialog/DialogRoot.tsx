@@ -1,4 +1,4 @@
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import type { PropsWithChildren } from 'react'
 import { DialogContext } from './DialogContext'
 
@@ -16,10 +16,10 @@ export function DialogRoot({
   initialIsOpen = false,
   isModal = true,
 }: DialogRootProps) {
-  const [isOpen, setIsOpen] = useControlledState({
+  const [isOpen, setIsOpen] = useControllableState({
     value: controlledIsOpen,
     onValueChange: onIsOpenChange,
-    defaultValue: initialIsOpen,
+    initialValue: initialIsOpen,
   })
 
   return (

@@ -2,7 +2,7 @@ import { forwardRef, useState } from 'react'
 import { ClockFading, ClockPlus } from 'lucide-react'
 import { DateUtils, type DateTimeFormat } from '@helpwave/hightide-utils/utils'
 import { DateTimeInput, type DateTimeInputProps } from './DateTimeInput'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { IconButton } from '../IconButton'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { useLocalization } from '../../../global-contexts/localization/forward-exports'
@@ -26,10 +26,10 @@ export const FlexibleDateTimeInput = forwardRef<HTMLDivElement, FlexibleDateTime
   const { timeZone: contextTimeZone } = useLocalization()
   const timeZone = timeZoneOverride ?? contextTimeZone
   const fixedTime = fixedTimeOverride ?? new Date(1970, 0, 1, 23, 59, 59, 999)
-  const [value, setValue] = useControlledState<Date | null>({
+  const [value, setValue] = useControllableState<Date | null>({
     value: controlledValue,
     onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const zoned = (date: Date) => DateUtils.toZonedDate(date, timeZone)

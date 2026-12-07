@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  useControlledState,
+  useControllableState,
   useEventCallbackStabilizer
 } from '@helpwave/hightide-utils/hooks'
 import type { FormFieldDataHandling } from '../../form/FormField'
@@ -47,13 +47,13 @@ export function FileInputRoot({
   required = false,
 }: FileInputRootProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [files, setFiles] = useControlledState<readonly FileInputItem[]>({
+  const [files, setFiles] = useControllableState<readonly FileInputItem[]>({
     value,
     onValueChange,
-    defaultValue: initialValue ?? [],
+    initialValue: initialValue ?? [],
   })
-  const [isOpen, setIsOpenState] = useControlledState<boolean>({
-    defaultValue: resolveFileInputMaxFiles(maxFiles) === 1 ? false : initialIsOpen,
+  const [isOpen, setIsOpenState] = useControllableState<boolean>({
+    initialValue: resolveFileInputMaxFiles(maxFiles) === 1 ? false : initialIsOpen,
   })
   const [isDragging, setIsDragging] = useState(false)
   const [isDragOver, setIsDragOver] = useState(false)

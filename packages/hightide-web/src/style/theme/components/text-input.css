@@ -1,0 +1,5 @@
+@layer components {
+  .text-input {
+    @apply input-element px-3 py-2 rounded-md h-element-md;
+  }
+}

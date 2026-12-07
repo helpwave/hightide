@@ -6,7 +6,7 @@ import { PropsUtil } from '../../utils/propsUtil'
 import { resolveSetState } from '@helpwave/hightide-utils/utils'
 import { createPortal } from 'react-dom'
 import { Visibility } from './Visibility'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 
 export interface TabInfo {
   id: string,
@@ -70,9 +70,9 @@ export interface TabSwitcherProps extends PropsWithChildren {
  * The uncontrolled mode only works if the Tabpanels do not remount.
  */
 export function TabSwitcher({ children, activeId: controlledActiveId, onActiveIdChange, initialActiveId }: TabSwitcherProps) {
-  const [activeId, setActiveId] = useControlledState<string | null>({
+  const [activeId, setActiveId] = useControllableState<string | null>({
     value: controlledActiveId,
-    defaultValue: initialActiveId ?? null,
+    initialValue: initialActiveId ?? null,
     onValueChange: onActiveIdChange,
   })
   const [tabInfos, setTabInfos] = useState<TabInfo[]>([])

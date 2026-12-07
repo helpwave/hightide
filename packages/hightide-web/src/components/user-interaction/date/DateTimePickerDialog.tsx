@@ -1,4 +1,4 @@
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useHightideTranslation } from '@helpwave/hightide-utils/context/translation'
 import { DateTimePicker, type DateTimePickerProps } from './DateTimePicker'
 import type { HTMLAttributes } from 'react'
@@ -44,10 +44,10 @@ export const DateTimePickerDialog = ({
   ...props
 }: DateTimePickerDialogProps) => {
   const translation = useHightideTranslation()
-  const [state, setState] = useControlledState({
+  const [state, setState] = useControllableState({
     value,
     onValueChange,
-    defaultValue: initialValue
+    initialValue: initialValue
   })
 
   const [pickerState, setPickerState] = useState(state ?? new Date())

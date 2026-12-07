@@ -1,0 +1,5 @@
+export { TextInput, type TextInputProps } from './TextInput'
+export type { TextInputElementProps } from './TextInputElement'
+export type { TextInputStateManagerProps } from './TextInputStateManager'
+export type { TextInputController } from './TextInputController'
+export type { TextInputState, TextInputEvent } from './TextInputState'

@@ -7,7 +7,7 @@ import { useLocalization } from '../../../global-contexts/localization/forward-e
 import { Button } from '../Button'
 import type { FormFieldDataHandling } from '../../form/FormField'
 import { InfiniteScroll } from '../../layout/InifiniteScroll'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { useEventCallbackStabilizer } from '@helpwave/hightide-utils/hooks'
 
 // A performance optimized component for displayig the year rows
@@ -103,10 +103,10 @@ export const YearMonthPicker = ({
   className,
 }: YearMonthPickerProps) => {
   const { locale } = useLocalization()
-  const [value, setValue] = useControlledState({
+  const [value, setValue] = useControllableState({
     value: controlledValue,
     onValueChange: onValueChange,
-    defaultValue: initialValue,
+    initialValue: initialValue,
   })
 
   const onEditCompleteStable = useEventCallbackStabilizer(onEditComplete)

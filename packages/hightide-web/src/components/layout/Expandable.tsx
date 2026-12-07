@@ -6,7 +6,7 @@ import clsx from 'clsx'
 import { Visibility } from './Visibility'
 import { ExpansionIcon } from '../display-and-visualization/ExpansionIcon'
 import { useTransitionState } from '../../hooks/useTransitionState'
-import { useControlledState } from '@helpwave/hightide-utils/hooks'
+import { useControllableState } from '@helpwave/hightide-utils/hooks'
 import { ReactUtils } from '@helpwave/hightide-utils/utils'
 
 //
@@ -63,10 +63,10 @@ export const ExpandableRoot = forwardRef<HTMLDivElement, ExpandableRootProps>(fu
     header: `expandable-${generatedId}-header`,
     content: `expandable-${generatedId}-content`
   })
-  const [isExpanded, setIsExpanded] = useControlledState({
+  const [isExpanded, setIsExpanded] = useControllableState({
     value: controlledExpanded,
     onValueChange: onExpandedChange,
-    defaultValue: isInitialExpanded,
+    initialValue: isInitialExpanded,
   })
 
   const toggle = useCallback(() => {
