@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CalendarDays, Pill, Send } from 'lucide-react'
 import { ChatMessageCard } from '../../src/components/chat/ChatMessageCard'
 import { Chip } from '../../src/components/display-and-visualization/Chip'

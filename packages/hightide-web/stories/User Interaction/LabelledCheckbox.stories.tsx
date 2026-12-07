@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { LabelledCheckbox } from '../../src/components/user-interaction/LabelledCheckbox'
 import { action } from 'storybook/actions'
 

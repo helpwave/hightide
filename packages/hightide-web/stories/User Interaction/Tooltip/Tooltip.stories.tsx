@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Tooltip } from '../../../src/components/user-interaction/Tooltip'
 
 const meta: Meta<typeof Tooltip> = {
@@ -11,10 +11,8 @@ type Story = StoryObj<typeof meta>;
 export const tooltip: Story = {
   args: {
     tooltip: 'Tooltip',
-    position: 'bottom',
     appearDelay: undefined,
     containerClassName: undefined,
-    tooltipClassName: undefined,
   },
   decorators: (Story) => {
     return (

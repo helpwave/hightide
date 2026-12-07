@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { range } from '@helpwave/hightide-utils/utils'
 import { ScrollPicker } from '../../src/components/user-interaction/ScrollPicker'
 

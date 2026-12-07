@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ChatDateDivider } from '../../src/components/chat/ChatDateDivider'
 import { TimeDisplay } from '../../src/components/user-interaction/date/TimeDisplay'
 

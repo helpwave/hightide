@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import {  DatePicker } from '../../../src/components/user-interaction/date/DatePicker'
 import { DateUtils } from '@helpwave/hightide-utils/utils'
 import { action } from 'storybook/actions'

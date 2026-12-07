@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { AvatarProps } from '../../../src/components/display-and-visualization/Avatar'
 import  { AvatarGroup } from '../../../src/components/display-and-visualization/Avatar'
 import { range } from '@helpwave/hightide-utils/utils'

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { BadgeCheck } from 'lucide-react'
 import { Card } from '../../../src/components/display-and-visualization/Card'
 
