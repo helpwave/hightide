@@ -18,3 +18,11 @@ export const card: Story = {
     trailing: <BadgeCheck className="size-force-6" />,
   },
 }
+
+export const cardInCard: Story = {
+  render: () => (
+    <Card title="Outer card" className="max-w-md">
+      <Card title="Inner card" description="Nested to show elevation." />
+    </Card>
+  ),
+}

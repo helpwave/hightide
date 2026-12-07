@@ -28,3 +28,29 @@ export const expandable: Story = {
     </ExpandableRoot>
   ),
 }
+
+export const expandableInExpandable: Story = {
+  args: {
+    disabled: false,
+    onExpandedChange: action('outer-onExpandedChange'),
+  },
+  render: (args) => (
+    <ExpandableRoot {...args}>
+      <ExpandableHeader>
+        {'Outer section'}
+      </ExpandableHeader>
+      <ExpandableContent className="expandable-content-h-80">
+        <ExpandableRoot onExpandedChange={action('inner-onExpandedChange')}>
+          <ExpandableHeader>
+            {'Inner section'}
+          </ExpandableHeader>
+          <ExpandableContent className="expandable-content-h-40">
+            {range(3).map((value) => (
+              <div key={value}>{`Nested item ${value}`}</div>
+            ))}
+          </ExpandableContent>
+        </ExpandableRoot>
+      </ExpandableContent>
+    </ExpandableRoot>
+  ),
+}

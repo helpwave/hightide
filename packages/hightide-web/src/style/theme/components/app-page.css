@@ -34,7 +34,7 @@
   }
 
   [data-name="app-sidebar-content"] {
-    @apply relative flex-col-4 rounded-lg bg-surface text-on-surface w-full h-full min-h-0 overflow-hidden shadow-around-md;
+    @apply relative flex-col-4 rounded-lg bg-surface text-on-surface w-full h-full min-h-0 overflow-hidden shadow;
     @apply transform transition-transform duration-300 ease-out;
 
     &:not([data-open]) {

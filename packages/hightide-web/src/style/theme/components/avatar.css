@@ -2,7 +2,7 @@
   [data-name="avatar"] {
     @apply relative flex-row-0 items-center justify-center primary coloring-solid rounded-full;
     &[data-group] {
-      @apply absolute shadow-side shadow-r-4 shadow-hard;
+      @apply absolute shadow-side shadow-r-4 shadow-normal;
     }
     &[data-size="xs"] {
       @apply size-6 p-0.5 text-xs font-semibold;
