@@ -1,0 +1,24 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { action } from 'storybook/actions'
+
+import { TimeWheelPicker } from '../../../src/components/data-input/dateTime/TimeWheelPicker'
+
+const meta = {
+  component: TimeWheelPicker,
+} satisfies Meta<typeof TimeWheelPicker>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const timeWheelPicker: Story = {
+  args: {
+    initialValue: new Date('2026-07-02T14:35:00.000Z'),
+    isLooping: true,
+    loopingBehaviour: 'update',
+    timePrecision: 'minute',
+    minuteIncrement: '1min',
+    secondIncrement: '1s',
+    millisecondIncrement: '100ms',
+    onValueChange: action('onValueChange'),
+  },
+}

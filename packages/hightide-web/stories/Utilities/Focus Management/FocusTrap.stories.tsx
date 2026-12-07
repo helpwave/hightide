@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useRef, useState } from 'react'
-import { Input } from '../../../src/components/user-interaction/input/Input'
-import { FocusTrapWrapper } from '../../../src/components/utils/FocusTrap'
+import { TextInput } from '../../../src/components/data-input/text/TextInput'
+import { FocusTrapWrapper } from '../../../src/components/interaction/FocusTrap'
 import { clsx } from 'clsx'
-import { Dialog } from '../../../src/components/layout/dialog/Dialog'
-import { Button } from '../../../src/components/user-interaction/Button'
+import { Modal } from '../../../src/components/layout/Modal/Modal'
+import { Button } from '../../../src/components/interaction/Button'
 
 type StoryArgs = unknown
 
@@ -24,11 +24,11 @@ export const focusTrap: Story = {
 
     return (
       <>
-        <Dialog
+        <Modal
           isOpen={showDialog}
           titleElement="Dialog 1"
           description="This is the second dialog trap"
-          onClose={() => setShowDialog(false)}
+          onIsOpenChange={setShowDialog}
         >
           <Button onClick={() => setShowDialog2(true)}>
           Open next
@@ -36,12 +36,12 @@ export const focusTrap: Story = {
           <Button onClick={() => setShowDialog(false)} color="negative">
           Close
           </Button>
-        </Dialog>
-        <Dialog
+        </Modal>
+        <Modal
           isOpen={showDialog2}
           titleElement="Dialog 2"
           description="This is the second dialog trap"
-          onClose={() => setShowDialog2(false)}
+          onIsOpenChange={setShowDialog2}
         />
         <div className="flex-col-4">
           <FocusTrapWrapper
@@ -74,7 +74,7 @@ export const focusTrap: Story = {
               <Button onClick={() => setInnerActive(prevState => !prevState)}>
                 {'Toggle Inner Focus Trap'}
               </Button>
-              <Input ref={ref2} />
+              <TextInput inputRef={ref2} />
             </FocusTrapWrapper>
           </FocusTrapWrapper>
           <span>This part is not reachable with keyboard navigation when the traps are active</span>

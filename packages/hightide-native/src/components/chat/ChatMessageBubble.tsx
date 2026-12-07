@@ -6,15 +6,11 @@ import {
   View,
   type ViewProps
 } from 'react-native'
-import { DateUtils } from '@helpwave/hightide-utils/utils'
 import { HightideIconRegistry } from '../../icons/HightideIconRegistry'
 import { ThemedIcon } from '../visualization-and-display/ThemedIcon'
 import { ThemedText } from '../visualization-and-display/ThemedText'
 import { useTheme } from '../../global-contexts/theme/ThemeContext'
-import {
-  useDateTimeFormat,
-  useLocalization
-} from '../../global-contexts/localization'
+import { useLocalizedDateTimeFormatter } from '../../global-contexts/localization'
 import { useMemoizedTheme } from '../../hooks/useMemoizedTheme'
 import type {
   ChatMessageStatus
@@ -70,8 +66,7 @@ export const ChatMessageBubble = ({
   ...props
 }: ChatMessageBubbleProps) => {
   const { theme } = useTheme()
-  const { locale } = useLocalization()
-  const { is24HourFormat, timeZone } = useDateTimeFormat()
+  const formatTime = useLocalizedDateTimeFormatter({ type: 'absolute', shown: 'time' })
   const state = useMemo(() => ({ direction }), [direction])
 
   const resolvedContainerStyle = useMemoizedTheme(theme.components.chat.messageBubble.container, state, style)
@@ -84,8 +79,8 @@ export const ChatMessageBubble = ({
   const formattedTimestamp = useMemo(() => (
     timestamp === undefined
       ? undefined
-      : DateUtils.formatAbsolute(timestamp, locale, 'time', { timeZone, is24HourFormat })
-  ), [timestamp, locale, timeZone, is24HourFormat])
+      : formatTime(timestamp)
+  ), [formatTime, timestamp])
   const messageStatusIcon = useMemo(
     () => (status === undefined ? undefined : resolveMessageStatusIcon(status)),
     [status]

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useControlledState } from './useControlledState'
+import { useControllableState } from './useControllableState'
 
 export interface SelectionOption {
   id: string,
@@ -32,10 +32,10 @@ export function useSingleSelection({
   initialSelection,
   isLooping = true,
 }: UseSingleSelectionOptions): SingleSelectionReturn {
-  const [selection, setSelection] = useControlledState({
+  const [selection, setSelection] = useControllableState({
     value: controlledSelection,
     onValueChange: onSelectionChange,
-    defaultValue: initialSelection,
+    initialValue: initialSelection,
   })
 
   const selectedIndex = useMemo(() => {

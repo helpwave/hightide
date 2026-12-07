@@ -1,0 +1,96 @@
+import type { ComponentRef, Ref } from 'react'
+import type { TimePrecision } from '@helpwave/hightide-utils/utils'
+import { ReactUtils } from '@helpwave/hightide-utils/utils'
+import { TimePickerContext, useTimePickerContext } from './TimePickerContext'
+import { TimePickerColumn, type TimePickerColumnProps } from './TimePickerColumn'
+import { TimePickerLayout, type TimePickerLayoutProps } from './TimePickerLayout'
+import { TimePickerPeriod, type TimePickerPeriodProps } from './TimePickerPeriod'
+import { TimePickerTrigger } from './TimePickerTrigger'
+import type {
+  TimePickerMillisecondIncrement,
+  TimePickerMinuteIncrement,
+  TimePickerSecondIncrement
+} from './TimePickerOptions'
+import { TimePickerStateManager, type TimePickerStateManagerProps } from './TimePickerStateManager'
+
+export type TimePickerProps = Omit<TimePickerStateManagerProps, 'children'> & {
+  timePrecision?: TimePrecision,
+  minuteIncrement?: TimePickerMinuteIncrement,
+  secondIncrement?: TimePickerSecondIncrement,
+  millisecondIncrement?: TimePickerMillisecondIncrement,
+  layoutRef?: Ref<ComponentRef<typeof TimePickerLayout>>,
+  layoutProps?: TimePickerLayoutProps,
+  hourColumnRef?: Ref<ComponentRef<typeof TimePickerColumn>>,
+  hourColumnProps?: TimePickerColumnProps,
+  minuteColumnRef?: Ref<ComponentRef<typeof TimePickerColumn>>,
+  minuteColumnProps?: TimePickerColumnProps,
+  secondColumnRef?: Ref<ComponentRef<typeof TimePickerColumn>>,
+  secondColumnProps?: TimePickerColumnProps,
+  millisecondColumnRef?: Ref<ComponentRef<typeof TimePickerColumn>>,
+  millisecondColumnProps?: TimePickerColumnProps,
+  periodRef?: Ref<ComponentRef<typeof TimePickerPeriod>>,
+  periodProps?: TimePickerPeriodProps,
+}
+
+const TimePickerComponent = ({
+  layoutRef,
+  layoutProps,
+  hourColumnRef,
+  hourColumnProps,
+  minuteColumnRef,
+  minuteColumnProps,
+  secondColumnRef,
+  secondColumnProps,
+  millisecondColumnRef,
+  millisecondColumnProps,
+  periodRef,
+  periodProps,
+  ...props
+}: TimePickerProps) => {
+
+  return (
+    <TimePickerStateManager {...props}>
+      <TimePickerLayout
+        ref={ReactUtils.assingRefsBuilder([layoutRef])}
+        {...layoutProps}
+      >
+        <TimePickerColumn
+          ref={ReactUtils.assingRefsBuilder([hourColumnRef])}
+          unit="hour"
+          {...hourColumnProps}
+        />
+        <TimePickerColumn
+          ref={ReactUtils.assingRefsBuilder([minuteColumnRef])}
+          unit="minute"
+          {...minuteColumnProps}
+        />
+        <TimePickerColumn
+          ref={ReactUtils.assingRefsBuilder([secondColumnRef])}
+          unit="second"
+          {...secondColumnProps}
+        />
+        <TimePickerColumn
+          ref={ReactUtils.assingRefsBuilder([millisecondColumnRef])}
+          unit="millisecond"
+          {...millisecondColumnProps}
+        />
+        <TimePickerPeriod
+          ref={ReactUtils.assingRefsBuilder([periodRef])}
+          {...periodProps}
+        />
+      </TimePickerLayout>
+    </TimePickerStateManager>
+  )
+}
+
+export const TimePicker = Object.assign(TimePickerComponent, {
+  StateManager: TimePickerStateManager,
+  Layout: TimePickerLayout,
+  Column: TimePickerColumn,
+  Trigger: TimePickerTrigger,
+  Period: TimePickerPeriod,
+  Context: TimePickerContext,
+  Provider: TimePickerContext.Provider,
+  Consumer: TimePickerContext.Consumer,
+  useContext: useTimePickerContext
+})

@@ -1,12 +1,13 @@
 import type { SetStateAction } from 'react'
+import { isFunction } from './typing'
 
-const resolve = <T>(action: SetStateAction<T>, prev: T): T => {
-  return typeof action === 'function' ? (action as (prev: T) => T)(prev) : action
+export const resolveFn = <T>(action: SetStateAction<T>, prev: T): T => {
+  return isFunction(action) ? action(prev) : action
 }
 
 export const SetStateUtils = {
-  resolve,
+  resolve: resolveFn,
 }
 
-/** @deprecated Use ResolveSetStateUtils.resolveSetState instead. */
-export { resolve as resolveSetState }
+/** @deprecated Use SetStateUtils.resolveSetState instead. */
+export const resolve = resolveFn

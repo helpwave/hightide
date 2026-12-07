@@ -1,29 +1,28 @@
 import { createContext } from 'react'
 import type { CalendarType, Weekday } from '../../utils/date'
+import type { DateTimeFormatShape } from '../../utils/dateTimeFormat'
 
 export type Locale = string
-
-export type TimeZone = string
 
 export type { Weekday, CalendarType }
 
 export type LocaleInformation = {
-  localName: string,
-  defaultTimeZone?: TimeZone,
-  defaultIs24HourFormat?: boolean,
+  localeName: string,
   defaultStartingWeekday?: Weekday,
   defaultCalendarType?: CalendarType,
+  dateTimeFormat?: DateTimeFormatShape,
 }
 
 export type SupportedLocalesConfig = Record<string, LocaleInformation>
 
+export type LocalizationConfig = {
+  fallbackLocale: string,
+  supportedLocales: SupportedLocalesConfig,
+}
+
 export type LocalizationContextValue = {
   locale: Locale,
   setLocale: (locale: Locale) => void,
-  timeZone: TimeZone | undefined,
-  setTimeZone: (timeZone: TimeZone | null) => void,
-  is24HourFormat: boolean | undefined,
-  setIs24HourFormat: (is24HourFormat: boolean | null) => void,
   startingWeekday: Weekday,
   setStartingWeekday: (startingWeekday: Weekday | null) => void,
   calendarType: CalendarType,

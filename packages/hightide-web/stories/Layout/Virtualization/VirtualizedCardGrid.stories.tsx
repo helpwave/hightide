@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { faker } from '@faker-js/faker'
 import { range } from '@helpwave/hightide-utils/utils'
 import { VirtualizedCardGrid } from '../../../src/components/layout/virtualization/VirtualizedCardGrid'
-import { Chip } from '../../../src/components/display-and-visualization/Chip'
+import { Chip } from '../../../src/components/visualization/Chip'
 
 type Item = {
   id: string,
@@ -35,7 +35,7 @@ const fetchPage = async (pageIndex: number): Promise<Item[]> => {
 }
 
 const ItemCard = ({ item }: { item: Item }) => (
-  <div className="surface coloring-solid rounded-lg p-4 flex-col-2 h-full">
+  <div className="rounded-lg p-4 flex-col-2 h-full">
     <div className="flex-row-2 items-center justify-between">
       <span className="typography-title-sm truncate">{item.name}</span>
       <Chip>{item.status}</Chip>

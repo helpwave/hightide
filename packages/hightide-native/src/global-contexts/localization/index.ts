@@ -2,10 +2,11 @@ export * from './LocalizationProvider'
 export {
   LocalizationContext,
   useLocalization,
-  useTimeZone,
   useDateTimeFormat,
+  useLocalizedDateTimeFormatter,
   type LocalizationContextValue,
   type LocaleInformation,
+  type LocalizationConfig,
   type SupportedLocalesConfig,
   type Weekday,
   type CalendarType,

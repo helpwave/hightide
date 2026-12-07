@@ -7,8 +7,8 @@ import type { SupportedLocalesConfig } from '../../../src/context/localization/L
 
 describe('useCreateLocalizationContext', () => {
   const supportedLocales: SupportedLocalesConfig = {
-    'en-US': { localName: 'English (US)' },
-    'de-DE': { localName: 'Deutsch' },
+    'en-US': { localeName: 'English (US)' },
+    'de-DE': { localeName: 'Deutsch' },
   }
 
   test('resolves locale from controlled prop', () => {
@@ -110,15 +110,13 @@ describe('useCreateLocalizationContext', () => {
     const store = useMemoryKeyValueStore()
     const localesWithDefaults: SupportedLocalesConfig = {
       'en-US': {
-        localName: 'English (US)',
+        localeName: 'English (US)',
         defaultStartingWeekday: 'sunday',
         defaultCalendarType: 'Gregorian',
-        defaultIs24HourFormat: false,
       },
       'de-DE': {
-        localName: 'Deutsch',
+        localeName: 'Deutsch',
         defaultStartingWeekday: 'monday',
-        defaultIs24HourFormat: true,
       },
     }
 
@@ -129,14 +127,13 @@ describe('useCreateLocalizationContext', () => {
     }))
 
     expect(result.current.startingWeekday).toBe('sunday')
-    expect(result.current.is24HourFormat).toBe(false)
   })
 
   test('prefers stored starting weekday over locale default', () => {
     const store = useMemoryKeyValueStore()
     const localesWithDefaults: SupportedLocalesConfig = {
       'en-US': {
-        localName: 'English (US)',
+        localeName: 'English (US)',
         defaultStartingWeekday: 'sunday',
       },
     }

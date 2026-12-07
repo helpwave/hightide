@@ -1,24 +1,21 @@
 import { createContext, type PropsWithChildren, useContext, useState } from 'react'
+import type {
+  HightideConfig as UtilsHightideConfig,
+  LocalizationConfig,
+  ThemeConfig
+} from '@helpwave/hightide-utils/context'
 import type { DeepPartial } from '@helpwave/hightide-utils/utils'
 
 import type { SupportedLocalesConfig } from '../localization/forward-exports'
 import { type SupportedThemesConfig } from '../theme/ThemeProvider'
 import { HightideConfigUtils } from './HightideConfigUtils'
 
+export type { LocalizationConfig, ThemeConfig }
+
 export type TooltipConfig = {
   appearDelay: number,
   isAnimated: boolean,
   screenPadding: number,
-}
-
-export type ThemeConfig = {
-  initialTheme: string,
-  supportedThemes: SupportedThemesConfig,
-}
-
-export type LocalizationConfig = {
-  fallbackLocale: string,
-  supportedLocales: SupportedLocalesConfig,
 }
 
 export type PreferenceStorageConfig = {
@@ -27,10 +24,8 @@ export type PreferenceStorageConfig = {
   cookiePrefix: string,
 }
 
-export type HightideConfig = {
+export type HightideConfig = UtilsHightideConfig & {
   tooltip: TooltipConfig,
-  theme: ThemeConfig,
-  localization: LocalizationConfig,
   preferenceStorage: PreferenceStorageConfig,
 }
 
@@ -62,17 +57,16 @@ const mergeSupportedThemesConfig = (config: SupportedThemesConfig, overwrite: De
     result[themeMode] = {
       ...(result[themeMode] ?? {}),
       ...info,
+      name: info?.name ?? result[themeMode]?.name ?? themeMode,
+      isDark: info?.isDark ?? result[themeMode]?.isDark ?? false,
+      translationKey: info?.translationKey ?? result[themeMode]?.translationKey,
       nameTranslations: {
         ...(result[themeMode]?.nameTranslations ?? {}),
-        ...(((partialTranslation: Record<string, string | undefined> | undefined): Record<string, string> => {
-          if (partialTranslation === undefined) return {}
-          const translations: Record<string, string> = {}
-          for (const key in partialTranslation) {
-            if (partialTranslation[key] !== undefined) translations[key] = partialTranslation[key]
-          }
-          return translations
-        })(info?.nameTranslations) ?? {}),
-      }
+        ...Object.fromEntries(
+          Object.entries(info?.nameTranslations ?? {}).filter((entry): entry is [string, string] => entry[1] !== undefined)
+        ),
+      },
+      theme: info?.theme ?? result[themeMode]?.theme,
     }
   }
   return result
@@ -86,10 +80,14 @@ const mergeSupportedLocalesConfig = (
   const result: SupportedLocalesConfig = { ...config }
   for (const locale of Object.keys(overwrite)) {
     const info = overwrite[locale]
+    const previous = result[locale]
+    const dateOrder = info?.dateTimeFormat?.dateOrder ?? previous?.dateTimeFormat?.dateOrder
+    const hourCycle = info?.dateTimeFormat?.hourCycle ?? previous?.dateTimeFormat?.hourCycle
     result[locale] = {
-      ...(result[locale] ?? {}),
+      ...(previous ?? {}),
       ...info,
-      localName: info?.localName ?? result[locale]?.localName ?? locale,
+      localeName: info?.localeName ?? previous?.localeName ?? locale,
+      dateTimeFormat: dateOrder && hourCycle ? { dateOrder, hourCycle } : undefined,
     }
   }
   return result

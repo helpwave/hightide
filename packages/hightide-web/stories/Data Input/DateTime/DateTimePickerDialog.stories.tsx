@@ -1,0 +1,53 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { action } from 'storybook/actions'
+import { useEffect, useState } from 'react'
+import { DateTimePickerDialog } from '../../../src/components/data-input/dateTime/DateTimePickerDialog'
+import { DateUtils } from '@helpwave/hightide-utils/utils'
+
+const meta: Meta<typeof DateTimePickerDialog> = {
+  component: DateTimePickerDialog,
+}
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const dateTimePickerDialog: Story = {
+  args: {
+    mode: 'dateTime',
+    initialValue: new Date(),
+    allowRemove: true,
+    start: DateUtils.subtractDuration(new Date(), { years: 50 }),
+    end: DateUtils.addDuration(new Date(), { years: 50 }),
+    weekStart: 'monday',
+    markToday: true,
+    timePrecision: 'minute',
+    minuteIncrement: '5min',
+    secondIncrement: '1s',
+    millisecondIncrement: '100ms',
+    onValueChange: action('onValueChange'),
+    onInteractionEnd: action('onInteractionEnd'),
+  },
+  render: ({ initialValue, onValueChange, ...args }) => {
+    const [value, setValue] = useState<Date | null>(initialValue ?? null)
+
+    useEffect(() => {
+      setValue(initialValue ?? null)
+    }, [initialValue])
+
+    return (
+      <div
+        className="date-time-input-dialog-popup"
+        data-mode={args.mode}
+      >
+        <DateTimePickerDialog
+          {...args}
+          value={value}
+          onValueChange={(next) => {
+            onValueChange?.(next)
+            setValue(next)
+          }}
+        />
+      </div>
+    )
+  },
+}

@@ -1,6 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ScrollableList } from '../../src/components/layout/ScrollableList'
-import { Button } from '../../src/components/user-interaction/Button'
+import { Button } from '../../src/components/interaction/Button'
+import { ColoringUtils } from '../../src/utils/coloring'
 
 const listItems = [
   'Alpha',
@@ -24,7 +25,7 @@ type Story = StoryObj<typeof meta>
 
 export const scrollableList: Story = {
   args: {
-    className: 'surface coloring-solid rounded-lg border border-divider',
+    className: 'rounded-lg border border-divider',
     headerClassName: 'px-4 py-3 border-b border-divider',
     contentClassName: 'px-2 py-1',
     footerClassName: 'px-4 py-2 border-t border-divider',
@@ -41,7 +42,8 @@ export const scrollableList: Story = {
         {listItems.map((item) => (
           <div
             key={item}
-            className="px-2 py-2.5 rounded-md surface coloring-solid-hover"
+            className="px-2 py-2.5 rounded-md"
+            {...ColoringUtils.build({ color: 'surface', mode: 'interactive' })}
           >
             {item}
           </div>
@@ -55,7 +57,7 @@ export const asNav: Story = {
   args: {
     'as': 'nav',
     'aria-label': 'Sections',
-    'className': 'surface coloring-solid rounded-lg border border-divider',
+    'className': 'rounded-lg border border-divider',
     'headerClassName': 'px-4 py-3 border-b border-divider',
     'contentClassName': 'px-2 py-1',
     'header': (
@@ -69,7 +71,8 @@ export const asNav: Story = {
           <a
             key={item}
             href="#"
-            className="block px-2 py-2.5 rounded-md surface coloring-solid-hover"
+            className="block px-2 py-2.5 rounded-md"
+            {...ColoringUtils.build({ color: 'surface', mode: 'interactive' })}
             onClick={(event) => event.preventDefault()}
           >
             {item}

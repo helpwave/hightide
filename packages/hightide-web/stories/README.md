@@ -1,5 +1,7 @@
 ## Adding a Story
 
+The story path mirrors `src/components`. A story for `src/components/layout/Modal` lives in `stories/Layout/Modal`. Folder names are capitalized. A folder that holds one aggregate uses that aggregate's name.
+
 You can use the `title` to change the displayed _hierarchy_.
 **Make sure** that this _hierarchy_ is the **same as the path**
 in which you have saved the story.

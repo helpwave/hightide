@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { useEventCallbackStabilizer } from '../../hooks/useEventCallbackStabelizer'
+import { useStableEvent } from '../../hooks/useStableEvent'
 import { useSimpleStoreSyncedValue, type SimpleValueStore } from '../../hooks/useSimpleStoreSyncedValue'
 import type { LocalizationContextValue, SupportedLocalesConfig } from './LocalizationContext'
 import { StringUnionUtils } from '../../utils/stringUnion'
 import { CalendarTypeUtils, DateUtils, type CalendarType, type Weekday } from '../../utils/date'
 
-const localizationHourFormats = ['24h', '12h'] as const
-type LocalizationHourFormat = typeof localizationHourFormats[number]
-
-const hightideDefaultIs24HourFormat = true
 const hightideDefaultStartingWeekday: Weekday = 'monday'
 const hightideDefaultCalendarType: CalendarType = 'Gregorian'
 
@@ -16,19 +12,13 @@ export type UseCreateLocalizationContextProps = {
   store: SimpleValueStore,
   fallbackLocale: string,
   supportedLocales: SupportedLocalesConfig,
-  fallbackTimeZone?: string,
-  fallbackIs24HourFormat?: boolean,
   fallbackStartingWeekday?: Weekday,
   fallbackCalendarType?: CalendarType,
   locale?: string,
   systemLocale?: string,
-  timeZone?: string,
-  is24HourFormat?: boolean,
   startingWeekday?: Weekday,
   calendarType?: CalendarType,
   onChangedLocale?: (locale: string) => void,
-  onChangedTimeZone?: (timeZone: string | undefined) => void,
-  onChangedIs24HourFormat?: (is24HourFormat: boolean) => void,
   onChangedStartingWeekday?: (startingWeekday: Weekday) => void,
   onChangedCalendarType?: (calendarType: CalendarType) => void,
 }
@@ -37,19 +27,13 @@ export const useCreateLocalizationContext = ({
   store,
   fallbackLocale,
   supportedLocales,
-  fallbackTimeZone,
-  fallbackIs24HourFormat,
   fallbackStartingWeekday,
   fallbackCalendarType,
   locale,
   systemLocale,
-  timeZone,
-  is24HourFormat,
   startingWeekday,
   calendarType,
   onChangedLocale,
-  onChangedTimeZone,
-  onChangedIs24HourFormat,
   onChangedStartingWeekday,
   onChangedCalendarType,
 }: UseCreateLocalizationContextProps): LocalizationContextValue => {
@@ -69,29 +53,6 @@ export const useCreateLocalizationContext = ({
       if (StringUnionUtils.isUnionValue(value, supportedLocaleKeys)) return value
       return null
     }, [supportedLocaleKeys]),
-    encode: useCallback((value) => value, []),
-  })
-  const {
-    value: storedTimeZone,
-    setValue: setStoredTimeZone,
-    deleteValue: deleteStoredTimeZone,
-  } = useSimpleStoreSyncedValue<string>({
-    store,
-    key: 'timeZone',
-    decode: useCallback((value: string) => value, []),
-    encode: useCallback((value) => value, []),
-  })
-  const {
-    value: hourFormat,
-    setValue: setStoredHourFormat,
-    deleteValue: deleteStoredHourFormat,
-  } = useSimpleStoreSyncedValue<LocalizationHourFormat>({
-    store,
-    key: 'hourFormat',
-    decode: useCallback((value: string) => {
-      if (StringUnionUtils.isUnionValue(value, localizationHourFormats)) return value
-      return null
-    }, []),
     encode: useCallback((value) => value, []),
   })
   const {
@@ -145,29 +106,6 @@ export const useCreateLocalizationContext = ({
 
   const localeDefaults = supportedLocales[resolvedLocale]
 
-  const resolvedTimeZone = useMemo(() => {
-    return timeZone ?? storedTimeZone ?? localeDefaults?.defaultTimeZone ?? fallbackTimeZone
-  }, [timeZone, storedTimeZone, localeDefaults?.defaultTimeZone, fallbackTimeZone])
-
-  useEffect(() => {
-    if (timeZone === undefined) return
-    setStoredTimeZone(timeZone)
-  }, [timeZone, setStoredTimeZone])
-
-  const resolvedIs24HourFormat: boolean = useMemo(() => {
-    const storedIs24HourFormat = hourFormat === null ? null : hourFormat === '24h'
-    return is24HourFormat
-      ?? storedIs24HourFormat
-      ?? localeDefaults?.defaultIs24HourFormat
-      ?? fallbackIs24HourFormat
-      ?? hightideDefaultIs24HourFormat
-  }, [is24HourFormat, hourFormat, localeDefaults?.defaultIs24HourFormat, fallbackIs24HourFormat])
-
-  useEffect(() => {
-    if (is24HourFormat === undefined) return
-    setStoredHourFormat(is24HourFormat ? '24h' : '12h')
-  }, [is24HourFormat, setStoredHourFormat])
-
   const resolvedStartingWeekday: Weekday = useMemo(() => {
     return startingWeekday
       ?? storedStartingWeekday
@@ -194,31 +132,19 @@ export const useCreateLocalizationContext = ({
     setStoredCalendarType(calendarType)
   }, [calendarType, setStoredCalendarType])
 
-  const onChangeRef = useEventCallbackStabilizer(onChangedLocale)
+  const onChangeRef = useStableEvent(onChangedLocale)
 
   useEffect(() => {
     onChangeRef?.(resolvedLocale)
   }, [resolvedLocale, onChangeRef])
 
-  const onChangeTimeZoneRef = useEventCallbackStabilizer(onChangedTimeZone)
-
-  useEffect(() => {
-    onChangeTimeZoneRef?.(resolvedTimeZone)
-  }, [resolvedTimeZone, onChangeTimeZoneRef])
-
-  const onChangeIs24HourFormatRef = useEventCallbackStabilizer(onChangedIs24HourFormat)
-
-  useEffect(() => {
-    onChangeIs24HourFormatRef?.(resolvedIs24HourFormat)
-  }, [resolvedIs24HourFormat, onChangeIs24HourFormatRef])
-
-  const onChangeStartingWeekdayRef = useEventCallbackStabilizer(onChangedStartingWeekday)
+  const onChangeStartingWeekdayRef = useStableEvent(onChangedStartingWeekday)
 
   useEffect(() => {
     onChangeStartingWeekdayRef?.(resolvedStartingWeekday)
   }, [resolvedStartingWeekday, onChangeStartingWeekdayRef])
 
-  const onChangeCalendarTypeRef = useEventCallbackStabilizer(onChangedCalendarType)
+  const onChangeCalendarTypeRef = useStableEvent(onChangedCalendarType)
 
   useEffect(() => {
     onChangeCalendarTypeRef?.(resolvedCalendarType)
@@ -239,36 +165,6 @@ export const useCreateLocalizationContext = ({
     if (!StringUnionUtils.isUnionValue(newLocale, supportedLocaleKeys)) return
     setStoredLocale(newLocale)
   }, [deleteStoredLocale, locale, setStoredLocale, supportedLocaleKeys])
-
-  const setTimeZone = useCallback((newTimeZone: string | null) => {
-    if (timeZone !== undefined) {
-      console.warn(
-        'useCreateLocalizationContext: Attempting to change the time zone while setting a fixed time zone won\'t have any effect. '
-          + 'Change the timeZone provided to the LocalizationProvider instead.'
-      )
-      return
-    }
-    if (newTimeZone === null) {
-      deleteStoredTimeZone()
-    } else {
-      setStoredTimeZone(newTimeZone)
-    }
-  }, [deleteStoredTimeZone, setStoredTimeZone, timeZone])
-
-  const setIs24HourFormat = useCallback((newIs24HourFormat: boolean | null) => {
-    if (is24HourFormat !== undefined) {
-      console.warn(
-        'useCreateLocalizationContext: Attempting to change the hour format while setting a fixed hour format won\'t have any effect. '
-          + 'Change the is24HourFormat provided to the LocalizationProvider instead.'
-      )
-      return
-    }
-    if (newIs24HourFormat === null) {
-      deleteStoredHourFormat()
-    } else {
-      setStoredHourFormat(newIs24HourFormat ? '24h' : '12h')
-    }
-  }, [deleteStoredHourFormat, is24HourFormat, setStoredHourFormat])
 
   const setStartingWeekday = useCallback((newStartingWeekday: Weekday | null) => {
     if (startingWeekday !== undefined) {
@@ -304,10 +200,6 @@ export const useCreateLocalizationContext = ({
     locale: resolvedLocale,
     setLocale,
     supportedLocales,
-    timeZone: resolvedTimeZone,
-    setTimeZone,
-    is24HourFormat: resolvedIs24HourFormat,
-    setIs24HourFormat,
     startingWeekday: resolvedStartingWeekday,
     setStartingWeekday,
     calendarType: resolvedCalendarType,

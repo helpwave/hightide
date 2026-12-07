@@ -1,4 +1,6 @@
 {
+  "@@locale": "en-US",
+  "@@prefix": "time",
   "january": "January",
   "february": "Febuary",
   "march": "March",
@@ -15,7 +17,7 @@
   "@century": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -23,7 +25,7 @@
   "@decade": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -31,7 +33,7 @@
   "@year": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -39,7 +41,7 @@
   "@month": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -49,7 +51,15 @@
   "@day": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
+      }
+    }
+  },
+  "week": "{count, plural, =1{Week} other{Weeks}}",
+  "@week": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -57,7 +67,7 @@
   "@hour": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -65,7 +75,7 @@
   "@minute": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -73,7 +83,7 @@
   "@second": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -81,7 +91,7 @@
   "@millisecond": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -89,7 +99,7 @@
   "@microsecond": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -97,7 +107,7 @@
   "@nanosecond": {
     "placeholders": {
       "count": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -106,11 +116,33 @@
   "tomorrow": "Tomorrow",
   "in": "in",
   "ago": "ago",
+  "relativeFuture": "in {count} {unit}",
+  "@relativeFuture": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
+  "relativePast": "{count} {unit} ago",
+  "@relativePast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "string"
+      }
+    }
+  },
   "inDays": "in {days} days",
   "@inDays": {
     "placeholders": {
       "days": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
@@ -118,20 +150,20 @@
   "@agoDays": {
     "placeholders": {
       "days": {
-        "type": "number"
+        "type": "int"
       }
     }
   },
   "sMonthLong": "{month, select, january{January} february{February} march{March} april{April} may{May} june{June} july{July} august{August} september{September} october{October} november{November} december{December} other{Unknown Month}}",
   "@sMonthLong": {
     "placeholders": {
-      "month": {}
+      "month": { "type": "string" }
     }
   },
   "sMonthShort": "{month, select, january{Jan} february{Feb} march{Mar} april{Apr} may{May} june{Jun} july{Jul} august{Aug} september{Sep} october{Oct} november{Nov} december{Dec} other{???}}",
   "@sMonthShort": {
     "placeholders": {
-      "month": {}
+      "month": { "type": "string" }
     }
   }
 }

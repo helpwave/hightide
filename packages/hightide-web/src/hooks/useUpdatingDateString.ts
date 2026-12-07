@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react'
-import { DateUtils, type DateTimeFormat } from '@helpwave/hightide-utils/utils'
+import { useEffect, useMemo, useState } from 'react'
+import { DateUtils, resolveDateTimeFormat, type DateTimeMode } from '@helpwave/hightide-utils/utils'
 import type { HightideTranslationLocales } from '@helpwave/hightide-utils/i18n'
-import { useLocalization } from '../global-contexts/localization/forward-exports'
+import { hightideDateTimeTranslator, useDateTimeTranslator, useLocalization } from '../global-contexts/localization/forward-exports'
 
 export interface UseUpdatingDateStringProps {
   date: Date,
-  absoluteFormat?: DateTimeFormat,
+  absoluteFormat?: DateTimeMode,
   localeOverride?: HightideTranslationLocales,
-  is24HourFormat?: boolean,
-  timeZone?: string,
 }
 
 type DateAndTimeStrings = {
@@ -17,24 +15,36 @@ type DateAndTimeStrings = {
   relative: string,
 }
 
-export const useUpdatingDateString = ({ absoluteFormat = 'dateTime', localeOverride, is24HourFormat: is24HourFormatOverride, timeZone: timeZoneOverride, date }: UseUpdatingDateStringProps) => {
-  const { locale: contextLocale, is24HourFormat: contextIs24HourFormat, timeZone: contextTimeZone } = useLocalization()
+export const useUpdatingDateString = ({ absoluteFormat = 'dateTime', localeOverride, date }: UseUpdatingDateStringProps) => {
+  const { locale: contextLocale, supportedLocales } = useLocalization()
+  const contextTranslate = useDateTimeTranslator()
   const locale = localeOverride ?? contextLocale
-  const is24HourFormat = is24HourFormatOverride ?? contextIs24HourFormat ?? true
-  const timeZone = timeZoneOverride ?? contextTimeZone
+  const format = supportedLocales[locale]?.dateTimeFormat
+  const translate = useMemo(
+    () => localeOverride && localeOverride !== contextLocale ? hightideDateTimeTranslator(localeOverride) : contextTranslate,
+    [contextLocale, contextTranslate, localeOverride]
+  )
+  const absoluteFormatFor = useMemo(
+    () => resolveDateTimeFormat(format, { type: 'absolute', shown: absoluteFormat }, translate),
+    [absoluteFormat, format, translate]
+  )
+  const relativeFormat = useMemo(
+    () => resolveDateTimeFormat(format, { type: 'relative', precision: 'day' }, translate),
+    [format, translate]
+  )
   const [dateAndTimeStrings, setDateAndTimeStrings] = useState<DateAndTimeStrings>({
     compareDate: date,
-    absolute: DateUtils.formatAbsolute(date, locale, absoluteFormat, { is24HourFormat, timeZone }),
-    relative: DateUtils.formatRelative(date, locale),
+    absolute: absoluteFormatFor(date),
+    relative: relativeFormat(date),
   })
 
   useEffect(() => {
     setDateAndTimeStrings({
       compareDate: date,
-      absolute: DateUtils.formatAbsolute(date, locale, absoluteFormat, { is24HourFormat, timeZone }),
-      relative: DateUtils.formatRelative(date, locale),
+      absolute: absoluteFormatFor(date),
+      relative: relativeFormat(date),
     })
-  }, [date, absoluteFormat, locale, is24HourFormat, timeZone])
+  }, [absoluteFormatFor, date, relativeFormat])
 
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>
@@ -56,8 +66,8 @@ export const useUpdatingDateString = ({ absoluteFormat = 'dateTime', localeOverr
       timeoutId = setInterval(() => {
         setDateAndTimeStrings({
           compareDate: date,
-          absolute: DateUtils.formatAbsolute(date, locale, absoluteFormat, { is24HourFormat, timeZone }),
-          relative: DateUtils.formatRelative(date, locale),
+          absolute: absoluteFormatFor(date),
+          relative: relativeFormat(date),
         })
       }, delayInSeconds * 1000 / 2)
     }
@@ -65,7 +75,7 @@ export const useUpdatingDateString = ({ absoluteFormat = 'dateTime', localeOverr
     startTimer()
 
     return () => clearInterval(timeoutId)
-  }, [absoluteFormat, date, locale, is24HourFormat, timeZone])
+  }, [absoluteFormatFor, date, relativeFormat])
 
   return {
     absolute: dateAndTimeStrings.absolute,

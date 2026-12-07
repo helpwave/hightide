@@ -1,4 +1,4 @@
-import { useControlledState } from './useControlledState'
+import { useControllableState } from './useControllableState'
 import { useCallback, useMemo } from 'react'
 
 export interface UseMultiSelectionOption {
@@ -28,10 +28,10 @@ export function useMultiSelection({
   initialSelection = [],
   isControlled,
 }: UseMultiSelectionOptions): UseMultiSelectionReturn {
-  const [selection, setSelection] = useControlledState({
+  const [selection, setSelection] = useControllableState({
     value,
     onValueChange: onSelectionChange,
-    defaultValue: [...initialSelection],
+    initialValue: [...initialSelection],
     isControlled,
   })
 

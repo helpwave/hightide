@@ -1,10 +1,11 @@
-import { equalSizeGroups } from './array'
+import { equalSizeGroups, range } from './array'
 import type { DurationJSON } from './duration'
 
-const DateTimeFormat = ['date', 'time', 'dateTime'] as const
-export type DateTimeFormat = typeof DateTimeFormat[number]
+const dateTimeModes = ['date', 'time', 'dateTime'] as const
+export type DateTimeMode = typeof dateTimeModes[number]
 
-export type DateTimePrecision = 'minute' | 'second' | 'millisecond'
+export type DayPrecision = 'year' | 'month' | 'day'
+export type TimePrecision = 'hour' | 'minute' | 'second' | 'millisecond'
 
 const timesInSeconds = {
   second: 1,
@@ -134,6 +135,41 @@ const daysInMonth = (year: number, monthIndex: number): number => {
   return new Date(year, monthIndex + 1, 0).getDate()
 }
 
+const monthsForYear = (year: number, minTimestamp?: number, maxTimestamp?: number): number[] => {
+  return range(12).filter((month) => {
+    const monthStart = new Date(year, month, 1).getTime()
+    const monthEnd = new Date(year, month + 1, 0).getTime()
+    const isAfterStart = minTimestamp === undefined || monthEnd >= minTimestamp
+    const isBeforeEnd = maxTimestamp === undefined || monthStart <= maxTimestamp
+    return isAfterStart && isBeforeEnd
+  })
+}
+
+const withYearMonth = (date: Date, year: number, month: number): Date => {
+  const next = new Date(date)
+  const lastDay = daysInMonth(year, month)
+  next.setFullYear(year, month, Math.min(date.getDate(), lastDay))
+  return next
+}
+
+const withDateParts = (date: Date, year: number, month: number, day: number): Date => {
+  const next = new Date(date)
+  const lastDay = daysInMonth(year, month)
+  next.setFullYear(year, month, Math.min(day, lastDay))
+  return next
+}
+
+const monthBounds = (start: Date, end: Date): { minTimestamp: number, maxTimestamp: number } => {
+  return {
+    minTimestamp: new Date(start.getFullYear(), start.getMonth(), 1).getTime(),
+    maxTimestamp: new Date(end.getFullYear(), end.getMonth() + 1, 0).getTime(),
+  }
+}
+
+const yearsBetween = (start: Date, end: Date): number[] => {
+  return range([start.getFullYear(), end.getFullYear()], { exclusiveEnd: false })
+}
+
 
 const sameTime = (a: Date, b: Date, compareSeconds: boolean = false, compareMilliseconds: boolean = false): boolean => {
   if (a.getHours() !== b.getHours() || a.getMinutes() !== b.getMinutes()) {
@@ -159,88 +195,24 @@ const withTime = (datePart: Date, timePart: Date): Date => {
   return out
 }
 
-type ZonedParts = {
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-  second: number,
-  millisecond: number,
+const fixedTime = new Date(Date.UTC(1970, 0, 1, 23, 59, 59, 999))
+
+const hasFixedTime = (date: Date): boolean => {
+  return date.getUTCHours() === fixedTime.getUTCHours()
+    && date.getUTCMinutes() === fixedTime.getUTCMinutes()
+    && date.getUTCSeconds() === fixedTime.getUTCSeconds()
+    && date.getUTCMilliseconds() === fixedTime.getUTCMilliseconds()
 }
 
-const zonedPartsFormatterCache = new Map<string, Intl.DateTimeFormat>()
-
-const zonedPartsFormatter = (timeZone: string): Intl.DateTimeFormat => {
-  let formatter = zonedPartsFormatterCache.get(timeZone)
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
-    zonedPartsFormatterCache.set(timeZone, formatter)
-  }
-  return formatter
-}
-
-const zonedParts = (date: Date, timeZone: string): ZonedParts => {
-  const parts: Record<string, string> = {}
-  for (const part of zonedPartsFormatter(timeZone).formatToParts(date)) {
-    if (part.type !== 'literal') {
-      parts[part.type] = part.value
-    }
-  }
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    hour: Number(parts.hour) % 24,
-    minute: Number(parts.minute),
-    second: Number(parts.second),
-    millisecond: date.getMilliseconds(),
-  }
-}
-
-const zoneOffsetMs = (date: Date, timeZone: string): number => {
-  const parts = zonedParts(date, timeZone)
-  const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, parts.millisecond)
-  return asUtc - date.getTime()
-}
-
-function toZonedDate(date: Date, timeZone?: string): Date
-function toZonedDate(date: null, timeZone?: string): null
-function toZonedDate(date: Date | null, timeZone?: string): Date | null
-function toZonedDate(date: Date | null, timeZone?: string): Date | null {
-  if (!date || !timeZone) {
-    return date
-  }
-  const parts = zonedParts(date, timeZone)
-  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, parts.millisecond)
-}
-
-function fromZonedDate(date: Date, timeZone?: string): Date
-function fromZonedDate(date: null, timeZone?: string): null
-function fromZonedDate(date: Date | null, timeZone?: string): Date | null
-function fromZonedDate(date: Date | null, timeZone?: string): Date | null {
-  if (!date || !timeZone) {
-    return date
-  }
-  const asUtc = Date.UTC(
-    date.getFullYear(), date.getMonth(), date.getDate(),
-    date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds()
+const withFixedTime = (date: Date): Date => {
+  const next = new Date(date)
+  next.setUTCHours(
+    fixedTime.getUTCHours(),
+    fixedTime.getUTCMinutes(),
+    fixedTime.getUTCSeconds(),
+    fixedTime.getUTCMilliseconds()
   )
-  let offset = zoneOffsetMs(new Date(asUtc), timeZone)
-  const refined = zoneOffsetMs(new Date(asUtc - offset), timeZone)
-  if (refined !== offset) {
-    offset = refined
-  }
-  return new Date(asUtc - offset)
+  return next
 }
 
 const weeksForCalenderMonth = (date: Date, weekStart: Weekday, weeks: number = 6) => {
@@ -265,62 +237,7 @@ const weeksForCalenderMonth = (date: Date, weekStart: Weekday, weeks: number = 6
   return equalSizeGroups(dayList, 7)
 }
 
-type FormatAbsoluteOptions = {
-  timeZone?: string,
-  is24HourFormat?: boolean,
-}
-
-const formatAbsolute = (date: Date, locale: string, format: DateTimeFormat, { timeZone, is24HourFormat = true }: FormatAbsoluteOptions = {}) => {
-  let options: Intl.DateTimeFormatOptions
-
-  const timeOptions: Intl.DateTimeFormatOptions = {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: is24HourFormat ? 'h23' : 'h12',
-  }
-
-  switch (format) {
-  case 'date':
-    options = {
-      year: '2-digit',
-      month: '2-digit',
-      day: '2-digit',
-    }
-    break
-  case 'time':
-    options = {
-      ...timeOptions,
-    }
-    break
-  case 'dateTime':
-    options = {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      ...timeOptions,
-    }
-    break
-  }
-
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(date)
-}
-
-const formatRelative = (date: Date, locale: string) => {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  const now = new Date()
-  const diffInSeconds = (date.getTime() - now.getTime()) / 1000
-
-  if (Math.abs(diffInSeconds) < timesInSeconds.minute) return rtf.format(Math.round(diffInSeconds), 'second')
-  if (Math.abs(diffInSeconds) < timesInSeconds.hour) return rtf.format(Math.round(diffInSeconds / timesInSeconds.minute), 'minute')
-  if (Math.abs(diffInSeconds) < timesInSeconds.day) return rtf.format(Math.round(diffInSeconds / timesInSeconds.hour), 'hour')
-  if (Math.abs(diffInSeconds) < timesInSeconds.week) return rtf.format(Math.round(diffInSeconds / timesInSeconds.day), 'day')
-  if (Math.abs(diffInSeconds) < timesInSeconds.monthImprecise) return rtf.format(Math.round(diffInSeconds / timesInSeconds.week), 'week')
-  if (Math.abs(diffInSeconds) < timesInSeconds.yearImprecise) return rtf.format(Math.round(diffInSeconds / timesInSeconds.monthImprecise), 'month')
-
-  return rtf.format(Math.round(diffInSeconds / timesInSeconds.yearImprecise), 'year')
-}
-
-const toInputString = (date: Date, format: DateTimeFormat, precision: DateTimePrecision = 'minute', isLocalTime: boolean = true) => {
+const toInputString = (date: Date, format: DateTimeMode, timePrecision: TimePrecision = 'minute', isLocalTime: boolean = true) => {
   const pad = (n: number, l = 2) => String(n).padStart(l, '0')
 
   const parts = isLocalTime
@@ -345,13 +262,17 @@ const toInputString = (date: Date, format: DateTimeFormat, precision: DateTimePr
 
   const dateStr = `${pad(parts.y, 4)}-${pad(parts.m)}-${pad(parts.d)}`
 
-  let timeStr = `${pad(parts.h)}:${pad(parts.min)}`
+  let timeStr = pad(parts.h)
 
-  if (precision === 'second' || precision === 'millisecond') {
+  if (timePrecision !== 'hour') {
+    timeStr += `:${pad(parts.min)}`
+  }
+
+  if (timePrecision === 'second' || timePrecision === 'millisecond') {
     timeStr += `:${pad(parts.s)}`
   }
 
-  if (precision === 'millisecond') {
+  if (timePrecision === 'millisecond') {
     timeStr += `.${pad(parts.ms, 3)}`
   }
 
@@ -387,19 +308,66 @@ function normalizeDatetime(dateTime: Date): Date {
   return normalized
 }
 
+export type SegmentedDateTimeValue = {
+  day?: number,
+  month?: number,
+  year?: number,
+  hour?: number,
+  minute?: number,
+  isPM?: boolean,
+}
+
+const hourOnClock = (hour: number | undefined, isPM: boolean | undefined): number => {
+  if (hour === undefined) return 0
+  if (isPM === undefined) return hour
+  const normalized = hour % 12
+  return isPM ? normalized + 12 : normalized
+}
+
+const toSegmentedDateTimeValue = (date: Date, isLocalTime: boolean = true): SegmentedDateTimeValue => {
+  const day = isLocalTime ? date.getDate() : date.getUTCDate()
+  const month = (isLocalTime ? date.getMonth() : date.getUTCMonth()) + 1
+  const year = isLocalTime ? date.getFullYear() : date.getUTCFullYear()
+  const hour = isLocalTime ? date.getHours() : date.getUTCHours()
+  const minute = isLocalTime ? date.getMinutes() : date.getUTCMinutes()
+  return {
+    day,
+    month,
+    year,
+    hour,
+    minute,
+    isPM: hour >= 12,
+  }
+}
+
+const fromSegmentedDateTimeValue = (value: SegmentedDateTimeValue, isLocalTime: boolean = true): Date | null => {
+  if (value.year === undefined || value.month === undefined || value.day === undefined) return null
+  const monthIndex = value.month - 1
+  const day = Math.min(value.day, daysInMonth(value.year, monthIndex))
+  const hour = hourOnClock(value.hour, value.isPM)
+  const minute = value.minute ?? 0
+  if (isLocalTime) {
+    return new Date(value.year, monthIndex, day, hour, minute, 0, 0)
+  }
+  return new Date(Date.UTC(value.year, monthIndex, day, hour, minute, 0, 0))
+}
+
 export const DateUtils = {
   monthsList,
   weekDayList,
   equalDate,
   isLastMillisecondOfDay,
   daysInMonth,
+  monthsForYear,
+  withYearMonth,
+  withDateParts,
+  monthBounds,
+  yearsBetween,
   sameTime,
   withTime,
-  zonedParts,
-  toZonedDate,
-  fromZonedDate,
-  formatAbsolute,
-  formatRelative,
+  fixedTime,
+  hasFixedTime,
+  withFixedTime,
   addDuration,
   subtractDuration,
   between,
@@ -409,4 +377,6 @@ export const DateUtils = {
   tryParseDate,
   toOnlyDate: normalizeToDateOnly,
   toDateTimeOnly: normalizeDatetime,
+  toSegmentedDateTimeValue,
+  fromSegmentedDateTimeValue,
 }

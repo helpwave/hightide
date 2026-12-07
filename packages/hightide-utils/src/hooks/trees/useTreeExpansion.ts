@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useCallback, useMemo } from 'react'
-import { useControlledState } from '../useControlledState'
+import { useControllableState } from '../useControllableState'
 import type { TreeItem, TreeNode } from './types'
 import { TreeUtilities } from './treeUtilities'
 
@@ -39,10 +39,10 @@ export function useTreeExpansion({
   pruneCollapsedSubtrees = true,
 }: TreeExpansionOptions): TreeExpansionReturn {
   const index = useMemo(() => TreeUtilities.buildTreeIndex(nodes), [nodes])
-  const [expandedIds, setExpandedIds] = useControlledState<ReadonlySet<string>>({
+  const [expandedIds, setExpandedIds] = useControllableState<ReadonlySet<string>>({
     value: controlledExpandedIds,
     onValueChange: onExpandedIdsChange,
-    defaultValue: initialExpandedIds ?? new Set(),
+    initialValue: initialExpandedIds ?? new Set(),
   })
 
   const visibleItems = useMemo(() => {

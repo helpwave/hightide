@@ -4,18 +4,23 @@
 import { useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { TestHightideProvider } from '../setup/TestHightideProvider'
-import { FlexibleDateTimeInput, type FlexibleDateTimeInputProps } from '../../src/components/user-interaction/input/FlexibleDateTimeInput'
+import { DateTimeInput, type DateTimeInputProps } from '../../src/components/data-input/dateTime/DateTimeInput'
 
+const modeActions = [
+  <DateTimeInput.DateModeActionButton key="mode" />,
+  <DateTimeInput.ClearActionButton key="clear" />,
+  <DateTimeInput.PickerPopUpActionButton key="picker" />,
+]
 
-
-const renderFlexible = (props: Partial<FlexibleDateTimeInputProps> & { defaultMode: 'date' | 'dateTime' }) => {
+const renderFlexible = (props: Partial<DateTimeInputProps> & { defaultMode: 'date' | 'dateTime' }) => {
   const onValueChange = jest.fn()
   const Wrapper = () => {
     const [value, setValue] = useState<Date | null>(props.initialValue ?? null)
     return (
       <TestHightideProvider locale="de-DE">
-        <FlexibleDateTimeInput
+        <DateTimeInput
           {...props}
+          actions={modeActions}
           value={value}
           onValueChange={(next) => {
             onValueChange(next)
@@ -29,7 +34,11 @@ const renderFlexible = (props: Partial<FlexibleDateTimeInputProps> & { defaultMo
   return { onValueChange }
 }
 
-const toggleMode = () => fireEvent.click(screen.getAllByRole('button')[0])
+const toggleMode = () => {
+  const addTime = screen.queryByRole('button', { name: 'Uhrzeit hinzufügen' })
+  const withoutTime = screen.queryByRole('button', { name: 'Ohne Uhrzeit' })
+  fireEvent.click(addTime ?? withoutTime!)
+}
 const segmentCount = () => screen.getAllByRole('spinbutton').length
 const lastValue = (mock: jest.Mock): Date => mock.mock.calls.at(-1)![0] as Date
 const typeInto = (segment: HTMLElement, digits: string) => {
@@ -38,7 +47,7 @@ const typeInto = (segment: HTMLElement, digits: string) => {
   }
 }
 
-describe('FlexibleDateTimeInput mode toggle', () => {
+describe('DateTimeInput date mode toggle', () => {
   test('date to date time without a value reveals the time segments', () => {
     renderFlexible({ defaultMode: 'date' })
     expect(segmentCount()).toBe(3)
@@ -49,14 +58,19 @@ describe('FlexibleDateTimeInput mode toggle', () => {
   })
 
   test('date to date time with a value seeds the current time', () => {
-    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(2026, 5, 15, 23, 59, 59, 999) })
+    const initialValue = new Date(Date.UTC(2026, 5, 15, 23, 59, 59, 999))
+    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue })
     expect(segmentCount()).toBe(3)
 
     toggleMode()
 
     expect(segmentCount()).toBe(5)
     const committed = lastValue(onValueChange)
-    expect([committed.getFullYear(), committed.getMonth(), committed.getDate()]).toEqual([2026, 5, 15])
+    expect([committed.getFullYear(), committed.getMonth(), committed.getDate()]).toEqual([
+      initialValue.getFullYear(),
+      initialValue.getMonth(),
+      initialValue.getDate(),
+    ])
     expect(committed.getHours()).toBe(new Date().getHours())
   })
 
@@ -77,17 +91,18 @@ describe('FlexibleDateTimeInput mode toggle', () => {
 
     expect(segmentCount()).toBe(3)
     const committed = lastValue(onValueChange)
-    expect([committed.getHours(), committed.getMinutes(), committed.getSeconds(), committed.getMilliseconds()]).toEqual([23, 59, 59, 999])
+    expect([committed.getUTCHours(), committed.getUTCMinutes(), committed.getUTCSeconds(), committed.getUTCMilliseconds()]).toEqual([23, 59, 59, 999])
+    expect([committed.getUTCFullYear(), committed.getUTCMonth(), committed.getUTCDate()]).toEqual([2026, 5, 15])
   })
 
   test('lets a full year be typed over an existing value without snapping to the 1900s', () => {
-    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(2026, 0, 1, 23, 59, 59, 999) })
+    const { onValueChange } = renderFlexible({ defaultMode: 'date', initialValue: new Date(Date.UTC(2026, 0, 1, 23, 59, 59, 999)) })
     const year = screen.getAllByRole('spinbutton')[2]
 
     act(() => year.focus())
     typeInto(year, '2004')
 
-    expect(screen.getAllByRole('spinbutton')[2].textContent).toBe('2004')
+    expect((screen.getAllByRole('spinbutton')[2] as HTMLInputElement).value).toBe('2004')
     expect(lastValue(onValueChange).getFullYear()).toBe(2004)
   })
 
