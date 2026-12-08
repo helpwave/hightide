@@ -1,0 +1,30 @@
+@layer components {
+  .expandable-section-root {
+    @apply flex-col-0 surface coloring-solid rounded-lg surface-elevated;
+
+    &:not([data-disabled])[data-containertoggleable] {
+      @apply cursor-pointer;
+    }
+  }
+
+  .expandable-section-header {
+    @apply flex-row-2 flex-1 justify-between items-center px-4 rounded-lg select-none;
+    min-height: var(--spacing-element-md);
+
+    &:not([data-disabled]) {
+      @apply cursor-pointer surface coloring-solid-hover;
+    }
+
+    &[data-disabled] {
+      @apply cursor-not-allowed disabled coloring-solid;
+    }
+  }
+
+  .expandable-section-content {
+    @apply flex-col-2 px-4 py-2;
+  }
+
+  .expandable-section-header-icon {
+    @apply shrink-0;
+  }
+}

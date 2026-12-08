@@ -11,6 +11,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `TextInput` at `components/data-input/text/TextInput`, with state, element, and context parts
 - `Menu` at `components/interaction/Menu`, with state manager, trigger, content, item, and navigation item parts. Open state changes are reported through `onEvent`
+- `Expandable` at `components/layout/Expandable`, with root, trigger, and content parts, and `ExpandableSection` for the headed section
 - `Card in Card`, `Expandable in Expandable` and `Shadows` stories to showcase shadows for elevation indications. 
 - Shadow utility classes for changing the color strength of the normal shadow: `shadow-subtle`, `shadow-soft`, `shadow-normal` and `shadow-strong`
 - Elevation utilities `elevation-0` through `elevation-6` set `--elevation-shadow`. `surface-base`, `surface-elevated`, `surface-raised`, `surface-floating`, and `surface-overlay` apply levels 0 through 4
@@ -23,6 +24,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Shadows have different strength based on light and dark mode.
 - components using `useControllableState` instead of `useControlledState`
 - Element heights are `xs` 7, `sm` 9, `md` 12, `lg` 15, and `xl` 18 spacing units, with matching element padding tokens
+- `ExpandableContentPanel` measures its content and sets `--expandable-content-height` for the open and close animation. `ExpandableContent` provides the padding inside that panel. Set `isAnimated` to animate the panel; otherwise it opens and closes instantly
+- `ExpandableSection` splits its content into `ExpandableSectionContentPanel` and `ExpandableSectionContent`
 
 ### Fixed
 
