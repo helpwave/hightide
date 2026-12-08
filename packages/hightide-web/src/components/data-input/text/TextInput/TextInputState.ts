@@ -1,3 +1,4 @@
+import type { TransitionFunction } from '@helpwave/hightide-utils/interfaces'
 import type { TextInputController } from './TextInputController'
 
 export type TextInputState = TextInputController['state']
@@ -6,7 +7,7 @@ export type TextInputConstraints = TextInputController['constraints']
 export type TextInputEvent =
   | { type: 'changeValue', value: string }
 
-export const textInputStateTransition = (state: TextInputState, constraints: TextInputConstraints, event: TextInputEvent): TextInputState => {
+export const textInputStateTransition: TransitionFunction<TextInputState, TextInputConstraints, TextInputEvent> = (state, constraints, event) => {
   if (constraints.interactionMode !== 'editable')
     return state
 

@@ -10,6 +10,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - `TextInput` at `components/data-input/text/TextInput`, with state, element, and context parts
+- `Menu` at `components/interaction/Menu`, with state manager, trigger, content, item, and navigation item parts. Open state changes are reported through `onEvent`
 - `Card in Card`, `Expandable in Expandable` and `Shadows` stories to showcase shadows for elevation indications. 
 - Shadow utility classes for changing the color strength of the normal shadow: `shadow-subtle`, `shadow-soft`, `shadow-normal` and `shadow-strong`
 - exporting `<locale>.arb` file at /locales

@@ -12,6 +12,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `useControllableState`, `useStableEvent`, and `useUpdatingValueRef`
 - `isFunction` in `utils/typing`
 - `@helpwave/hightide-utils/interfaces` with `InputState`, `InputConstraints`, `InputConfig`, `InputStateManagerProps`, `InputController`, and `InputInteractionMode`
+- `TransitionFunction<T, C, E>` for state transitions `(state, constraints, event) => state`
 - exporting `<locale>.arb` file at /locales
 
 ## [0.1.9] - 2026-10-13
