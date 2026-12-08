@@ -1,0 +1,52 @@
+@utility surface-base {
+  --elevation-shadow: var(--elevation-shadow-0);
+  box-shadow: var(--elevation-shadow);
+}
+
+@utility surface-elevated {
+  --elevation-shadow: var(--elevation-shadow-1);
+  box-shadow: var(--elevation-shadow);
+}
+
+@utility surface-raised {
+  --elevation-shadow: var(--elevation-shadow-2);
+  box-shadow: var(--elevation-shadow);
+}
+
+@utility surface-floating {
+  --elevation-shadow: var(--elevation-shadow-3);
+  box-shadow: var(--elevation-shadow);
+}
+
+@utility surface-overlay {
+  --elevation-shadow: var(--elevation-shadow-4);
+  box-shadow: var(--elevation-shadow);
+}
+
+@utility elevation-0 {
+  --elevation-shadow: var(--elevation-shadow-0);
+}
+
+@utility elevation-1 {
+  --elevation-shadow: var(--elevation-shadow-1);
+}
+
+@utility elevation-2 {
+  --elevation-shadow: var(--elevation-shadow-2);
+}
+
+@utility elevation-3 {
+  --elevation-shadow: var(--elevation-shadow-3);
+}
+
+@utility elevation-4 {
+  --elevation-shadow: var(--elevation-shadow-4);
+}
+
+@utility elevation-5 {
+  --elevation-shadow: var(--elevation-shadow-5);
+}
+
+@utility elevation-6 {
+  --elevation-shadow: var(--elevation-shadow-6);
+}

@@ -108,7 +108,7 @@ const NavigationItemWithSubItem = ({
 
         hidden={!isOpen}
         className={clsx(
-          'fixed flex-col-4 p-4 bg-surface text-on-surface shadow-md rounded-md',
+          'fixed flex-col-4 p-4 bg-surface text-on-surface surface-floating rounded-md',
           { 'opacity-0': !style }
         )}
         style={{ ...style, zIndex }}

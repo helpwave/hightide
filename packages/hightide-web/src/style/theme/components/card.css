@@ -1,6 +1,6 @@
 @layer components {
   .card {
-    @apply flex-col-0 w-full min-w-0 shadow-md surface coloring-solid justify-center;
+    @apply flex-col-0 w-full min-w-0 surface-elevated surface coloring-solid justify-center;
     @apply gap-y-2;
 
     &[data-size="sm"] {
@@ -47,14 +47,14 @@
     transition: var(--coloring-transitions), var(--focus-transitions);
 
     &:has(:focus-visible) {
-      @apply focus-style-apply shadow-lg;
+      @apply focus-style-apply elevation-4;
     }
 
     &:not([data-disabled]) {
       @apply cursor-pointer;
 
       &:hover {
-        @apply shadow-lg;
+        @apply elevation-4;
       }
     }
 
@@ -70,11 +70,11 @@
     transition: var(--coloring-transitions), var(--focus-transitions);
 
     &:hover {
-      @apply shadow-lg;
+      @apply elevation-4;
     }
 
     &:focus-visible {
-      @apply focus-style-apply shadow-lg;
+      @apply focus-style-apply elevation-4;
     }
   }
 

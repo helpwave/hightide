@@ -1,6 +1,6 @@
 @layer components {
   .process-model-canvas-wrap {
-    @apply relative overflow-visible rounded-2xl bg-surface p-8 shadow-md;
+    @apply relative overflow-visible rounded-2xl bg-surface p-8 surface-floating;
   }
 
   .process-model-svg {
@@ -138,7 +138,7 @@
   }
 
   .process-model-trace-log {
-    @apply w-full overflow-hidden rounded-lg bg-surface shadow-md;
+    @apply w-full overflow-hidden rounded-lg bg-surface surface-floating;
   }
 
   .process-model-trace-log-header {

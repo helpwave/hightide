@@ -12,6 +12,36 @@ export const shadows: Story = {
     <div className="flex-col-8">
       <div className="flex-row-12 gap-16 flex-wrap items-end p-12 bg-surface rounded-lg">
         <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-base" />
+          <span className="typography-caption-sm text-description">surface-base</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-elevated" />
+          <span className="typography-caption-sm text-description">surface-elevated</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-raised" />
+          <span className="typography-caption-sm text-description">surface-raised</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-floating" />
+          <span className="typography-caption-sm text-description">surface-floating</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-overlay" />
+          <span className="typography-caption-sm text-description">surface-overlay</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-base elevation-5" />
+          <span className="typography-caption-sm text-description">elevation-5</span>
+        </div>
+        <div className="flex-col-3 items-center">
+          <div className="h-24 w-24 rounded-lg bg-surface surface-base elevation-6" />
+          <span className="typography-caption-sm text-description">elevation-6</span>
+        </div>
+      </div>
+      <div className="flex-row-12 gap-16 flex-wrap items-end p-12 bg-surface rounded-lg">
+        <div className="flex-col-3 items-center">
           <div className="h-24 w-24 rounded-lg bg-surface shadow-2xs hover:shadow-xs" />
           <span className="typography-caption-sm text-description">shadow-2xs</span>
         </div>

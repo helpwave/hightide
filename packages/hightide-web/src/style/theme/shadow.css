@@ -23,6 +23,17 @@
   --hw-shadow-2xl: 0  5px    20px 7px  var(--hw-shadow-color);
 }
 
+:root {
+  --elevation-shadow: var(--elevation-shadow-0);
+  --elevation-shadow-0: none;
+  --elevation-shadow-1: var(--hw-shadow-sm);
+  --elevation-shadow-2: var(--hw-shadow);
+  --elevation-shadow-3: var(--hw-shadow-md);
+  --elevation-shadow-4: var(--hw-shadow-lg);
+  --elevation-shadow-5: var(--hw-shadow-xl);
+  --elevation-shadow-6: var(--hw-shadow-2xl);
+}
+
 @theme {
   --shadow-2xs: var(--hw-shadow-2xs);
   --shadow-xs:  var(--hw-shadow-xs);

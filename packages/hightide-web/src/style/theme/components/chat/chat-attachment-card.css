@@ -1,6 +1,6 @@
 @layer components {
   .chat-attachment-card {
-    @apply flex-row-3 shrink-0 items-center w-full max-w-70 p-3 rounded-xl border border-divider bg-surface text-on-surface shadow-around-md;
+    @apply flex-row-3 shrink-0 items-center w-full max-w-70 p-3 rounded-xl border border-divider bg-surface text-on-surface surface-floating;
 
     &[data-direction="incoming"] {
       @apply self-start rounded-bl-sm;
